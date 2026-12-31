@@ -1,0 +1,890 @@
+{
+  "metadata": {
+    "project": "Tom — Universal RAG Device Support Assistant",
+    "track": "SIC 2.0-17 — AI Product Support Assistant",
+    "version": "2.0.0",
+    "disclaimer": "Curated prototype troubleshooting guides for the Samsung Innovation Campus AI Capstone. Exact-model guides cover featured devices; Category-General guides cover any brand/model safely. Not an official manufacturer manual or endorsement."
+  },
+  "categories": [
+    { "id": "phone", "name": "Smartphone", "icon": "phone", "general_model": "general-phone" },
+    { "id": "laptop", "name": "Laptop / PC", "icon": "laptop", "general_model": "general-laptop" },
+    { "id": "tablet", "name": "Tablet", "icon": "tablet", "general_model": "general-tablet" },
+    { "id": "watch", "name": "Smartwatch / Wearable", "icon": "watch", "general_model": "general-watch" },
+    { "id": "audio", "name": "Earbuds / Headphones", "icon": "audio", "general_model": "general-audio" },
+    { "id": "tv", "name": "TV / Monitor", "icon": "tv", "general_model": "general-tv" },
+    { "id": "appliance", "name": "Home Appliance", "icon": "appliance", "general_model": "general-appliance" }
+  ],
+  "models": [
+    {
+      "id": "galaxy-s24-ultra",
+      "category": "phone",
+      "name": "Samsung Galaxy S24 Ultra",
+      "is_general": false,
+      "os": "One UI 6.1 (Android 14)",
+      "aliases": ["s24 ultra", "s24u", "galaxy s24 ultra", "s24 ultra 5g", "s 24 ultra"]
+    },
+    {
+      "id": "galaxy-a55-5g",
+      "category": "phone",
+      "name": "Samsung Galaxy A55 5G",
+      "is_general": false,
+      "os": "One UI 6.1 (Android 14)",
+      "aliases": ["a55", "a55 5g", "galaxy a55", "galaxy a55 5g", "a 55"]
+    },
+    {
+      "id": "galaxy-z-flip6",
+      "category": "phone",
+      "name": "Samsung Galaxy Z Flip6",
+      "is_general": false,
+      "os": "One UI 6.1.1 (Android 14)",
+      "aliases": ["z flip6", "z flip 6", "flip6", "flip 6", "galaxy z flip6", "galaxy z flip 6", "zflip6"]
+    },
+    {
+      "id": "general-phone",
+      "category": "phone",
+      "name": "Smartphone (Any Brand / General)",
+      "is_general": true,
+      "os": "Android / iOS",
+      "aliases": ["phone", "smartphone", "mobile", "cellphone", "cell phone", "android", "iphone", "pixel", "oneplus", "xiaomi", "redmi", "realme", "oppo", "vivo", "motorola", "nothing phone", "ios"]
+    },
+    {
+      "id": "galaxy-book4-pro",
+      "category": "laptop",
+      "name": "Samsung Galaxy Book4 Pro",
+      "is_general": false,
+      "os": "Windows 11",
+      "aliases": ["galaxy book4 pro", "galaxy book 4 pro", "book4 pro", "book 4 pro", "galaxy book"]
+    },
+    {
+      "id": "macbook-general",
+      "category": "laptop",
+      "name": "Apple MacBook (General)",
+      "is_general": false,
+      "os": "macOS",
+      "aliases": ["macbook", "macbook air", "macbook pro", "mac book", "macos", "imac", "apple laptop"]
+    },
+    {
+      "id": "general-laptop",
+      "category": "laptop",
+      "name": "Laptop / PC (Any Brand / General)",
+      "is_general": true,
+      "os": "Windows / ChromeOS / Linux",
+      "aliases": ["laptop", "notebook", "computer", "pc", "desktop", "dell", "xps", "hp", "pavilion", "spectre", "envy", "lenovo", "thinkpad", "ideapad", "asus", "zenbook", "rog", "acer", "msi", "surface", "chromebook", "windows"]
+    },
+    {
+      "id": "galaxy-tab-s9",
+      "category": "tablet",
+      "name": "Samsung Galaxy Tab S9",
+      "is_general": false,
+      "os": "One UI 6.1 (Android)",
+      "aliases": ["tab s9", "galaxy tab s9", "tabs9", "galaxy tab"]
+    },
+    {
+      "id": "general-tablet",
+      "category": "tablet",
+      "name": "Tablet (Any Brand / General)",
+      "is_general": true,
+      "os": "Android / iPadOS",
+      "aliases": ["tablet", "ipad", "ipad air", "ipad pro", "tab", "kindle fire", "fire tablet"]
+    },
+    {
+      "id": "galaxy-watch7",
+      "category": "watch",
+      "name": "Samsung Galaxy Watch7",
+      "is_general": false,
+      "os": "Wear OS",
+      "aliases": ["galaxy watch7", "galaxy watch 7", "watch7", "watch 7", "galaxy watch"]
+    },
+    {
+      "id": "general-watch",
+      "category": "watch",
+      "name": "Smartwatch / Wearable (Any Brand)",
+      "is_general": true,
+      "os": "Wear OS / watchOS / Proprietary",
+      "aliases": ["smartwatch", "smart watch", "watch", "apple watch", "fitbit", "garmin", "wearable", "fitness band", "mi band", "amazfit"]
+    },
+    {
+      "id": "galaxy-buds3-pro",
+      "category": "audio",
+      "name": "Samsung Galaxy Buds3 Pro",
+      "is_general": false,
+      "os": "Bluetooth Audio",
+      "aliases": ["buds3 pro", "buds 3 pro", "galaxy buds3 pro", "galaxy buds 3 pro", "galaxy buds"]
+    },
+    {
+      "id": "general-audio",
+      "category": "audio",
+      "name": "Earbuds / Headphones / Speaker (Any Brand)",
+      "is_general": true,
+      "os": "Bluetooth / Wired Audio",
+      "aliases": ["earbuds", "earbud", "headphones", "headphone", "headset", "airpods", "buds", "tws", "earphones", "speaker", "soundbar", "bluetooth speaker", "sony wh", "bose", "jbl", "boat"]
+    },
+    {
+      "id": "general-tv",
+      "category": "tv",
+      "name": "Smart TV / Monitor (Any Brand)",
+      "is_general": true,
+      "os": "Tizen / Google TV / webOS / HDMI",
+      "aliases": ["tv", "smart tv", "television", "monitor", "projector", "lg tv", "sony tv", "bravia", "oled", "qled", "roku", "fire tv", "hdmi monitor"]
+    },
+    {
+      "id": "general-appliance",
+      "category": "appliance",
+      "name": "Home Appliance (Any Brand / General)",
+      "is_general": true,
+      "os": "Smart / Standard Home Appliance",
+      "aliases": ["washing machine", "washer", "dryer", "fridge", "refrigerator", "ac", "air conditioner", "microwave", "dishwasher", "oven", "appliance", "purifier", "air purifier", "vacuum", "robot vacuum"]
+    }
+  ],
+  "guides": [
+    {
+      "doc_id": "S24U-BAT-01",
+      "category_id": "phone",
+      "model": "galaxy-s24-ultra",
+      "title": "Galaxy S24 Ultra — Battery Drain & Power Optimization",
+      "category": "Battery & Power",
+      "section": "4.2 Reducing Rapid Battery Drain",
+      "page": 42,
+      "risk_level": "safe",
+      "symptoms": ["battery drains fast", "dies quickly", "battery life bad", "losing percentage overnight", "power drain"],
+      "keywords": ["battery", "drain", "fast", "quick", "power", "standby", "overnight", "sleep", "apps", "refresh", "120hz", "always on display", "discharge", "percentage"],
+      "excerpt": "High brightness, 120Hz adaptive motion smoothness, Always On Display, and unoptimized background apps are the primary causes of rapid discharge on Galaxy S24 Ultra.",
+      "steps": [
+        "Open Settings > Device care > Battery and tap View details to spot apps with high background usage.",
+        "Restrict offending apps: Settings > Apps > [App Name] > Battery > select Restricted.",
+        "Lower screen refresh rate from Adaptive to Standard (60Hz): Settings > Display > Motion smoothness > Standard.",
+        "Set Always On Display to Tap to show or turn it off: Settings > Lock screen and AOD > Always On Display.",
+        "Enable Power saving mode for long days: Settings > Device care > Battery > Power saving."
+      ],
+      "tip": "S24 Ultra supports 45W Super Fast Charging 2.0 using a compatible 45W PPS charger and 5A USB-C cable."
+    },
+    {
+      "doc_id": "S24U-CHG-02",
+      "category_id": "phone",
+      "model": "galaxy-s24-ultra",
+      "title": "Galaxy S24 Ultra — Slow Charging or Not Charging",
+      "category": "Charging",
+      "section": "4.5 USB-C Charging Troubleshooting",
+      "page": 46,
+      "risk_level": "safe",
+      "symptoms": ["not charging", "charges slowly", "charger not working", "moisture detected", "cable loose", "fast charging off"],
+      "keywords": ["charge", "charging", "slow", "cable", "adapter", "usb-c", "port", "super fast", "moisture", "wireless", "watt", "plug", "45w"],
+      "excerpt": "Galaxy S24 Ultra requires a PPS-compatible USB-C PD charger rated 25W–45W for Super Fast Charging. Lint or moisture warnings can pause charging safely.",
+      "steps": [
+        "Confirm Fast charging is enabled: Settings > Device care > Battery > Charging settings > toggle on Fast charging.",
+        "Test with a known-working 25W or 45W USB-C PD PPS adapter and a 5A-rated USB-C cable directly in a wall outlet.",
+        "Inspect the USB-C port with a flashlight for lint or dust. Clear loose debris gently with a dry wooden toothpick — never metal.",
+        "If Moisture detected appears, unplug immediately and air-dry at room temperature for 1–2 hours before wired charging.",
+        "Restart the phone while unplugged, then reconnect the charger."
+      ],
+      "tip": "If the cable feels unusually hot or sparks, unplug immediately and switch to authorized support."
+    },
+    {
+      "doc_id": "S24U-WIFI-03",
+      "category_id": "phone",
+      "model": "galaxy-s24-ultra",
+      "title": "Galaxy S24 Ultra — Wi-Fi Dropping or No Internet",
+      "category": "Connectivity",
+      "section": "6.1 Wi-Fi & Network Stability",
+      "page": 71,
+      "risk_level": "safe",
+      "symptoms": ["wifi keeps disconnecting", "wifi drops", "connected without internet", "slow wifi", "can't connect to wifi"],
+      "keywords": ["wifi", "wi-fi", "internet", "disconnect", "dropping", "router", "network", "dns", "mac", "reconnect", "wireless", "signal"],
+      "excerpt": "When Galaxy S24 Ultra shows 'Connected without internet' or drops Wi-Fi repeatedly, forgetting the network profile or resetting Wi-Fi settings clears stale leases.",
+      "steps": [
+        "Toggle Airplane mode on for 15 seconds, then turn it off to refresh radios.",
+        "Open Settings > Connections > Wi-Fi, tap the gear icon next to your network, tap Forget, then reconnect.",
+        "Switch MAC address type to Phone MAC if your router restricts randomized MACs.",
+        "Reboot your Wi-Fi router (unplug for 30 seconds) and test closer to the router.",
+        "Run Settings > General management > Reset > Reset Wi-Fi and Bluetooth settings (keeps personal data intact)."
+      ],
+      "tip": "Resetting Wi-Fi settings never deletes photos, apps, or contacts."
+    },
+    {
+      "doc_id": "S24U-CAM-04",
+      "category_id": "phone",
+      "model": "galaxy-s24-ultra",
+      "title": "Galaxy S24 Ultra — Blurry Photos or Camera Focus Issue",
+      "category": "Camera",
+      "section": "7.3 Quad Telephoto & Focus Care",
+      "page": 88,
+      "risk_level": "safe",
+      "symptoms": ["camera blurry", "won't focus", "out of focus", "fuzzy photos", "zoom looks bad"],
+      "keywords": ["camera", "blurry", "blur", "focus", "lens", "photo", "200mp", "telephoto", "zoom", "clear", "cache", "macro", "autofocus"],
+      "excerpt": "Smudges across the five rear camera rings or Focus enhancer auto-switching at close range often cause blurry or soft images on Galaxy S24 Ultra.",
+      "steps": [
+        "Wipe all rear camera lenses gently with a clean, dry microfiber cloth.",
+        "Move back slightly (15–20 cm) for close-ups or tap the Focus enhancer icon.",
+        "Clear Camera cache: Settings > Apps > Camera > Storage > Clear cache (keeps all photos).",
+        "Reset Camera settings inside Camera > Settings > Reset settings and restart the phone."
+      ],
+      "tip": "Thick adhesive lens rings can trap glare and interfere with Laser AF."
+    },
+    {
+      "doc_id": "S24U-SPEN-05",
+      "category_id": "phone",
+      "model": "galaxy-s24-ultra",
+      "title": "Galaxy S24 Ultra — S Pen Not Connecting or Air Actions Failing",
+      "category": "S Pen & Accessories",
+      "section": "8.1 S Pen Pairing & Reset",
+      "page": 103,
+      "risk_level": "safe",
+      "symptoms": ["s pen not working", "stylus disconnected", "air actions failing", "s pen won't connect"],
+      "keywords": ["spen", "s pen", "stylus", "pen", "air actions", "case", "magnet", "reset", "disconnected", "charge", "drawing"],
+      "excerpt": "Magnetic third-party phone cases can disrupt the Galaxy S24 Ultra S Pen digitizer and Bluetooth pairing. Re-docking and resetting restores Air actions.",
+      "steps": [
+        "Remove any third-party magnetic case or MagSafe-style accessory.",
+        "Insert the S Pen fully back into its slot for at least 1 minute to recharge its capacitor.",
+        "Open Settings > Advanced features > S Pen > Air actions, toggle off/on, or tap (⋮) > Reset S Pen."
+      ],
+      "tip": "Basic screen writing works even when Air actions Bluetooth is turned off."
+    },
+    {
+      "doc_id": "S24U-SCR-06",
+      "category_id": "phone",
+      "model": "galaxy-s24-ultra",
+      "title": "Galaxy S24 Ultra — Frozen Screen or Unresponsive Touch",
+      "category": "Display & System",
+      "section": "2.4 Force Restart Procedure",
+      "page": 21,
+      "risk_level": "safe",
+      "symptoms": ["screen frozen", "phone stuck", "won't respond to touch", "black screen", "hangs"],
+      "keywords": ["frozen", "freeze", "stuck", "unresponsive", "hang", "black screen", "restart", "reboot", "force", "touch", "power button", "volume down"],
+      "excerpt": "If Galaxy S24 Ultra is frozen or unresponsive, perform a forced hardware restart using Side + Volume Down. No data is erased.",
+      "steps": [
+        "Press and hold the Side button and Volume Down simultaneously for 7–10 seconds until the Samsung logo appears.",
+        "Enable Touch sensitivity if using a thick screen protector: Settings > Display > Touch sensitivity.",
+        "Boot into Safe mode (hold Side button > long-press Power off > Safe mode) to test for problem apps."
+      ],
+      "tip": "A force restart never wipes photos or apps."
+    },
+    {
+      "doc_id": "S24U-BIO-07",
+      "category_id": "phone",
+      "model": "galaxy-s24-ultra",
+      "title": "Galaxy S24 Ultra — Ultrasonic Fingerprint Sensor Not Recognizing",
+      "category": "Security & Biometrics",
+      "section": "5.2 Ultrasonic Fingerprint Calibration",
+      "page": 59,
+      "risk_level": "safe",
+      "symptoms": ["fingerprint not working", "won't unlock", "no match", "biometric fail"],
+      "keywords": ["fingerprint", "ultrasonic", "unlock", "biometric", "sensor", "match", "screen protector", "register"],
+      "excerpt": "Galaxy S24 Ultra uses an ultrasonic in-display fingerprint sensor. Very dry skin or thick third-party screen protectors can block ultrasonic waves.",
+      "steps": [
+        "Wipe the lower-middle screen clean and ensure your finger isn't overly dry or wet.",
+        "Delete old prints and re-register after adding any screen protector.",
+        "Register your primary thumb twice at slightly different angles and enable Touch sensitivity."
+      ],
+      "tip": "Use thin film protectors certified for ultrasonic fingerprint sensors."
+    },
+    {
+      "doc_id": "A55-CHG-02",
+      "category_id": "phone",
+      "model": "galaxy-a55-5g",
+      "title": "Galaxy A55 5G — Charging Slowly or Charger Not Detected",
+      "category": "Charging",
+      "section": "4.4 25W USB-C Charging Checks",
+      "page": 43,
+      "risk_level": "safe",
+      "symptoms": ["not charging", "charges slowly", "charger not working", "moisture detected"],
+      "keywords": ["charge", "charging", "slow", "cable", "adapter", "usb-c", "port", "25w", "fast", "moisture", "wireless"],
+      "excerpt": "Galaxy A55 5G supports wired charging up to 25W via USB-C PD (PPS). Note that Galaxy A55 5G does not support wireless charging.",
+      "steps": [
+        "Use a wired 25W USB-C PD PPS charger and certified USB-C cable (A55 5G has no built-in wireless charging).",
+        "Confirm Fast charging is enabled: Settings > Device care > Battery > Charging settings.",
+        "Inspect the USB-C port for lint and clear gently with a dry wooden toothpick (never metal).",
+        "If Moisture detected appears, leave unplugged in a dry ventilated spot for 1–2 hours."
+      ],
+      "tip": "Do not expect Qi pads to charge Galaxy A55 5G without an external adapter accessory."
+    },
+    {
+      "doc_id": "A55-STOR-04",
+      "category_id": "phone",
+      "model": "galaxy-a55-5g",
+      "title": "Galaxy A55 5G — Storage Full & microSD Offloading",
+      "category": "Performance & Storage",
+      "section": "3.2 Expanding Storage with microSD",
+      "page": 35,
+      "risk_level": "safe",
+      "symptoms": ["storage full", "out of space", "running slow", "lagging", "sd card", "microsd"],
+      "keywords": ["storage", "full", "space", "slow", "lag", "microsd", "sd card", "memory", "photos", "videos", "hybrid"],
+      "excerpt": "Galaxy A55 5G features a hybrid SIM + microSD slot supporting cards up to 1TB to offload photos and videos.",
+      "steps": [
+        "Run Settings > Device care > Optimize now.",
+        "Open Settings > Device care > Storage to remove large unused videos or duplicate files.",
+        "Insert a microSD card (up to 1TB) in the hybrid tray slot and move photos via My Files > Move.",
+        "Set Camera > Settings > Storage location > SD card."
+      ],
+      "tip": "Keep at least 10% internal storage free for smooth One UI updates."
+    },
+    {
+      "doc_id": "A55-CAM-05",
+      "category_id": "phone",
+      "model": "galaxy-a55-5g",
+      "title": "Galaxy A55 5G — Blurry Photos or Slow Shutter",
+      "category": "Camera",
+      "section": "7.2 50MP OIS Camera Care",
+      "page": 81,
+      "risk_level": "safe",
+      "symptoms": ["camera blurry", "out of focus", "fuzzy photos", "dark photos"],
+      "keywords": ["camera", "blurry", "blur", "focus", "lens", "photo", "50mp", "ois", "shutter", "cache"],
+      "excerpt": "Blurry photos on Galaxy A55 5G typically stem from lens smudges, low-light motion blur, or temporary Camera cache glitches.",
+      "steps": [
+        "Clean all three rear lenses with a soft, dry microfiber cloth.",
+        "Switch off 50MP mode indoors for brighter, faster 12MP pixel-binned capture.",
+        "Clear Camera cache: Settings > Apps > Camera > Storage > Clear cache.",
+        "Reset Camera settings if focus stays slow and restart the phone."
+      ],
+      "tip": "Default 12MP mode gives sharper low-light shots than 50MP on Galaxy A55 5G."
+    },
+    {
+      "doc_id": "A55-SCR-06",
+      "category_id": "phone",
+      "model": "galaxy-a55-5g",
+      "title": "Galaxy A55 5G — Frozen Screen or Touch Not Responding",
+      "category": "Display & System",
+      "section": "2.3 Force Restart & Safe Mode",
+      "page": 20,
+      "risk_level": "safe",
+      "symptoms": ["screen frozen", "stuck", "unresponsive", "black screen", "won't turn on"],
+      "keywords": ["frozen", "freeze", "stuck", "unresponsive", "hang", "black screen", "restart", "reboot", "force", "touch"],
+      "excerpt": "When Galaxy A55 5G stops responding to touch, hold Side + Volume Down for 7–10 seconds to force restart safely.",
+      "steps": [
+        "Hold Side + Volume Down for 7–10 seconds until the Samsung logo appears.",
+        "If black, plug into a verified 25W wired charger for 15 minutes and retry.",
+        "Test in Safe mode to rule out misbehaving third-party apps."
+      ],
+      "tip": "Restart normally to exit Safe mode."
+    },
+    {
+      "doc_id": "ZFLIP6-COV-02",
+      "category_id": "phone",
+      "model": "galaxy-z-flip6",
+      "title": "Galaxy Z Flip6 — FlexWindow Cover Screen Unresponsive",
+      "category": "Cover Screen & Hinge",
+      "section": "3.4 FlexWindow Setup & Troubleshooting",
+      "page": 32,
+      "risk_level": "safe",
+      "symptoms": ["cover screen not working", "flexwindow frozen", "outside screen blank", "widgets missing"],
+      "keywords": ["cover", "screen", "flexwindow", "outside", "front", "widget", "widgets", "unresponsive", "blank", "dark", "flip"],
+      "excerpt": "If the 3.4-inch FlexWindow cover screen stays blank or ignores taps, check lift-to-wake settings, cover widgets, or magnetic case interference.",
+      "steps": [
+        "Unfold and verify Settings > Cover screen > double-tap to turn on screen.",
+        "Remove third-party magnetic accessories or bulky hinge cases.",
+        "Re-enable missing widgets under Settings > Cover screen > Widgets.",
+        "Force restart while unfolded (Side + Volume Down for 7–10 seconds)."
+      ],
+      "tip": "Opening and closing the device once after app updates clears minor FlexWindow lag."
+    },
+    {
+      "doc_id": "ZFLIP6-BIO-07",
+      "category_id": "phone",
+      "model": "galaxy-z-flip6",
+      "title": "Galaxy Z Flip6 — Side-Key Fingerprint Not Unlocking",
+      "category": "Security & Biometrics",
+      "section": "5.1 Capacitive Side Fingerprint Sensor",
+      "page": 57,
+      "risk_level": "safe",
+      "symptoms": ["fingerprint not working", "won't unlock", "side button sensor fail", "no match"],
+      "keywords": ["fingerprint", "side", "button", "power", "capacitive", "unlock", "biometric", "sensor", "match", "register"],
+      "excerpt": "Galaxy Z Flip6 embeds a capacitive fingerprint reader on the Side power button. Cases with tight cutouts or damp fingers block contact.",
+      "steps": [
+        "Wipe the Side button and fingertip completely dry.",
+        "Check if your case rim prevents full finger contact on the Side button.",
+        "Delete and re-register your fingerprint covering both folded and open grip angles."
+      ],
+      "tip": "Registering a thumb and an index finger helps when holding the phone closed vs. open."
+    },
+    {
+      "doc_id": "ZFLIP6-WIFI-05",
+      "category_id": "phone",
+      "model": "galaxy-z-flip6",
+      "title": "Galaxy Z Flip6 — Wi-Fi Dropping or Bluetooth Earbuds Cutting Out",
+      "category": "Connectivity",
+      "section": "6.1 Wi-Fi & Bluetooth Reset",
+      "page": 69,
+      "risk_level": "safe",
+      "symptoms": ["wifi keeps disconnecting", "wifi drops", "bluetooth disconnecting", "earbuds cutting out"],
+      "keywords": ["wifi", "wi-fi", "bluetooth", "internet", "disconnect", "dropping", "router", "earbuds", "buds", "cutting"],
+      "excerpt": "Unstable Wi-Fi or Bluetooth on Galaxy Z Flip6 is usually cleared by forgetting the network/device or running a non-destructive radio reset.",
+      "steps": [
+        "Toggle Airplane mode on for 15 seconds, then off.",
+        "Forget and reconnect the Wi-Fi network or unpair/re-pair the Bluetooth earbuds.",
+        "Run Settings > General management > Reset > Reset Wi-Fi and Bluetooth settings.",
+        "Reboot the router and check software updates."
+      ],
+      "tip": "Resetting Wi-Fi and Bluetooth keeps all personal photos and apps intact."
+    },
+    {
+      "doc_id": "GEN-PHN-BAT",
+      "category_id": "phone",
+      "model": "general-phone",
+      "title": "Any Smartphone — Rapid Battery Drain & Power Optimization",
+      "category": "Battery & Power",
+      "section": "GP.1 Universal Battery Guide",
+      "page": 10,
+      "risk_level": "safe",
+      "symptoms": ["battery drains fast", "dies quickly", "battery life bad", "losing charge overnight"],
+      "keywords": ["battery", "drain", "fast", "quick", "power", "standby", "overnight", "dying", "dies", "charge", "apps", "brightness", "5g"],
+      "excerpt": "Universal guide for any Android or iOS smartphone: background apps, high screen brightness, poor cellular signal, and high refresh rates are the top causes of fast battery drain.",
+      "steps": [
+        "Check battery usage by app (Android: Settings > Battery > Usage | iOS: Settings > Battery) and restrict or uninstall top idle drainers.",
+        "Turn on Auto/Adaptive brightness and reduce screen timeout to 30–60 seconds.",
+        "Switch off Always-On Display or lower screen refresh rate to 60Hz when you need extra runtime.",
+        "Enable Battery Saver / Low Power Mode and update the OS plus heavy social/navigation apps.",
+        "In weak 5G areas, temporarily switch cellular mode to LTE/4G to stop radio hunting."
+      ],
+      "tip": "Menu labels vary slightly by brand (Android vs. iOS). If battery health is below 80% or drops abruptly from 30% to 0%, arrange a battery check at an authorized service center."
+    },
+    {
+      "doc_id": "GEN-PHN-CHG",
+      "category_id": "phone",
+      "model": "general-phone",
+      "title": "Any Smartphone — Not Charging or Slow Charging",
+      "category": "Charging",
+      "section": "GP.2 Universal Charging Checks",
+      "page": 12,
+      "risk_level": "safe",
+      "symptoms": ["not charging", "won't charge", "charges slowly", "charger not working", "moisture warning"],
+      "keywords": ["charge", "charging", "charger", "slow", "cable", "adapter", "usb-c", "lightning", "port", "lint", "wireless", "plug"],
+      "excerpt": "Universal guide for any smartphone (Android USB-C or iPhone Lightning/USB-C): test cable/brick first, inspect the charging port for lint, and respect moisture warnings.",
+      "steps": [
+        "Swap to a different certified wall adapter and cable plugged straight into a wall outlet (skip laptop USB ports).",
+        "Shine a light into the charging port for pocket lint. Gently clear loose dust using a dry wooden toothpick — never metal pins.",
+        "If a liquid/moisture warning appears, unplug immediately and air-dry at room temperature for 1–2 hours.",
+        "Force-restart the phone while unplugged, then reconnect the charger."
+      ],
+      "tip": "Avoid cheap uncertified chargers that run hot or deliver unstable voltage."
+    },
+    {
+      "doc_id": "GEN-PHN-WIFI",
+      "category_id": "phone",
+      "model": "general-phone",
+      "title": "Any Smartphone — Wi-Fi Drops, No Internet or Slow Network",
+      "category": "Connectivity",
+      "section": "GP.3 Universal Connectivity Reset",
+      "page": 14,
+      "risk_level": "safe",
+      "symptoms": ["wifi keeps disconnecting", "wifi drops", "no internet", "can't connect to wifi", "slow wifi"],
+      "keywords": ["wifi", "wi-fi", "internet", "disconnect", "dropping", "router", "network", "dns", "vpn", "airplane", "signal"],
+      "excerpt": "Universal smartphone connectivity fix: refresh wireless radios, pause VPNs, forget the saved Wi-Fi profile, and reset network settings without deleting data.",
+      "steps": [
+        "Toggle Airplane mode on for 15 seconds, then back off.",
+        "Disable any active VPN or private DNS temporarily to test if it blocks traffic.",
+        "Forget the Wi-Fi network in Settings and reconnect with the password.",
+        "Power-cycle your router (unplug for 30 seconds).",
+        "If still failing, reset Network Settings (Android: System/General > Reset > Network | iOS: Transfer or Reset > Reset Network Settings)."
+      ],
+      "tip": "Network reset removes saved Wi-Fi passwords and Bluetooth pairings, not personal photos or apps."
+    },
+    {
+      "doc_id": "GEN-PHN-SCR",
+      "category_id": "phone",
+      "model": "general-phone",
+      "title": "Any Smartphone — Frozen Screen, Black Display or Unresponsive Touch",
+      "category": "Display & System",
+      "section": "GP.4 Force Restart (Any Brand)",
+      "page": 16,
+      "risk_level": "safe",
+      "symptoms": ["screen frozen", "phone stuck", "black screen", "won't turn on", "unresponsive touch", "frozen"],
+      "keywords": ["frozen", "freeze", "stuck", "black", "unresponsive", "hang", "restart", "reboot", "force", "touch", "power button"],
+      "excerpt": "A non-destructive force restart clears frozen software on almost any smartphone without erasing data.",
+      "steps": [
+        "Most Android phones: press and hold Power + Volume Down together for 7–15 seconds until the brand logo appears.",
+        "Modern iPhones (Face ID / iPhone 8+): press & release Volume Up, press & release Volume Down, then hold Side button until the Apple logo appears.",
+        "If the screen stays completely black, charge for 20 minutes with a known-working cable, then repeat the force restart."
+      ],
+      "tip": "If touch fails only after dropping the phone or displays green lines/ink spots, contact authorized repair."
+    },
+    {
+      "doc_id": "BOOK4-BAT-01",
+      "category_id": "laptop",
+      "model": "galaxy-book4-pro",
+      "title": "Galaxy Book4 Pro — Battery Drain or Not Charging via USB-C",
+      "category": "Battery & Power",
+      "section": "3.1 65W USB-C PD Power Care",
+      "page": 29,
+      "risk_level": "safe",
+      "symptoms": ["battery drains fast", "not charging", "charges slowly", "charger not working", "plugged in not charging"],
+      "keywords": ["battery", "drain", "charge", "charging", "charger", "usb-c", "thunderbolt", "65w", "slow", "power", "sleep", "protect battery", "80%"],
+      "excerpt": "Galaxy Book4 Pro charges via 65W USB-C Power Delivery. Note that Samsung's 'Protect Battery' setting intentionally caps charge at 80% when enabled.",
+      "steps": [
+        "Check Samsung Settings > Battery and performance > Protect battery — if On, charging stops safely at 80% by design.",
+        "Use a 65W+ USB-C PD adapter plugged directly into a wall outlet and try both Thunderbolt 4 USB-C ports.",
+        "Lower screen brightness and switch Power mode to Best power efficiency when on battery.",
+        "Check Task Manager (Ctrl+Shift+Esc) for runaway startup/background apps keeping the CPU awake.",
+        "Update BIOS and chipset drivers via Samsung Update."
+      ],
+      "tip": "Phone chargers (15W–25W) charge laptops very slowly or only maintain battery while sleeping."
+    },
+    {
+      "doc_id": "MAC-PWR-01",
+      "category_id": "laptop",
+      "model": "macbook-general",
+      "title": "MacBook — Won't Turn On, Slow Performance or Battery Charging Issue",
+      "category": "Power & Performance",
+      "section": "M.1 Apple Silicon / Intel Checks",
+      "page": 18,
+      "risk_level": "safe",
+      "symptoms": ["macbook won't turn on", "not charging", "slow", "freezing", "spinning wheel", "battery stuck at 80"],
+      "keywords": ["macbook", "mac", "power", "turn on", "boot", "charging", "charge", "80%", "optimized", "slow", "freeze", "beachball", "magsafe", "usb-c", "activity monitor"],
+      "excerpt": "Optimized Battery Charging pauses MacBook charging at 80% to preserve battery lifespan. Unresponsive apps can be force-quit safely without rebooting.",
+      "steps": [
+        "If charging stops at 80%, open System Settings > Battery > Battery Health (i) and temporarily choose Charge to Full Now.",
+        "Test a known-working Apple USB-C or MagSafe cable directly in a wall outlet and inspect the port for debris.",
+        "Force restart frozen MacBook: hold the Power/Touch ID button for 10 seconds until completely off, wait 5 seconds, then press to boot.",
+        "For slow performance or spinning beachball, open Activity Monitor (Cmd+Space) to spot high-CPU or high-memory apps.",
+        "Ensure at least 15% free SSD storage and update macOS under System Settings > General > Software Update."
+      ],
+      "tip": "If a MacBook gets liquid inside the keyboard, power off immediately and do NOT plug it in — seek authorized service."
+    },
+    {
+      "doc_id": "GEN-LAP-PWR",
+      "category_id": "laptop",
+      "model": "general-laptop",
+      "title": "Any Laptop / PC — Won't Turn On, Black Screen or Not Charging",
+      "category": "Power & Boot",
+      "section": "GL.1 Power Drain & Display Reset",
+      "page": 20,
+      "risk_level": "safe",
+      "symptoms": ["laptop won't turn on", "black screen", "not charging", "plugged in not charging", "no power", "dead laptop"],
+      "keywords": ["laptop", "pc", "turn on", "boot", "black screen", "charging", "charge", "charger", "power", "adapter", "led", "plugged", "static", "drain", "blank"],
+      "excerpt": "Universal fix for Windows/ChromeOS/Linux laptops with black screen or no power: eliminate residual static charge, verify AC adapter, and reset the graphics driver.",
+      "steps": [
+        "Disconnect the charger and ALL external accessories (USB hubs, HDMI monitors, SD cards, drives).",
+        "Perform a hard power drain: hold the Power button continuously for 20–30 seconds.",
+        "Reconnect ONLY the original AC adapter straight into a known-working wall outlet and check for a charging LED.",
+        "If keyboard lights/fans spin but screen is black, press Win + Ctrl + Shift + B to restart the Windows graphics driver.",
+        "Test an external HDMI monitor or shine a flashlight closely on the screen to check if only the backlight failed."
+      ],
+      "tip": "Never open a laptop power supply brick or pry glued internal batteries — escalate to authorized repair if there is still no LED sign of life."
+    },
+    {
+      "doc_id": "GEN-LAP-SLOW",
+      "category_id": "laptop",
+      "model": "general-laptop",
+      "title": "Any Laptop / PC — Running Slow, Lagging, Freezing or Loud Fan",
+      "category": "Performance & Cooling",
+      "section": "GL.2 Speed & Airflow Optimization",
+      "page": 22,
+      "risk_level": "safe",
+      "symptoms": ["laptop slow", "freezing", "lagging", "fan loud", "high cpu", "disk 100%", "stuttering"],
+      "keywords": ["slow", "lag", "lagging", "freeze", "freezing", "fan", "loud", "noise", "cpu", "ram", "memory", "disk", "startup", "storage", "vent", "dust", "hot", "warm"],
+      "excerpt": "Blocked air vents, excessive startup apps, nearly full SSDs, and browser tabs are the leading causes of laptop slowdowns and loud fan noise.",
+      "steps": [
+        "Place the laptop on a hard flat desk — beds, blankets, and laps block bottom air vents and force fans to roar.",
+        "Open Task Manager (Ctrl + Shift + Esc) > Processes to identify apps consuming >70% CPU, RAM, or Disk.",
+        "Disable unneeded Startup apps (Task Manager > Startup apps) and close unused browser tabs/extensions.",
+        "Free disk space if your SSD is >85% full (delete Temp files via Storage Sense / Disk Cleanup).",
+        "Restart (not just Shut down/Sleep) to apply pending Windows updates and clear stuck memory."
+      ],
+      "tip": "If the laptop is burning hot to touch, smells burnt, shuts down abruptly, or emits smoke, stop using it immediately and seek authorized service."
+    },
+    {
+      "doc_id": "GEN-LAP-WIFI",
+      "category_id": "laptop",
+      "model": "general-laptop",
+      "title": "Any Laptop / PC — Wi-Fi Disconnecting, Missing or No Internet",
+      "category": "Connectivity",
+      "section": "GL.3 Network Stack & Driver Reset",
+      "page": 24,
+      "risk_level": "safe",
+      "symptoms": ["wifi keeps disconnecting", "wifi missing", "no internet", "can't connect to wifi", "slow internet"],
+      "keywords": ["wifi", "wi-fi", "internet", "disconnect", "dropping", "missing", "adapter", "driver", "network", "dns", "airplane", "router"],
+      "excerpt": "On laptops, toggling Airplane mode, updating the Wi-Fi adapter driver, or resetting the network stack fixes most intermittent disconnects.",
+      "steps": [
+        "Check that the physical Wi-Fi switch or Fn keyboard Wi-Fi hotkey isn't turned off (and Airplane mode is off).",
+        "Click the Wi-Fi icon > Forget your network > reconnect, and reboot the router for 30 seconds.",
+        "Windows: Settings > Network & internet > Advanced network settings > Network reset (reinstalls Wi-Fi adapters safely).",
+        "Update the Wi-Fi driver in Device Manager > Network adapters > right-click your wireless card > Update driver.",
+        "Temporarily disable VPN/antivirus firewalls to rule out blocked DNS."
+      ],
+      "tip": "If Wi-Fi works after a reboot but drops again after sleep, uncheck 'Allow the computer to turn off this device to save power' in Device Manager > Power Management."
+    },
+    {
+      "doc_id": "GEN-LAP-KB",
+      "category_id": "laptop",
+      "model": "general-laptop",
+      "title": "Any Laptop / PC — Keyboard, Touchpad or USB Port Not Responding",
+      "category": "Input & Peripherals",
+      "section": "GL.4 Input Device Checks",
+      "page": 26,
+      "risk_level": "safe",
+      "symptoms": ["keyboard not working", "touchpad frozen", "trackpad stopped", "mouse not moving", "usb not recognized", "keys stuck"],
+      "keywords": ["keyboard", "touchpad", "trackpad", "mouse", "cursor", "keys", "typing", "usb", "hdmi", "port", "monitor", "external", "locked", "fn"],
+      "excerpt": "Trackpads are often accidentally toggled off via a laptop Fn hotkey; external USB/HDMI failures usually stem from sleep state or cable issues.",
+      "steps": [
+        "Check the keyboard row for a Touchpad Lock icon (commonly Fn + F5–F12 depending on brand) and press it to re-enable.",
+        "Test if an external USB mouse works — if yes, update the touchpad/HID driver in Device Manager.",
+        "For USB or HDMI monitors not detected: press Win + P (Windows) to select Duplicate/Extend, unplug/replug firmly, and test another cable.",
+        "Clear crumbs gently under keyboard keys using tilted gentle shaking (no liquids)."
+      ],
+      "tip": "If keys type wrong symbols right after a spill, stop immediately — liquid damage requires powered-off inspection."
+    },
+    {
+      "doc_id": "TAB-S9-GEN",
+      "category_id": "tablet",
+      "model": "galaxy-tab-s9",
+      "title": "Galaxy Tab S9 — S Pen, Screen or Charging Checks",
+      "category": "Tablet Support",
+      "section": "T.1 Tab S9 Quick Troubleshooting",
+      "page": 15,
+      "risk_level": "safe",
+      "symptoms": ["s pen not working", "tablet frozen", "not charging", "wifi drops", "screen blank"],
+      "keywords": ["tab", "tablet", "s pen", "spen", "stylus", "charge", "charging", "frozen", "stuck", "screen", "wifi", "magnetic"],
+      "excerpt": "Galaxy Tab S9 supports S Pen magnetic charging on the rear strip and IP68 dust/water protection. Perform a Side + Volume Down force restart for frozen screens.",
+      "steps": [
+        "Frozen screen: hold Power/Side + Volume Down for 7–10 seconds until the Samsung logo appears.",
+        "S Pen not responding: dock it magnetically on the rear strip for 1–2 minutes, remove magnetic third-party cases, and reset Air actions.",
+        "Slow charging: use a 25W–45W USB-C PD PPS adapter (tablet batteries need more wattage than phone 5W bricks)."
+      ],
+      "tip": "Always wipe moisture completely dry before plugging in USB-C charging."
+    },
+    {
+      "doc_id": "GEN-TAB-01",
+      "category_id": "tablet",
+      "model": "general-tablet",
+      "title": "Any Tablet (iPad / Android) — Frozen Screen, Slow Charging or Wi-Fi Issue",
+      "category": "Tablet Support",
+      "section": "GT.1 Universal Tablet Care",
+      "page": 11,
+      "risk_level": "safe",
+      "symptoms": ["tablet frozen", "ipad stuck", "not charging", "charges slowly", "battery drain", "wifi drops", "stylus not pairing"],
+      "keywords": ["tablet", "ipad", "frozen", "stuck", "charge", "charging", "slow", "battery", "wifi", "stylus", "apple pencil", "screen", "black"],
+      "excerpt": "Tablets require higher-wattage USB-C/Lightning chargers than small phone adapters and recover cleanly from freezes via a force restart.",
+      "steps": [
+        "Force restart: Android tablets (hold Power + Vol Down 10s); Face ID iPad (Vol Up, Vol Down, hold Top button); Home-button iPad (hold Home + Top).",
+        "Use a 20W+ wall adapter — 5W phone bricks often show 'Not Charging' while the tablet screen is on.",
+        "For Wi-Fi drops, toggle Airplane mode for 15s, forget the network, and reconnect.",
+        "Re-pair Bluetooth styluses after charging them on the side magnet or cable for 2 minutes."
+      ],
+      "tip": "Check storage usage if apps crash repeatedly — keep at least 10–15% storage free."
+    },
+    {
+      "doc_id": "W7-PAIR-01",
+      "category_id": "watch",
+      "model": "galaxy-watch7",
+      "title": "Galaxy Watch7 — Pairing, Battery Drain or Charging Puck Issue",
+      "category": "Wearables",
+      "section": "W.1 Watch7 Daily Care",
+      "page": 14,
+      "risk_level": "safe",
+      "symptoms": ["watch won't pair", "watch disconnected", "battery drains fast", "not charging", "watch frozen"],
+      "keywords": ["watch", "watch7", "pair", "pairing", "bluetooth", "battery", "drain", "charge", "charging", "puck", "sensor", "frozen", "wear os"],
+      "excerpt": "Galaxy Watch7 uses a dedicated magnetic wireless puck and pairs through the Galaxy Wearable app on Android phones.",
+      "steps": [
+        "Not charging: wipe the back glass sensor and magnetic puck clean of sweat/lotion, and use a 10W+ USB-C wall brick.",
+        "Won't pair or sync: update Galaxy Wearable app, toggle Bluetooth off/on on the phone, and restart both watch and phone.",
+        "Battery draining fast: set Always-On Display to off, reduce heart-rate continuous logging if unneeded, and close unused apps.",
+        "Frozen watch: press and hold both side buttons for 7–10 seconds to force reboot."
+      ],
+      "tip": "Avoid third-party older watch pucks if the watch pauses charging or gets warm."
+    },
+    {
+      "doc_id": "GEN-WAT-01",
+      "category_id": "watch",
+      "model": "general-watch",
+      "title": "Any Smartwatch / Fitness Band — Won't Pair, Won't Charge or Fast Drain",
+      "category": "Wearables",
+      "section": "GW.1 Universal Wearable Troubleshooting",
+      "page": 12,
+      "risk_level": "safe",
+      "symptoms": ["watch won't pair", "disconnected from phone", "not charging", "battery draining fast", "notifications missing", "screen frozen"],
+      "keywords": ["watch", "smartwatch", "wearable", "fitbit", "garmin", "apple watch", "band", "pair", "pairing", "bluetooth", "sync", "charge", "charging", "battery", "notifications", "sensor", "heart rate"],
+      "excerpt": "Sweat residue on charging pins, companion app background restrictions, and Bluetooth drops cause most smartwatch issues across brands.",
+      "steps": [
+        "Wipe the watch back sensors and charging contacts gently with a dry cloth so pins seat cleanly.",
+        "Force-restart the watch (hold side button/crown for 10–15 seconds depending on brand).",
+        "Open the phone's companion app (Wearable / Watch / Garmin / Fitbit), enable Background permissions, and toggle Bluetooth off/on.",
+        "Disable Always-On Display and lower brightness to extend battery life.",
+        "Verify heart-rate readings by wearing the band snugly one finger-width above your wrist bone."
+      ],
+      "tip": "If the watch gets unusually hot on the charger, unplug immediately and stop charging."
+    },
+    {
+      "doc_id": "BUDS3-GEN",
+      "category_id": "audio",
+      "model": "galaxy-buds3-pro",
+      "title": "Galaxy Buds3 Pro — One Bud Silent, Pairing or Charging Case Fix",
+      "category": "Audio",
+      "section": "A.1 Buds3 Pro Support",
+      "page": 19,
+      "risk_level": "safe",
+      "symptoms": ["one earbud not working", "buds won't pair", "case not charging", "cutting out", "muffled sound", "anc weak"],
+      "keywords": ["buds", "buds3", "earbud", "earbuds", "one side", "silent", "pair", "pairing", "bluetooth", "case", "charge", "charging", "muffled", "anc", "sound", "audio"],
+      "excerpt": "Sweat or earwax on the Galaxy Buds3 Pro stem charging pins or mesh commonly causes silent audio or one bud failing to charge.",
+      "steps": [
+        "Clean the metal charging contacts on both stems and inside the case gently with a dry cotton swab.",
+        "Place both buds in the case for 10 minutes with lid closed, then open lid to trigger pairing mode.",
+        "Check Left/Right sound balance in Settings > Accessibility > Hearing enhancements.",
+        "Brush the speaker mesh gently with a dry soft brush (no liquids or sharp pins) and reset via Galaxy Wearable app."
+      ],
+      "tip": "A snug ear-tip seal improves both bass and Active Noise Cancellation."
+    },
+    {
+      "doc_id": "GEN-AUD-01",
+      "category_id": "audio",
+      "model": "general-audio",
+      "title": "Any Earbuds / Headphones / Speaker — Won't Pair, One Side Silent or Audio Cuts Out",
+      "category": "Audio",
+      "section": "GA.1 Universal Bluetooth Audio Guide",
+      "page": 13,
+      "risk_level": "safe",
+      "symptoms": ["earbuds not connecting", "one earbud not working", "bluetooth cutting out", "no sound", "headphones won't pair", "muffled audio", "low volume"],
+      "keywords": ["earbuds", "earbud", "headphones", "headset", "airpods", "speaker", "soundbar", "bluetooth", "pair", "pairing", "connect", "connecting", "one side", "left", "right", "silent", "muffled", "audio", "sound", "volume", "cutting", "stuttering", "case"],
+      "excerpt": "Universal fix for any Bluetooth earbuds/headphones (AirPods, Sony, JBL, Galaxy Buds, etc.): reset pairing, check multipoint conflicts, and clean charging pins.",
+      "steps": [
+        "Forget/Unpair the device in Bluetooth settings, turn Bluetooth off for 10 seconds, then turn it back on.",
+        "Disconnect from a nearby laptop/tablet if multipoint Bluetooth keeps hijacking audio.",
+        "Put both earbuds into the charging case, confirm charging contacts are clean and dry, and hold the case pairing button (10–15s) to factory-reset pairing mode.",
+        "Clean speaker grilles gently with a dry soft brush to clear muffled sound or low volume.",
+        "If audio stutters outdoors, test closer to your phone away from crowded Wi-Fi/microwave interference."
+      ],
+      "tip": "Never charge wet earbuds or poke needles into speaker meshes."
+    },
+    {
+      "doc_id": "GEN-TV-01",
+      "category_id": "tv",
+      "model": "general-tv",
+      "title": "Any Smart TV / Monitor — No Signal, Blank Screen, No Sound or Remote Issue",
+      "category": "TV & Monitor",
+      "section": "GTV.1 Universal Display & Remote Checks",
+      "page": 17,
+      "risk_level": "safe",
+      "symptoms": ["tv no signal", "hdmi not working", "tv black screen", "remote not working", "no sound on tv", "apps freezing", "tv wifi drops"],
+      "keywords": ["tv", "television", "smart tv", "monitor", "display", "hdmi", "no signal", "black screen", "remote", "sound", "audio", "arc", "earc", "apps", "freezing", "wifi", "picture", "blurry", "dim", "input"],
+      "excerpt": "Power-cycling a Smart TV (unplugged 60s), checking the active HDMI input, and replacing remote batteries resolve most everyday TV/monitor issues.",
+      "steps": [
+        "Power cycle: unplug the TV/monitor from the wall for 60 seconds, then plug back in and power on.",
+        "No Signal: confirm the TV is set to the exact HDMI input port (HDMI 1/2/3), swap the HDMI cable, and power-cycle the connected console/laptop/box.",
+        "No Sound: verify Mute is off, switch Audio Output between TV Speakers and HDMI eARC/Optical, and test with another app.",
+        "Apps freezing or Wi-Fi drops: reboot your router and clear app cache / check TV firmware updates.",
+        "Remote not working: replace batteries, wipe the IR sensor window, and test pointing your phone camera at the remote LED to check IR flashes."
+      ],
+      "tip": "Never open the back panel of a TV or monitor — high-voltage capacitors can hold dangerous charge even when unplugged."
+    },
+    {
+      "doc_id": "GEN-APP-01",
+      "category_id": "appliance",
+      "model": "general-appliance",
+      "title": "Any Home Appliance — Basic Safe Checks (Washer, AC, Fridge, Purifier)",
+      "category": "Home Appliance",
+      "section": "GAPP.1 Safe External Checks Only",
+      "page": 9,
+      "risk_level": "caution",
+      "symptoms": ["washing machine not draining", "ac not cooling", "fridge not cold", "appliance won't turn on", "error code", "vibration", "filter dirty"],
+      "keywords": ["appliance", "washing machine", "washer", "dryer", "fridge", "refrigerator", "ac", "air conditioner", "cooling", "draining", "drain", "filter", "error", "code", "vibration", "noise", "purifier", "microwave", "dishwasher", "turn on"],
+      "excerpt": "Only external, non-electrical checks are safe for home appliances: power reset, door latch/seal, leveling, and cleaning accessible lint/air filters.",
+      "steps": [
+        "Power check: confirm the wall outlet works, circuit breaker hasn't tripped, and try a safe unplug-for-2-minutes reset (if accessible and dry).",
+        "AC / Air Purifier not cooling or weak airflow: clean or replace the removable front air filter and check thermostat mode (Cool vs. Fan) plus outdoor unit clearance.",
+        "Washing machine vibrating or not draining: pause cycle, level the adjustable feet, check the door is latched, and inspect the accessible front drain lint filter only when unplugged and cool.",
+        "Fridge not cold: verify door seals close cleanly, avoid blocking interior air vents with food, and confirm temperature dial wasn't bumped.",
+        "Record the exact error code displayed on screen and consult the official brand support website or a certified technician."
+      ],
+      "tip": "STOP immediately for burning smell, sparks, breaker repeatedly tripping, gas/chemical odor, water leaks near outlets, or compressor repairs — call a licensed technician."
+    },
+    {
+      "doc_id": "SAFETY-HEAT-01",
+      "category_id": "all",
+      "model": "all",
+      "title": "Safety Guide — Unusual Overheating (Any Device)",
+      "category": "Safety & Escalation",
+      "section": "S.1 Thermal Safety & Stop-Use Protocol",
+      "page": 4,
+      "risk_level": "escalate",
+      "symptoms": ["overheating", "very hot", "burning hot", "too hot to touch", "overheat warning", "hot while charging"],
+      "keywords": ["hot", "overheat", "overheating", "heat", "warm", "burning", "temperature", "thermal", "scald", "too hot", "unusually warm"],
+      "excerpt": "If any phone, laptop, tablet, watch, earbuds, or charger becomes unusually hot to hold, smells burnt, or triggers repeated overheat warnings, stop use immediately.",
+      "steps": [
+        "Stop charging immediately and unplug the power adapter from the wall outlet.",
+        "Save work if safe, close heavy apps, and power off the device.",
+        "Remove cases/covers and place on a cool, flat, non-flammable surface away from beds, pillows, or sunlight.",
+        "Do NOT put electronics in a refrigerator or freezer — condensation causes internal damage.",
+        "If it stays hot while off, smells burnt, or repeatedly overheats during light use, contact authorized service."
+      ],
+      "tip": "Tom never suggests opening electronics, bypassing thermal cutoffs, or DIY cooling hacks."
+    },
+    {
+      "doc_id": "SAFETY-BAT-02",
+      "category_id": "all",
+      "model": "all",
+      "title": "Safety Guide — Swollen Battery, Smoke, Sparks or Burning Smell",
+      "category": "Safety & Escalation",
+      "section": "S.2 Critical Battery & Fire Hazard",
+      "page": 5,
+      "risk_level": "escalate",
+      "symptoms": ["swollen battery", "back cover popping", "smoke", "sparks", "burning smell", "battery bulging", "electrical spark"],
+      "keywords": ["swollen", "swelling", "bulging", "puff", "smoke", "spark", "sparks", "fire", "burning", "smell", "odor", "explode", "popping", "hissing", "shock"],
+      "excerpt": "A swollen battery, smoke, sparks, hissing, popping casing, or burning smell on any device (phone, laptop, watch, TV, appliance) is a critical safety hazard.",
+      "steps": [
+        "STOP using and charging immediately. Disconnect power from the wall ONLY if safe to touch.",
+        "Do NOT press, squeeze, puncture, bend, or attempt to remove the battery yourself.",
+        "Move the device away from beds, curtains, paper, and people to a ventilated non-flammable surface.",
+        "If there is active smoke, fire, or gas/chemical odor, evacuate the area and call local emergency services.",
+        "Arrange inspection through official manufacturer support or a certified technician."
+      ],
+      "tip": "Never throw damaged lithium-ion batteries or electronics into household trash."
+    },
+    {
+      "doc_id": "SAFETY-LIQ-03",
+      "category_id": "all",
+      "model": "all",
+      "title": "Safety Guide — Liquid Spill or Water Damage (Phone / Laptop / Audio)",
+      "category": "Safety & Escalation",
+      "section": "S.3 Liquid Exposure Protocol",
+      "page": 6,
+      "risk_level": "escalate",
+      "symptoms": ["dropped in water", "liquid damage", "coffee spill", "spilled water on laptop", "phone got wet", "saltwater"],
+      "keywords": ["water", "liquid", "wet", "spill", "spilled", "coffee", "tea", "juice", "soda", "hair dryer", "rice", "submerged", "soaked"],
+      "excerpt": "Liquids (water, coffee, sugary drinks, saltwater) cause short circuits and delayed corrosion inside phones, laptops, and earbuds. Never use a hair dryer or rice.",
+      "steps": [
+        "Immediately unplug the charger/power cable and force-power off the device.",
+        "Wipe the exterior dry with a lint-free cloth. For laptops, gently open to an inverted tent/V shape over a towel so liquid drains outward.",
+        "Remove detachable cases, SD/SIM trays, or USB accessories.",
+        "Do NOT plug back in to 'test it', do NOT use a hair dryer/oven, and do NOT bury in rice.",
+        "Have an authorized service center inspect internal corrosion before powering back on."
+      ],
+      "tip": "Sugary drinks (coffee, soda) and saltwater require professional cleaning even if the device briefly turns on."
+    },
+    {
+      "doc_id": "SAFETY-ELEC-04",
+      "category_id": "all",
+      "model": "all",
+      "title": "Safety Guide — Electrical Shock, Gas Leak or Refrigerant Hazard",
+      "category": "Safety & Escalation",
+      "section": "S.4 High-Voltage & Appliance Emergency",
+      "page": 7,
+      "risk_level": "escalate",
+      "symptoms": ["gas leak", "refrigerant leak", "electric shock", "outlet sparking", "breaker keeps tripping", "burning wire"],
+      "keywords": ["gas", "leak", "refrigerant", "shock", "electrocute", "outlet", "sparking", "breaker", "tripping", "wiring", "exposed wire", "short circuit", "microwave arcing"],
+      "excerpt": "Gas odors, electrical shocks, exposed wiring, sparking wall outlets, or refrigerant leaks cannot be troubleshot via chat — isolate power safely and call a licensed pro or emergency services.",
+      "steps": [
+        "Do NOT touch damaged cords, wet outlets, or metal appliance casings with bare hands.",
+        "For gas or chemical odor: do NOT flip electrical switches; ventilate the room, leave immediately, and call emergency services / your gas provider.",
+        "For sparking outlets or tripped breakers: turn off the main circuit breaker only if dry and safe, and do NOT keep resetting it.",
+        "Contact a licensed electrician or certified appliance technician before reusing the appliance."
+      ],
+      "tip": "Tom never gives wiring diagrams, high-voltage bypasses, or gas/refrigerant repair steps."
+    },
+    {
+      "doc_id": "SAFETY-DIY-05",
+      "category_id": "all",
+      "model": "all",
+      "title": "Safety Guide — Hardware Disassembly & DIY Internal Repair Policy",
+      "category": "Safety & Escalation",
+      "section": "S.5 Out-of-Scope Internal Repairs",
+      "page": 8,
+      "risk_level": "escalate",
+      "symptoms": ["open phone", "disassemble laptop", "replace battery myself", "solder", "open tv back", "pry glass"],
+      "keywords": ["disassemble", "open back", "pry", "replace battery", "solder", "motherboard", "logic board", "heat gun", "take apart", "diy repair", "bypass", "capacitor", "psu", "power supply"],
+      "excerpt": "Internal disassembly, battery removal, soldering, TV/PSU capacitor handling, and electrical bypass procedures carry fire, shock, and injury risks. Tom only guides safe, non-invasive troubleshooting.",
+      "steps": [
+        "Do not pry open sealed phone glass, TV back panels, power supply bricks, or glued internal batteries.",
+        "Back up important data if the device still turns on safely.",
+        "Schedule inspection through the manufacturer's official support site or an authorized service center."
+      ],
+      "tip": "Tom never invents support phone numbers, service center addresses, or warranty promises."
+    }
+  ]
+}

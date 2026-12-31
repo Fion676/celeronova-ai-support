@@ -1,0 +1,11 @@
+{
+  "apiKey": "AIzaSyAcIO8ZANAdnV6F-oLjByyR7pkzdqXOWSs",
+  "appId": "1:698413946984:web:8b3880dac401dd93bec3dd",
+  "authDomain": "fast-music-161wv.firebaseapp.com",
+  "messagingSenderId": "698413946984",
+  "projectId": "fast-music-161wv",
+  "projectNumber": "698413946984",
+  "storageBucket": "fast-music-161wv.firebasestorage.app",
+  "version": "2",
+  "firestoreDatabaseId": "tom-support-db"
+}

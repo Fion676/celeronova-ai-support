@@ -1,0 +1,53 @@
+{
+  "entities": {
+    "FeedbackEntry": {
+      "title": "Troubleshooting Feedback Entry",
+      "description": "Anonymous helpful/unhelpful rating submitted on a Tom troubleshooting answer, stored server-side via the FastAPI backend.",
+      "type": "object",
+      "properties": {
+        "created_at": {
+          "type": "string",
+          "description": "ISO 8601 UTC timestamp of submission",
+          "maxLength": 64
+        },
+        "query": {
+          "type": "string",
+          "description": "User troubleshooting question or caption",
+          "maxLength": 600
+        },
+        "model_id": {
+          "type": "string",
+          "description": "Resolved device model ID (optional)",
+          "maxLength": 120
+        },
+        "doc_id": {
+          "type": "string",
+          "description": "Matched tutorial code or knowledge-base document ID (optional)",
+          "maxLength": 120
+        },
+        "status": {
+          "type": "string",
+          "description": "Response status (answered, caution, escalate, not_found)",
+          "maxLength": 40
+        },
+        "rating": {
+          "type": "string",
+          "description": "User rating: helpful or unhelpful",
+          "enum": ["helpful", "unhelpful"]
+        },
+        "comment": {
+          "type": "string",
+          "description": "Optional user comment",
+          "maxLength": 400
+        }
+      },
+      "required": ["created_at", "query", "rating"]
+    }
+  },
+  "firestore": {
+    "/feedback/{feedbackId}": {
+      "schema": "FeedbackEntry",
+      "description": "Server-owned troubleshooting feedback collection written and queried exclusively by the FastAPI backend."
+    }
+  }
+}

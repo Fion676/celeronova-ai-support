@@ -1,0 +1,29 @@
+rules_version = '2';
+
+// Assumed Data Model:
+//   Collection /feedback/{feedbackId} -> server-owned troubleshooting rating records
+//   Fields: created_at (string <= 64, required), query (string <= 600, required),
+//           model_id (string <= 120, optional), doc_id (string <= 120, optional),
+//           status (string <= 40, optional), rating ('helpful' | 'unhelpful', required),
+//           comment (string <= 400, optional)
+//
+// Access Matrix:
+//   Collection /feedback/{feedbackId} ->
+//     get, list: server only (FastAPI backend via Cloud Run IAM / Admin credentials)
+//     create, update, delete: server only (browser clients have zero direct Firestore access)
+//   All other paths -> denied by default.
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Server-owned collection: accessed solely by the FastAPI backend.
+    // All direct browser client reads and writes are denied.
+    match /feedback/{feedbackId} {
+      allow read, write: if false;
+    }
+
+    // Default deny for every other collection or document path.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

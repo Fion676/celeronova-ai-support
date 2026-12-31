@@ -1,0 +1,145 @@
+# Tom v7.0 — Universal Device Support AI Assistant (RAG + Camera/OCR)
+
+**Samsung Innovation Campus (SIC 2.0-17) · AI Capstone Project**
+
+> **Disclaimer:** Student concept prototype built for the Samsung Innovation Campus (SIC) AI course. Not an official manufacturer product, manual, warranty promise, price quote, or endorsement of any listed brand.
+
+---
+
+## Live Demo & Presentation
+- **Live Web App (Open in Chrome / Samsung Internet):** https://tom-ai-support-698413946984.asia-southeast1.run.app
+- **Project Presentation (PPTX):** [`Tom_RAG_Assistant_SIC_Capstone.pptx`](./Tom_RAG_Assistant_SIC_Capstone.pptx) (14 slides, official SIC template)
+- **Automated Benchmark Results:** [`eval_results.json`](./eval_results.json) (**102 / 102 passed — 100.0%**, avg `6.77 ms` offline RAG)
+
+---
+
+## The Problem & The Idea
+Customers struggle to troubleshoot phones, laptops, PCs, and home appliances because manuals are buried, generic web advice misses device-specific steps, and everyday users don't know cryptic error codes.
+
+**Tom** solves this with a grounded **Retrieval-Augmented Generation (RAG)** support assistant that works for **both laymen and tech-savvy users**:
+- Describe an issue in **plain everyday English** (*"my ASUS laptop keeps losing Wi-Fi"*, *"my washing machine won't drain"*, *"Acer only works plugged in"*) **or** enter an **exact error code** (`OE`, `4E`, `5E`, `BSOD`, `nvlddmkm`, `amdkmdag`, `Code 43`, `FASTBOOT`, etc.) **or** snap/upload a photo via **Camera / Gallery**.
+- Get a structured **step-by-step fix tutorial** (Tools needed, Estimated time, Data risk, numbered steps, Verify fix, When to stop).
+- Ask and click **proactive issue-specific counter-questions** (*why it happens, will I lose data, battery health report, superglue/bleach safety warnings*).
+- Receive an automatic **Technician Handoff Card** (with a one-click **Copy Summary**) whenever an error is severe, unsafe, or persists after **2 failed troubleshooting attempts**.
+
+---
+
+## Supported Devices, Brands, Chips & Error Library
+**27 brand/chip/OS profiles · 62 step-by-step tutorials · 131 error-code aliases · 42 plain-English symptom rules · 37 curated RAG guides** (plus freeform support for **any custom device name**):
+
+| Category | Covered Brands / Chips / Examples |
+| :--- | :--- |
+| **Smartphones** | Honor, Huawei, Xiaomi, Redmi, POCO, Samsung Galaxy, Apple iPhone, RedMagic, Fairphone, Nothing Phone, BlackBerry, OnePlus, Realme, OPPO, Vivo, Google Pixel |
+| **Laptops & Gaming PCs** | ASUS, ASUS TUF, ASUS ROG, Dell, Alienware, Acer, Lenovo, MSI, HP, Apple MacBook |
+| **Chips & OS** | AMD Ryzen/Radeon, NVIDIA GeForce, Intel Core/Arc, Windows 10/11 (incl. 24H2), macOS |
+| **Audio & TVs** | AirPods, Sony, JBL, Galaxy Buds, Bose, Bluetooth headphones, Smart TVs & HDMI/HDCP |
+| **Home Appliances** | LG, Samsung, Bosch, Whirlpool, IFB, Haier, Siemens washing machines, dishwashers, AC & refrigerators *(external safe checks only + strict electrical/gas escalation)* |
+
+### Recent & Niche Tutorials Included (v7.0)
+- `ASUS-WIFI-DROP` — ASUS TUF/ROG losing Wi-Fi after sleep (MediaTek MT7921 / Realtek / Intel)
+- `ACER-BATT-PLUG` — Acer laptop only works plugged in / dies immediately unplugged
+- `BATT-STUCK-0` — Laptop stuck at `0% available (plugged in, not charging)`
+- `MUX-BLACK-SCREEN` — Gaming laptop black screen after switching Ultimate / dGPU mode
+- `USBC-PD-DEAD` — Frozen USB-C / Thunderbolt PD port
+- `WIN11-UPDATE-AUDIO-CAM` — Windows 11 24H2 update broke audio, mic, or webcam
+- `BT-HANDSFREE-MUFFLED` — Bluetooth headphones muffled on Windows (Discord / Zoom)
+- `LAPTOP-HINGE-CLICK` — Clicking hinge / popping bezel *(immediate technician escalation + no-superglue warning)*
+- `OLED-GREEN-LINE` — Vertical green/pink OLED screen line *(screenshot test + technician escalation)*
+- `PHONE-GHOST-TOUCH` — Phantom taps / charger ripple / swollen battery check
+- `STORAGE-OTHER-BLOAT` — Bloated `Other` / `System data` storage (incl. HyperOS / Telegram / WhatsApp)
+- `MAC-STUCK-1PCT` — MacBook stuck at `1%` / *Battery Is Not Charging*
+- `WASHER-ODOR-MOLD` — Musty smell / black mold on front-load gasket *(no bleach + vinegar warning)*
+
+---
+
+## Camera, Gallery & Dual-Engine Photo OCR
+- **Mobile-first direct native inputs:** **`📷 Camera`** opens the physical rear camera (`capture="environment"`), and **`🖼️ Gallery`** opens the phone's Photos/Gallery app directly (`accept="image/*"`).
+- **Desktop webcam modal:** Live `getUserMedia` viewfinder with Switch Camera, Snap, Retake, and Use Photo (plus drag-and-drop and `Ctrl+V` paste).
+- **Photo OCR pipeline:**
+  - **Local backend:** Pillow (`ImageOps.exif_transpose` for upright phone photos) + **Tesseract OCR** (normal + inverted contrast passes for glowing LED codes like `OE`/`4E`).
+  - **Cloud Run live web app:** Automatic browser-side **Tesseract.js OCR** fallback (normal + inverted canvas passes) — zero extra API key required!
+  - **Optional live AI Vision:** Set `GEMINI_API_KEY` to enable **Gemini 2.0 Flash Vision + RAG**.
+
+---
+
+## Run Locally on Your Machine (Windows / macOS / Linux)
+
+### Prerequisites
+- Python **3.10+** (tested on Python 3.12 & 3.13)
+- *(Optional)* `tesseract-ocr` for server-side offline OCR (without it, the browser automatically runs Tesseract.js OCR!)
+
+### 1. Clone & Install
+```bash
+git clone https://github.com/Fion676/tom-ai-support.git
+cd tom-ai-support
+pip install -r requirements.txt
+```
+
+### 2. Run the Automated Evaluation Benchmark (102 Cases)
+```bash
+python eval.py
+```
+
+### 3. Start the Web App
+```bash
+uvicorn app:app --reload --port 8000
+```
+Open **http://localhost:8000** in your browser.
+
+### 4. Test Live on Your Phone (Same Wi-Fi / Hotspot)
+```bash
+uvicorn app:app --host 0.0.0.0 --port 8000
+```
+Find your laptop's IP (`ipconfig` on Windows, `ifconfig` / `ip a` on macOS/Linux) and open `http://<YOUR_LAPTOP_IP>:8000` in **Chrome** or **Samsung Internet**.
+
+### Optional: Enable Live Gemini 2.0 Flash (Text + Vision)
+```bash
+export GEMINI_API_KEY="your-api-key"     # Windows PowerShell: $env:GEMINI_API_KEY="your-api-key"
+export TOM_USE_LLM=1
+uvicorn app:app --reload --port 8000
+```
+*(By default, Tom runs fully offline with local SQLite feedback storage — no Google Cloud credentials needed on your laptop!)*
+
+---
+
+## Automated Evaluation Summary (`python eval.py`)
+| Category | Passed | Accuracy |
+| :--- | :---: | :---: |
+| Phones (all requested brands) | 10 / 10 | 100.0% |
+| Laptops & Chips (ASUS, Alienware, MSI, AMD, NVIDIA…) | 10 / 10 | 100.0% |
+| Error-Code Tutorials | 38 / 38 | 100.0% |
+| Layman Plain-English Mode | 10 / 10 | 100.0% |
+| Recent & Niche Bugs (v7.0) | 13 / 13 | 100.0% |
+| Custom Devices & Honest Abstentions | 4 / 4 | 100.0% |
+| Safety Escalations | 4 / 4 | 100.0% |
+| Multi-Turn Tutorial Q&A | 6 / 6 | 100.0% |
+| Counter-Q&A & Auto Technician Handoff | 7 / 7 | 100.0% |
+| **Total** | **102 / 102** | **100.0%** |
+
+---
+
+## Project Structure
+```text
+tom-ai-support/
+├── app.py                                 # FastAPI server (Cloud Run Firestore + offline SQLite fallback)
+├── rag_engine.py                          # Hybrid BM25 + TF-IDF RAG, multi-turn Q&A, Technician Handoff
+├── error_tutorials.py                     # 62 tutorials, 131 error aliases, 42 plain-English symptom rules
+├── brand_knowledge.py                     # 27 brand/chip/OS profiles & typo normalization
+├── image_ocr.py                           # EXIF-aware Pillow + Tesseract OCR preprocessing
+├── knowledge_base.json                    # 7 device categories, 15 profiles, 37 curated guides
+├── eval.py & eval_results.json            # 102-case automated benchmark
+├── static/                                # Responsive mobile-first UI (Camera, Gallery, OCR, Handoff Card)
+├── Tom_RAG_Assistant_SIC_Capstone.pptx    # 14-slide SIC Capstone Presentation
+├── build_deck.py                          # Reproducible PPTX deck generator
+├── requirements.txt                       # Python dependencies
+├── Procfile & .gcloudignore               # Google Cloud Run deployment config
+├── firestore.rules & firebase-blueprint.json  # Server-only Firestore Enterprise rules (audited 5/5)
+└── README.md
+```
+
+---
+
+## Safety & Honest Grounding Principles
+- **Safety triage runs BEFORE device lookup** — blocks hazardous DIY advice (swollen batteries, coffee spills + hair dryers, sparks/gas leaks, internal TV wiring/soldering, hinge superglue, bleach + vinegar).
+- **Never fabricates** repair prices, warranty promises, or support phone numbers.
+- **Persistent feedback** uses Firestore Enterprise (`tom-support-db`) with strict server-only rules on Cloud Run, and falls back gracefully to local SQLite offline.

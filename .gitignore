@@ -1,0 +1,29 @@
+# Vendored Cloud Run wheels (recreated via pip install -r requirements.txt)
+vendor/
+_vendor/
+
+# Python caches & virtualenvs
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+env/
+
+# Local SQLite database & runtime artifacts
+data/
+*.db
+*.sqlite3
+
+# Environment variables & secrets (never commit!)
+.env
+.env.*
+*.pem
+*.key
+service-account*.json
+
+# OS / Editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

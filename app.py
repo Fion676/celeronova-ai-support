@@ -1,0 +1,394 @@
+"""
+Tom — FastAPI Backend & SQLite Feedback Store (v2.0 Universal Multi-Device)
+SIC 2.0-17 AI Product Support Assistant Prototype
+"""
+
+from __future__ import annotations
+
+import json
+import os
+from datetime import datetime, timezone
+from pathlib import Path
+from typing import Optional
+
+from fastapi import FastAPI, File, Form, HTTPException, Query, UploadFile
+from fastapi.responses import FileResponse
+from fastapi.staticfiles import StaticFiles
+from pydantic import BaseModel, Field
+
+from eval import run_evaluation
+from image_ocr import extract_text_from_image, tesseract_available
+from rag_engine import TomRAGEngine
+
+BASE_DIR = Path(__file__).resolve().parent
+DATA_DIR = BASE_DIR / "data"
+DATA_DIR.mkdir(exist_ok=True)
+DB_PATH = DATA_DIR / "feedback.db"
+STATIC_DIR = BASE_DIR / "static"
+EVAL_PATH = BASE_DIR / "eval_results.json"
+FB_CFG_PATH = BASE_DIR / "firebase-applet-config.json"
+
+from brand_knowledge import BRAND_PROFILES
+from error_tutorials import ERROR_ALIASES, ERROR_TUTORIALS
+
+app = FastAPI(
+    title="Tom — On-Demand Universal Device AI (RAG + Vision/OCR)",
+    description="SIC 2.0-17 AI Capstone v7.0: 62 tutorials incl. recent & niche bugs, proactive counter-questions, and smart Technician Handoff.",
+    version="7.0.0",
+)
+
+engine = TomRAGEngine()
+
+_fs_client = None
+_fs_db_id = "tom-support-db"
+_fs_project_id = None
+if FB_CFG_PATH.exists():
+    try:
+        _fb_cfg = json.loads(FB_CFG_PATH.read_text(encoding="utf-8"))
+        _fs_project_id = _fb_cfg.get("projectId")
+        _fs_db_id = _fb_cfg.get("firestoreDatabaseId") or _fs_db_id
+    except Exception:
+        pass
+
+
+def get_firestore_client():
+    """Returns a cached Firestore Enterprise client on Cloud Run (or when ADC is available); None offline."""
+    global _fs_client
+    if _fs_client is not None:
+        return _fs_client
+    import os
+    if not (os.getenv("K_SERVICE") or os.getenv("USE_FIRESTORE") == "1"):
+        return None
+    try:
+        from google.cloud import firestore
+        _fs_client = firestore.Client(project=_fs_project_id, database=_fs_db_id)
+        return _fs_client
+    except Exception:
+        return None
+
+
+def init_db() -> None:
+    if os.getenv("K_SERVICE"):
+        return
+    try:
+        import sqlite3
+        with sqlite3.connect(DB_PATH) as conn:
+            conn.execute(
+                """
+                CREATE TABLE IF NOT EXISTS feedback (
+                    id INTEGER PRIMARY KEY AUTOINCREMENT,
+                    created_at TEXT NOT NULL,
+                    query TEXT NOT NULL,
+                    model_id TEXT,
+                    doc_id TEXT,
+                    status TEXT,
+                    rating TEXT NOT NULL CHECK (rating IN ('helpful', 'unhelpful')),
+                    comment TEXT
+                )
+                """
+            )
+            conn.commit()
+    except Exception:
+        pass
+
+
+init_db()
+
+
+class ChatRequest(BaseModel):
+    query: str = Field(..., min_length=1, max_length=1000)
+    model_id: Optional[str] = None
+    category_id: Optional[str] = None
+    custom_device: Optional[str] = Field(default=None, max_length=160)
+    session_id: Optional[str] = Field(default=None, max_length=80)
+    ocr_info: Optional[dict] = None
+
+
+class ResetSessionRequest(BaseModel):
+    session_id: str = Field(..., min_length=1, max_length=80)
+
+
+class FeedbackRequest(BaseModel):
+    query: str = Field(..., min_length=1, max_length=600)
+    model_id: Optional[str] = Field(default=None, max_length=120)
+    doc_id: Optional[str] = Field(default=None, max_length=120)
+    status: Optional[str] = Field(default=None, max_length=40)
+    rating: str = Field(..., pattern="^(helpful|unhelpful)$")
+    comment: Optional[str] = Field(default="", max_length=400)
+
+
+@app.get("/api/health")
+def health():
+    return {
+        "status": "ok",
+        "version": "7.0.0",
+        "project": engine.kb["metadata"]["project"],
+        "engine_mode": "live_gemini_rag" if engine.live_llm_ready else "offline_hybrid_rag",
+        "live_llm_ready": engine.live_llm_ready,
+        "ocr_available": tesseract_available(),
+        "feedback_store": "firestore" if get_firestore_client() is not None else "sqlite",
+        "categories_count": len(engine.categories),
+        "brands_count": len(BRAND_PROFILES),
+        "tutorials_count": len(ERROR_TUTORIALS),
+        "error_codes_count": len(ERROR_ALIASES),
+        "guides_count": len(engine.guides),
+        "active_sessions": len(engine.sessions),
+    }
+
+
+@app.get("/api/brands")
+def get_brands():
+    return {
+        "brands": [{"id": b["id"], "name": b["name"], "category": b["category"], "os_note": b["os_note"]} for b in BRAND_PROFILES],
+        "error_codes": [t["code"] for t in ERROR_TUTORIALS.values()],
+        "tutorials_count": len(ERROR_TUTORIALS),
+        "aliases_count": len(ERROR_ALIASES),
+    }
+
+
+@app.get("/api/tutorials")
+def get_tutorials(category: Optional[str] = Query(default=None), q: Optional[str] = Query(default=None)):
+    items = list(ERROR_TUTORIALS.values())
+    if category and category != "all_filter":
+        items = [t for t in items if t["category"] == category]
+    if q:
+        ql = q.lower().strip()
+        items = [
+            t for t in items
+            if ql in t["code"].lower()
+            or ql in t["title"].lower()
+            or ql in t["brands"].lower()
+            or ql in t["what_it_means"].lower()
+        ]
+    return {"count": len(items), "tutorials": items}
+
+
+@app.get("/api/models")
+def get_models():
+    return {
+        "categories": engine.categories,
+        "models": engine.models,
+        "disclaimer": engine.kb["metadata"]["disclaimer"],
+    }
+
+
+@app.post("/api/chat")
+def chat(req: ChatRequest):
+    return engine.answer(
+        req.query,
+        selected_model=req.model_id or None,
+        selected_category=req.category_id or None,
+        custom_device=req.custom_device or None,
+        session_id=req.session_id or None,
+        ocr_info=req.ocr_info,
+    )
+
+
+@app.post("/api/chat/image")
+async def chat_image(
+    file: UploadFile = File(...),
+    query: str = Form(default=""),
+    custom_device: str = Form(default=""),
+    session_id: str = Form(default=""),
+):
+    raw_bytes = await file.read()
+    ocr = extract_text_from_image(
+        raw_bytes,
+        filename=file.filename or "error_photo.png",
+        content_type=file.content_type or "image/png",
+    )
+    if not ocr.get("ok"):
+        raise HTTPException(status_code=400, detail=ocr.get("error", "Invalid image"))
+
+    caption = (query or "").strip()
+    ocr_text = (ocr.get("text") or "").strip()
+    ocr_meta = {
+        "filename": ocr["filename"],
+        "format": ocr["format"],
+        "width": ocr["width"],
+        "height": ocr["height"],
+        "status": ocr["status"],
+        "text": ocr_text,
+        "raw_passes": ocr.get("raw_passes", 0),
+    }
+
+    combined = " ".join(p for p in (caption, ocr_text) if p).strip()
+    if not combined:
+        if engine.live_llm_ready:
+            combined = "Please inspect this uploaded error image and provide a step-by-step fix tutorial."
+        else:
+            return {
+                "session_id": session_id or engine.get_or_create_session(None).session_id,
+                "status": "clarify",
+                "mode": "image_unreadable",
+                "intent": "image_needs_caption",
+                "grounding_scope": "ocr_empty",
+                "engine_mode": "offline_hybrid_rag",
+                "ocr_info": ocr_meta,
+                "answer_intro": (
+                    f"I received your image (**{ocr['filename']}**, {ocr['width']}×{ocr['height']} {ocr['format']}), "
+                    f"but offline OCR couldn't read clear text from it (common on blurry or angled glossy screens).\n\n"
+                    f"Could you tell me in a few words what's on the screen — e.g., the error text/code or what the device is doing?"
+                ),
+                "steps": [],
+                "tip": "Set GEMINI_API_KEY to enable live Gemini 2.0 Flash Vision reading of blurry/photo error screens directly!",
+                "citations": [],
+                "suggested_followups": [],
+                "escalate": False,
+                "trace": {
+                    "latency_ms": 0.0,
+                    "safety_check": "PASS — awaiting readable caption",
+                    "grounding_scope": "ocr_empty",
+                    "intent": "image_needs_caption",
+                    "ocr_info": ocr_meta,
+                    "detected_brands": [],
+                    "confidence": 0.0,
+                    "threshold": 0.28,
+                    "generator": "Offline Tesseract OCR (no readable text)",
+                    "retrieved": [],
+                },
+            }
+
+    return engine.answer(
+        combined,
+        custom_device=custom_device.strip() or None,
+        session_id=session_id.strip() or None,
+        image_b64=ocr.get("b64"),
+        image_mime=ocr.get("content_type"),
+        ocr_info=ocr_meta,
+    )
+
+
+@app.post("/api/session/reset")
+def reset_session(req: ResetSessionRequest):
+    engine.reset_session(req.session_id)
+    return {"ok": True, "session_id": req.session_id}
+
+
+@app.get("/api/session/{session_id}")
+def get_session(session_id: str):
+    if session_id not in engine.sessions:
+        raise HTTPException(status_code=404, detail="Session not found")
+    s = engine.sessions[session_id]
+    return {**s.to_summary(), "history": s.history[-12:]}
+
+
+@app.get("/api/kb")
+def list_kb(
+    category: Optional[str] = Query(default=None),
+    model: Optional[str] = Query(default=None),
+    q: Optional[str] = Query(default=None),
+):
+    guides = engine.guides
+    if category and category != "all_filter":
+        guides = [g for g in guides if g["category_id"] == category]
+    if model and model != "all_filter":
+        guides = [g for g in guides if g["model"] == model]
+    if q:
+        ql = q.lower().strip()
+        guides = [
+            g for g in guides
+            if ql in g["title"].lower()
+            or ql in g["category"].lower()
+            or ql in g["excerpt"].lower()
+            or ql in g["category_id"].lower()
+            or any(ql in k for k in g.get("keywords", []))
+        ]
+    return {"count": len(guides), "guides": guides}
+
+
+@app.post("/api/feedback")
+def submit_feedback(req: FeedbackRequest):
+    ts = datetime.now(timezone.utc).isoformat()
+    payload = {
+        "created_at": ts,
+        "query": req.query,
+        "model_id": req.model_id or "",
+        "doc_id": req.doc_id or "",
+        "status": req.status or "",
+        "rating": req.rating,
+        "comment": (req.comment or "").strip(),
+    }
+    fs = get_firestore_client()
+    if fs is not None:
+        _, doc_ref = fs.collection("feedback").add(payload)
+        return {"ok": True, "id": doc_ref.id, "created_at": ts}
+
+    if os.getenv("K_SERVICE"):
+        return {"ok": False, "error": "Feedback store temporarily unavailable", "created_at": ts}
+
+    import sqlite3
+    with sqlite3.connect(DB_PATH) as conn:
+        cur = conn.execute(
+            """
+            INSERT INTO feedback (created_at, query, model_id, doc_id, status, rating, comment)
+            VALUES (?, ?, ?, ?, ?, ?, ?)
+            """,
+            (ts, req.query, req.model_id, req.doc_id, req.status, req.rating, payload["comment"]),
+        )
+        conn.commit()
+        row_id = cur.lastrowid
+    return {"ok": True, "id": row_id, "created_at": ts}
+
+
+@app.get("/api/feedback")
+def get_feedback():
+    fs = get_firestore_client()
+    if fs is not None:
+        from google.cloud import firestore
+        docs = (
+            fs.collection("feedback")
+            .order_by("created_at", direction=firestore.Query.DESCENDING)
+            .limit(50)
+            .stream()
+        )
+        entries = []
+        summary = {"helpful": 0, "unhelpful": 0}
+        for d in docs:
+            row = d.to_dict() or {}
+            row["id"] = d.id
+            rating = row.get("rating")
+            if rating in summary:
+                summary[rating] += 1
+            entries.append(row)
+        return {"summary": summary, "entries": entries}
+
+    if os.getenv("K_SERVICE"):
+        return {"summary": {"helpful": 0, "unhelpful": 0}, "entries": []}
+
+    import sqlite3
+    with sqlite3.connect(DB_PATH) as conn:
+        conn.row_factory = sqlite3.Row
+        rows = conn.execute("SELECT * FROM feedback ORDER BY id DESC LIMIT 50").fetchall()
+        counts = conn.execute(
+            "SELECT rating, COUNT(*) as cnt FROM feedback GROUP BY rating"
+        ).fetchall()
+    summary = {"helpful": 0, "unhelpful": 0}
+    for c in counts:
+        summary[c["rating"]] = c["cnt"]
+    return {"summary": summary, "entries": [dict(r) for r in rows]}
+
+
+@app.get("/api/eval")
+def get_eval():
+    if EVAL_PATH.exists():
+        with open(EVAL_PATH, "r", encoding="utf-8") as f:
+            return json.load(f)
+    return run_evaluation(save_json=True)
+
+
+@app.post("/api/eval/run")
+def trigger_eval():
+    return run_evaluation(save_json=True)
+
+
+if STATIC_DIR.exists():
+    app.mount("/static", StaticFiles(directory=str(STATIC_DIR)), name="static")
+
+
+@app.get("/")
+def serve_index():
+    idx = STATIC_DIR / "index.html"
+    if not idx.exists():
+        raise HTTPException(status_code=404, detail="UI not built yet")
+    return FileResponse(str(idx))

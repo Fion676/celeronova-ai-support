@@ -1,0 +1,813 @@
+(() => {
+  const $ = (sel) => document.querySelector(sel);
+  const $$ = (sel) => Array.from(document.querySelectorAll(sel));
+
+  const engineMeta = $("#engine-meta");
+  const customDeviceInput = $("#custom-device");
+  const chatCard = $(".chat-card");
+  const chatFeed = $("#chat-feed");
+  const chatForm = $("#chat-form");
+  const chatInput = $("#chat-input");
+  const btnSend = $("#btn-send");
+  const btnClear = $("#btn-clear-chat");
+  const imageInput = $("#image-input");
+  const attachPreview = $("#attach-preview");
+  const attachThumb = $("#attach-thumb");
+  const attachName = $("#attach-name");
+  const attachSize = $("#attach-size");
+  const btnRemoveAttach = $("#btn-remove-attach");
+  const traceContent = $("#trace-content");
+  const traceLatency = $("#trace-latency");
+
+  let sessionId = `web-${Math.random().toString(36).slice(2, 10)}`;
+  let pendingFile = null;
+  let pendingDataUrl = "";
+
+  function esc(str) {
+    return String(str ?? "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  function inlineMd(str) {
+    return esc(str)
+      .replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>")
+      .replace(/\*(.+?)\*/g, "<em>$1</em>")
+      .replace(/`([^`]+)`/g, '<code class="mono">$1</code>');
+  }
+
+  function fmtText(str) {
+    return String(str ?? "")
+      .split(/\n\n+/)
+      .map((block) => {
+        if (block.startsWith("> ")) {
+          return `<blockquote class="msg-quote">${inlineMd(block.slice(2))}</blockquote>`;
+        }
+        return `<p class="msg-intro">${inlineMd(block).replace(/\n/g, "<br>")}</p>`;
+      })
+      .join("");
+  }
+
+  $$(".tab-btn").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const target = btn.dataset.tab;
+      $$(".tab-btn").forEach((b) => {
+        const active = b === btn;
+        b.classList.toggle("active", active);
+        b.setAttribute("aria-selected", String(active));
+      });
+      $$(".panel").forEach((p) => p.classList.toggle("active", p.id === `panel-${target}`));
+      if (target === "kb") {
+        loadBrands();
+        loadTutorials();
+      }
+      if (target === "eval") {
+        loadEval();
+        loadFeedback();
+      }
+    });
+  });
+
+  async function loadHealth() {
+    try {
+      const res = await fetch("/api/health");
+      const data = await res.json();
+      const mode = data.live_llm_ready ? "Gemini 2.0 Vision + RAG" : (data.ocr_available ? "Offline RAG + Tesseract OCR" : "Offline Hybrid RAG");
+      engineMeta.textContent = `SIC 2.0-17 v7.0 · ${mode} · ${data.brands_count} profiles · ${data.tutorials_count} tutorials (${data.error_codes_count} codes)`;
+    } catch {
+      engineMeta.textContent = "SIC 2.0-17 v7.0 · Server offline";
+    }
+  }
+
+  function badgeText(data) {
+    if (data.status === "escalate") return "Safety stop / escalate";
+    if (data.status === "caution") return "Caution — external checks only";
+    if (data.status === "clarify") return "Need more detail";
+    if (data.status === "not_found") return "Out of scope / honest limit";
+    if (data.mode === "live_gemini_vision_rag") return "Gemini Vision + RAG";
+    if (data.engine_mode === "live_gemini_rag") return "Live Gemini + RAG";
+    if (data.mode && data.mode.startsWith("followup_")) return "Follow-up reply";
+    if (data.match_source === "plain_english_symptom" && data.detected_error_code) return `Plain-English → ${data.detected_error_code}`;
+    if (data.detected_error_code) return `Fix tutorial · ${data.detected_error_code}`;
+    if (data.match_source === "plain_english_guide") return "Plain-English tutorial";
+    return "Universal grounded guide";
+  }
+
+  function scrollFeed() {
+    chatFeed.scrollTop = chatFeed.scrollHeight;
+  }
+
+  function isProbablyImage(file) {
+    if (!file) return false;
+    if (file.type && file.type.startsWith("image/")) return true;
+    return /\.(jpe?g|png|webp|gif|bmp|heic|heif|avif)$/i.test(file.name || "");
+  }
+
+  function setAttachment(file) {
+    if (!isProbablyImage(file)) return;
+    pendingFile = file;
+    const reader = new FileReader();
+    reader.onload = () => {
+      const dataUrl = String(reader.result || "");
+      pendingDataUrl = dataUrl;
+      attachThumb.src = dataUrl;
+      attachName.textContent = file.name || "error_photo.jpg";
+      attachSize.textContent = `${Math.max(1, Math.round(file.size / 1024))} KB · Ready to read error`;
+      attachPreview.classList.remove("hidden");
+
+      // Optimize huge phone camera photos (>1.8MB or >1600px) so live OCR/Vision uploads are instant!
+      if (file.size > 1.8 * 1024 * 1024 || /heic|heif|avif/i.test(file.type || file.name || "")) {
+        const img = new Image();
+        img.onload = () => {
+          const maxDim = 1600;
+          let { width, height } = img;
+          if (width > maxDim || height > maxDim) {
+            const s = maxDim / Math.max(width, height);
+            width = Math.round(width * s);
+            height = Math.round(height * s);
+          }
+          const c = document.createElement("canvas");
+          c.width = width;
+          c.height = height;
+          c.getContext("2d").drawImage(img, 0, 0, width, height);
+          c.toBlob((blob) => {
+            if (!blob) return;
+            const cleanName = (file.name || "error_photo").replace(/\.[^.]+$/, "") + ".jpg";
+            pendingFile = new File([blob], cleanName, { type: "image/jpeg" });
+            pendingDataUrl = c.toDataURL("image/jpeg", 0.88);
+            attachThumb.src = pendingDataUrl;
+            attachSize.textContent = `${Math.max(1, Math.round(blob.size / 1024))} KB (optimized) · Ready to read error`;
+          }, "image/jpeg", 0.88);
+        };
+        img.src = dataUrl;
+      }
+    };
+    reader.readAsDataURL(file);
+  }
+
+  function clearAttachment() {
+    pendingFile = null;
+    pendingDataUrl = "";
+    if (imageInput) imageInput.value = "";
+    if (cameraInput) cameraInput.value = "";
+    if (modalGalleryInput) modalGalleryInput.value = "";
+    attachPreview.classList.add("hidden");
+  }
+
+  // Direct native overlaid file inputs — NO programmatic .click(), so physical phone gallery/camera ALWAYS opens!
+  const cameraInput = $("#camera-input");
+  const modalGalleryInput = $("#modal-gallery-input");
+  const cameraModal = $("#camera-modal");
+  const btnCameraClose = $("#btn-camera-close");
+  const cameraVideo = $("#camera-video");
+  const cameraSnapshot = $("#camera-snapshot");
+  const cameraCanvas = $("#camera-canvas");
+  const cameraFallback = $("#camera-fallback");
+  const cameraErrorMsg = $("#camera-error-msg");
+  const btnCameraSwitch = $("#btn-camera-switch");
+  const btnCameraSnap = $("#btn-camera-snap");
+  const btnCameraRetake = $("#btn-camera-retake");
+  const btnCameraUse = $("#btn-camera-use");
+
+  let cameraStream = null;
+  let facingMode = "environment";
+  let snappedBlob = null;
+
+  imageInput.addEventListener("change", (e) => {
+    const f = e.target.files && e.target.files[0];
+    if (f) setAttachment(f);
+    e.target.value = "";
+  });
+  cameraInput.addEventListener("change", (e) => {
+    const f = e.target.files && e.target.files[0];
+    if (f) setAttachment(f);
+    e.target.value = "";
+  });
+  if (modalGalleryInput) {
+    modalGalleryInput.addEventListener("change", (e) => {
+      const f = e.target.files && e.target.files[0];
+      if (f) {
+        setAttachment(f);
+        closeCameraModal();
+      }
+      e.target.value = "";
+    });
+  }
+  btnRemoveAttach.addEventListener("click", clearAttachment);
+
+  function stopCameraStream() {
+    if (cameraStream) {
+      cameraStream.getTracks().forEach((t) => t.stop());
+      cameraStream = null;
+    }
+    cameraVideo.srcObject = null;
+  }
+
+  function showCameraLiveUI() {
+    cameraVideo.classList.remove("hidden");
+    cameraSnapshot.classList.add("hidden");
+    cameraFallback.classList.add("hidden");
+    btnCameraSnap.classList.remove("hidden");
+    btnCameraSwitch.classList.remove("hidden");
+    btnCameraRetake.classList.add("hidden");
+    btnCameraUse.classList.add("hidden");
+  }
+
+  async function startCamera() {
+    stopCameraStream();
+    snappedBlob = null;
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+      cameraVideo.classList.add("hidden");
+      cameraSnapshot.classList.add("hidden");
+      cameraFallback.classList.remove("hidden");
+      cameraErrorMsg.textContent = "Live webcam preview isn't supported here — tap below to open your phone camera or gallery.";
+      btnCameraSnap.classList.add("hidden");
+      btnCameraSwitch.classList.add("hidden");
+      btnCameraRetake.classList.add("hidden");
+      btnCameraUse.classList.add("hidden");
+      return;
+    }
+    try {
+      cameraStream = await navigator.mediaDevices.getUserMedia({
+        video: { facingMode: { ideal: facingMode } },
+        audio: false,
+      });
+      cameraVideo.srcObject = cameraStream;
+      showCameraLiveUI();
+    } catch {
+      cameraVideo.classList.add("hidden");
+      cameraSnapshot.classList.add("hidden");
+      cameraFallback.classList.remove("hidden");
+      cameraErrorMsg.textContent = "Camera access was denied or no webcam was found. Tap below to pick a photo from your gallery.";
+      btnCameraSnap.classList.add("hidden");
+      btnCameraSwitch.classList.add("hidden");
+      btnCameraRetake.classList.add("hidden");
+      btnCameraUse.classList.add("hidden");
+    }
+  }
+
+  function closeCameraModal() {
+    stopCameraStream();
+    cameraModal.classList.add("hidden");
+    snappedBlob = null;
+  }
+
+  // On mobile/touch devices, let the native overlaid <input capture="environment"> open the real physical camera directly!
+  // On desktop mouse devices, open our live webcam capture modal (with direct file-picker fallback).
+  const isTouchPhone = window.matchMedia && window.matchMedia("(pointer: coarse)").matches;
+  if (!isTouchPhone) {
+    cameraInput.addEventListener("click", (e) => {
+      e.preventDefault();
+      cameraModal.classList.remove("hidden");
+      startCamera();
+    });
+  }
+  btnCameraClose.addEventListener("click", closeCameraModal);
+  cameraModal.addEventListener("click", (e) => {
+    if (e.target === cameraModal) closeCameraModal();
+  });
+  btnCameraSwitch.addEventListener("click", () => {
+    facingMode = facingMode === "environment" ? "user" : "environment";
+    startCamera();
+  });
+  btnCameraSnap.addEventListener("click", () => {
+    const w = cameraVideo.videoWidth || 640;
+    const h = cameraVideo.videoHeight || 480;
+    cameraCanvas.width = w;
+    cameraCanvas.height = h;
+    const ctx = cameraCanvas.getContext("2d");
+    ctx.drawImage(cameraVideo, 0, 0, w, h);
+    cameraCanvas.toBlob((blob) => {
+      if (!blob) return;
+      snappedBlob = blob;
+      cameraSnapshot.src = cameraCanvas.toDataURL("image/jpeg", 0.9);
+      cameraVideo.classList.add("hidden");
+      cameraSnapshot.classList.remove("hidden");
+      btnCameraSnap.classList.add("hidden");
+      btnCameraSwitch.classList.add("hidden");
+      btnCameraRetake.classList.remove("hidden");
+      btnCameraUse.classList.remove("hidden");
+    }, "image/jpeg", 0.9);
+  });
+  btnCameraRetake.addEventListener("click", () => {
+    snappedBlob = null;
+    showCameraLiveUI();
+  });
+  btnCameraUse.addEventListener("click", () => {
+    if (!snappedBlob) return;
+    const file = new File([snappedBlob], "camera_error.jpg", { type: "image/jpeg" });
+    setAttachment(file);
+    closeCameraModal();
+  });
+
+  // Drag & drop image onto chat card
+  ["dragenter", "dragover"].forEach((ev) => {
+    chatCard.addEventListener(ev, (e) => {
+      e.preventDefault();
+      chatCard.classList.add("drag-over");
+    });
+  });
+  ["dragleave", "drop"].forEach((ev) => {
+    chatCard.addEventListener(ev, (e) => {
+      e.preventDefault();
+      chatCard.classList.remove("drag-over");
+    });
+  });
+  chatCard.addEventListener("drop", (e) => {
+    const f = e.dataTransfer?.files?.[0];
+    if (f && f.type.startsWith("image/")) setAttachment(f);
+  });
+
+  // Paste screenshot straight into composer (Ctrl+V)
+  chatInput.addEventListener("paste", (e) => {
+    const items = e.clipboardData?.items || [];
+    for (const it of items) {
+      if (it.type.startsWith("image/")) {
+        const f = it.getAsFile();
+        if (f) setAttachment(f);
+        break;
+      }
+    }
+  });
+
+  function appendUserMsg(text, deviceTag, imgDataUrl) {
+    const el = document.createElement("div");
+    el.className = "msg msg-user";
+    const meta = deviceTag ? ` <span style="opacity:.82;font-size:12px;">(${esc(deviceTag)})</span>` : "";
+    const imgHtml = imgDataUrl ? `<img class="msg-img-thumb" src="${imgDataUrl}" alt="Uploaded error image" />` : "";
+    const captionHtml = text ? `${esc(text)}${meta}` : `<span style="opacity:.9;">[Attached error image]${meta}</span>`;
+    el.innerHTML = `<div class="msg-avatar">U</div><div class="msg-body">${imgHtml}${captionHtml}</div>`;
+    chatFeed.appendChild(el);
+    scrollFeed();
+  }
+
+  function appendAssistantMsg(data, originalQuery) {
+    const el = document.createElement("div");
+    el.className = "msg msg-assistant";
+
+    const tut = data.tutorial;
+    const tutMetaHtml = tut
+      ? `<div class="tut-meta-grid">
+          <div class="tut-meta-item"><span>Tools needed</span>${esc(tut.tools_needed)}</div>
+          <div class="tut-meta-item"><span>Estimated time</span>${esc(tut.estimated_time)}</div>
+          <div class="tut-meta-item"><span>Data risk</span>${esc(tut.data_risk)}</div>
+        </div>`
+      : "";
+
+    const stepsHtml = data.steps && data.steps.length
+      ? `<ol class="msg-steps">${data.steps.map((s) => `<li>${inlineMd(s)}</li>`).join("")}</ol>`
+      : "";
+
+    const verifyHtml = tut && tut.verify_fix
+      ? `<div class="tut-verify"><strong>How to verify it's fixed:</strong> ${inlineMd(tut.verify_fix)}</div>`
+      : (data.tip ? `<p class="msg-tip"><strong>Note:</strong> ${inlineMd(data.tip)}</p>` : "");
+
+    const stopHtml = tut && tut.when_to_stop
+      ? `<div class="tut-stop"><strong>When to stop &amp; call support:</strong> ${inlineMd(tut.when_to_stop)}</div>`
+      : (data.escalation_note ? `<div class="tut-stop"><strong>Next step:</strong> ${inlineMd(data.escalation_note)}</div>` : "");
+
+    const ho = data.technician_handoff;
+    const handoffHtml = ho && ho.recommended
+      ? `<div class="handoff-card ${ho.urgency === "high" ? "handoff-high" : "handoff-normal"}">
+          <div class="handoff-head">
+            <span class="handoff-badge">${ho.urgency === "high" ? "Technician Recommended" : "Escalation Guide"}</span>
+            <span class="handoff-meta">${ho.steps_tried ? `${esc(ho.steps_tried)} failed/tried step(s)` : "Immediate hardware/safety check"}</span>
+          </div>
+          <div class="handoff-title">${esc(ho.title || "Take This Device to a Technician")}</div>
+          <p class="handoff-reason">${inlineMd(ho.reason || "")}</p>
+          <pre class="handoff-summary">${esc(ho.copy_summary || "")}</pre>
+          <div class="handoff-actions">
+            <span>${esc(ho.what_to_tell_tech || "Share this summary with an authorized service center.")}</span>
+            <button type="button" class="btn-copy-summary" data-summary="${esc(ho.copy_summary || "")}">Copy Summary</button>
+          </div>
+        </div>`
+      : "";
+
+    const followupsHtml = data.suggested_followups && data.suggested_followups.length
+      ? `<div class="followup-wrap">
+          <div class="followup-label">Suggested counter-questions:</div>
+          <div class="followup-chips">${data.suggested_followups.map((f) =>
+            `<button type="button" class="followup-chip" data-fu="${esc(f)}">${esc(f)}</button>`
+          ).join("")}</div>
+        </div>`
+      : "";
+
+    const citesHtml = data.citations && data.citations.length
+      ? `<div class="citations">${data.citations.map((c) => `
+          <div class="cite-box">
+            <div class="cite-head">
+              <span>${esc(c.doc_id)} &middot; ${esc(c.section)} (p.${esc(c.page)})</span>
+              <span>${Math.round(c.score * 100)}% match</span>
+            </div>
+            <p class="cite-excerpt">&ldquo;${esc(c.excerpt)}&rdquo;</p>
+          </div>
+        `).join("")}</div>`
+      : "";
+
+    const topDoc = data.detected_error_code || (data.citations && data.citations[0] ? data.citations[0].doc_id : "");
+
+    el.innerHTML = `
+      <div class="msg-avatar">T</div>
+      <div class="msg-body status-${esc(data.status)}">
+        <span class="status-tag tag-${esc(data.status)}">${esc(badgeText(data))}</span>
+        <div class="msg-prose">${fmtText(data.answer_intro)}</div>
+        ${tutMetaHtml}
+        ${stepsHtml}
+        ${verifyHtml}
+        ${stopHtml}
+        ${handoffHtml}
+        ${citesHtml}
+        ${followupsHtml}
+        <div class="feedback-row">
+          <span>Helpful?</span>
+          <button type="button" class="fb-btn" data-rating="helpful">Yes</button>
+          <button type="button" class="fb-btn" data-rating="unhelpful">No</button>
+          <span class="fb-status"></span>
+        </div>
+      </div>
+    `;
+
+    el.querySelectorAll(".btn-copy-summary").forEach((btn) => {
+      btn.addEventListener("click", async () => {
+        const text = btn.dataset.summary || "";
+        try {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            await navigator.clipboard.writeText(text);
+          } else {
+            const ta = document.createElement("textarea");
+            ta.value = text;
+            document.body.appendChild(ta);
+            ta.select();
+            document.execCommand("copy");
+            document.body.removeChild(ta);
+          }
+          const orig = btn.textContent;
+          btn.textContent = "Copied!";
+          setTimeout(() => { btn.textContent = orig; }, 1600);
+        } catch {
+          btn.textContent = "Select & copy above";
+        }
+      });
+    });
+
+    el.querySelectorAll(".followup-chip").forEach((chip) => {
+      chip.addEventListener("click", () => askTom(chip.dataset.fu, ""));
+    });
+
+    el.querySelectorAll(".fb-btn").forEach((btn) => {
+      btn.addEventListener("click", async () => {
+        const rating = btn.dataset.rating;
+        el.querySelectorAll(".fb-btn").forEach((b) => b.classList.remove("selected"));
+        btn.classList.add("selected");
+        const statusSpan = el.querySelector(".fb-status");
+        try {
+          await fetch("/api/feedback", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ query: originalQuery || "[image upload]", model_id: data.model_id, doc_id: topDoc || null, status: data.status, rating }),
+          });
+          statusSpan.textContent = "Saved";
+        } catch {
+          statusSpan.textContent = "Could not save";
+        }
+      });
+    });
+
+    chatFeed.appendChild(el);
+    scrollFeed();
+  }
+
+  function renderTrace(trace) {
+    traceContent.className = "trace-steps";
+    traceLatency.textContent = `${trace.latency_ms} ms`;
+
+    const ocrBlock = trace.ocr_info
+      ? `<div class="t-step">
+          <div class="t-step-title">Image OCR (${esc(trace.ocr_info.format)} ${esc(trace.ocr_info.width)}×${esc(trace.ocr_info.height)})</div>
+          <div class="t-step-val">${esc(trace.ocr_info.status === "ok" ? "Text extracted from image" : "No clear text found")}</div>
+          ${trace.ocr_info.text ? `<div class="ocr-box">${esc(trace.ocr_info.text)}</div>` : ""}
+        </div>`
+      : "";
+
+    const brandPills = (trace.detected_brands || []).length
+      ? trace.detected_brands.map((b) => `<span class="tok">${esc(b)}</span>`).join("")
+      : `<span class="cand-breakdown">none matched</span>`;
+    const errPill = trace.detected_error_code ? `<span class="tok tok-syn">ERR: ${esc(trace.detected_error_code)}</span>` : "";
+
+    const mem = trace.session || {};
+    const retrievedHtml = (trace.retrieved || []).length
+      ? trace.retrieved.map((r) => {
+          const pct = Math.round(r.score * 100);
+          const below = r.score < trace.threshold;
+          return `
+            <div class="cand">
+              <div class="cand-top"><span>${esc(r.doc_id)} &middot; p.${esc(r.page)}</span><span>${pct}%</span></div>
+              <div class="score-bar"><div class="score-fill ${below ? "low" : ""}" style="width:${Math.max(pct, 3)}%"></div></div>
+              <div class="cand-breakdown">BM25 ${r.bm25.toFixed(2)} &middot; TF-IDF ${r.cosine.toFixed(2)} &middot; boost +${r.boost.toFixed(2)}</div>
+            </div>`;
+        }).join("")
+      : `<div class="cand-breakdown">Matched via error tutorial / plain-English rule.</div>`;
+
+    traceContent.innerHTML = `
+      ${ocrBlock}
+      <div class="t-step">
+        <div class="t-step-title">Conversation Memory (Turn #${esc(mem.turns || 1)})</div>
+        <div class="t-step-val">Intent: <span class="mono">${esc(trace.intent || "new_query")}</span></div>
+        <div class="cand-breakdown">
+          Device: <strong>${esc(mem.device_name || "none")}</strong> &middot;
+          Match: <strong>${esc(trace.match_source || "—")}</strong>
+          ${mem.pending_query ? `<br>Pending issue: <em>"${esc(mem.pending_query)}"</em>` : ""}
+        </div>
+      </div>
+      <div class="t-step">
+        <div class="t-step-title">1. Safety Triage</div>
+        <div class="t-step-val">${esc(trace.safety_check)}</div>
+      </div>
+      <div class="t-step">
+        <div class="t-step-title">2. Detected Brands, Chips &amp; Error Codes</div>
+        <div class="t-tokens">${brandPills}${errPill}</div>
+        <div class="cand-breakdown" style="margin-top:4px;">Scope: <strong>${esc(trace.grounding_scope)}</strong></div>
+      </div>
+      <div class="t-step">
+        <div class="t-step-title">3. Hybrid RAG Retrieval</div>
+        ${retrievedHtml}
+      </div>
+      <div class="t-step">
+        <div class="t-step-title">4. Answer Engine</div>
+        <div class="t-step-val">${esc(trace.generator)}</div>
+      </div>
+    `;
+  }
+
+  let _tessLoading = null;
+  function loadTesseractJs() {
+    if (window.Tesseract) return Promise.resolve(window.Tesseract);
+    if (_tessLoading) return _tessLoading;
+    _tessLoading = new Promise((resolve, reject) => {
+      const s = document.createElement("script");
+      s.src = "https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js";
+      s.onload = () => resolve(window.Tesseract);
+      s.onerror = () => reject(new Error("Could not load browser OCR engine"));
+      document.head.appendChild(s);
+    });
+    return _tessLoading;
+  }
+
+  async function runClientOcr(dataUrl, filename) {
+    const T = await loadTesseractJs();
+    const img = await new Promise((res, rej) => {
+      const el = new Image();
+      el.onload = () => res(el);
+      el.onerror = rej;
+      el.src = dataUrl;
+    });
+    const maxDim = 1400;
+    let w = img.naturalWidth || img.width;
+    let h = img.naturalHeight || img.height;
+    if (Math.max(w, h) > maxDim) {
+      const s = maxDim / Math.max(w, h);
+      w = Math.round(w * s);
+      h = Math.round(h * s);
+    } else if (Math.max(w, h) < 700) {
+      const s = Math.min(2.5, 700 / Math.max(w, h, 1));
+      w = Math.round(w * s);
+      h = Math.round(h * s);
+    }
+
+    const c = document.createElement("canvas");
+    c.width = w;
+    c.height = h;
+    const ctx = c.getContext("2d");
+    ctx.drawImage(img, 0, 0, w, h);
+
+    // Build grayscale + high-contrast AND inverted pass (reads glowing LED codes like OE / 4E on dark washers!)
+    const srcData = ctx.getImageData(0, 0, w, h);
+    const inv = ctx.createImageData(w, h);
+    for (let i = 0; i < srcData.data.length; i += 4) {
+      const g = Math.round(0.299 * srcData.data[i] + 0.587 * srcData.data[i + 1] + 0.114 * srcData.data[i + 2]);
+      const hi = g > 140 ? 255 : (g < 80 ? 0 : g);
+      srcData.data[i] = srcData.data[i + 1] = srcData.data[i + 2] = hi;
+      inv.data[i] = inv.data[i + 1] = inv.data[i + 2] = 255 - hi;
+      inv.data[i + 3] = 255;
+    }
+    ctx.putImageData(srcData, 0, 0);
+    const passNormal = c.toDataURL("image/png");
+    ctx.putImageData(inv, 0, 0);
+    const passInv = c.toDataURL("image/png");
+
+    const r1 = await T.recognize(passNormal, "eng");
+    const t1 = (r1?.data?.text || "").replace(/[^\w\s:\-\./?()%]+/g, " ").replace(/\s+/g, " ").trim();
+    let best = t1;
+    if (t1.replace(/[^a-zA-Z0-9]/g, "").length < 4) {
+      const r2 = await T.recognize(passInv, "eng");
+      const t2 = (r2?.data?.text || "").replace(/[^\w\s:\-\./?()%]+/g, " ").replace(/\s+/g, " ").trim();
+      if (t2.replace(/[^a-zA-Z0-9]/g, "").length > best.replace(/[^a-zA-Z0-9]/g, "").length) best = t2;
+    }
+    best = best.replace(/\b0E\b/g, "OE").slice(0, 500);
+    return {
+      filename: filename || "photo.jpg",
+      format: "PHOTO",
+      width: img.naturalWidth || w,
+      height: img.naturalHeight || h,
+      status: best ? "ok" : "empty",
+      text: best,
+    };
+  }
+
+  async function askTom(query, explicitCustom) {
+    const customName = explicitCustom !== undefined ? explicitCustom : customDeviceInput.value.trim();
+    const fileToSend = pendingFile;
+    const urlToShow = pendingDataUrl;
+    clearAttachment();
+
+    appendUserMsg(query, customName, urlToShow);
+    btnSend.disabled = true;
+    chatInput.value = "";
+
+    let statusNote = null;
+    try {
+      let res;
+      if (fileToSend) {
+        const fd = new FormData();
+        fd.append("file", fileToSend);
+        fd.append("query", query);
+        fd.append("custom_device", customName || "");
+        fd.append("session_id", sessionId);
+        res = await fetch("/api/chat/image", { method: "POST", body: fd });
+      } else {
+        res = await fetch("/api/chat", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ query, custom_device: customName || null, session_id: sessionId }),
+        });
+      }
+      let data = await res.json();
+      if (!res.ok) throw new Error(data.detail || "Request failed");
+      if (data.session_id) sessionId = data.session_id;
+
+      // Cloud Run fallback: if server has no tesseract binary (and no live Gemini Vision), run real OCR right on the user's phone/browser!
+      if (fileToSend && urlToShow && data.ocr_info && (data.ocr_info.status === "unavailable" || data.ocr_info.status === "empty")) {
+        statusNote = document.createElement("div");
+        statusNote.className = "msg msg-assistant";
+        statusNote.innerHTML = `<div class="msg-avatar">T</div><div class="msg-body"><p class="msg-intro">Reading text from your photo right on your device… (first scan takes a couple seconds)</p></div>`;
+        chatFeed.appendChild(statusNote);
+        scrollFeed();
+        try {
+          const clientOcr = await runClientOcr(urlToShow, fileToSend.name);
+          if (clientOcr.text) {
+            const combined = [query, clientOcr.text].filter(Boolean).join(" ").trim();
+            const r2 = await fetch("/api/chat", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                query: combined,
+                custom_device: customName || null,
+                session_id: sessionId,
+                ocr_info: clientOcr,
+              }),
+            });
+            const d2 = await r2.json();
+            if (r2.ok) data = d2;
+          }
+        } catch {
+          // Gracefully fall back to the server's caption prompt if CDN/OCR fails
+        } finally {
+          if (statusNote) { statusNote.remove(); statusNote = null; }
+        }
+      }
+
+      appendAssistantMsg(data, query);
+      if (data.trace) renderTrace(data.trace);
+    } catch (err) {
+      if (statusNote) statusNote.remove();
+      appendAssistantMsg({ status: "not_found", answer_intro: `Error: ${err.message || "Could not reach backend server."}`, steps: [], citations: [] }, query);
+    } finally {
+      btnSend.disabled = false;
+      chatInput.focus();
+    }
+  }
+
+  chatForm.addEventListener("submit", (e) => {
+    e.preventDefault();
+    const q = chatInput.value.trim();
+    if (!q && !pendingFile) return;
+    askTom(q);
+  });
+
+  btnClear.addEventListener("click", async () => {
+    try {
+      await fetch("/api/session/reset", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ session_id: sessionId }),
+      });
+    } catch {}
+    sessionId = `web-${Math.random().toString(36).slice(2, 10)}`;
+    customDeviceInput.value = "";
+    clearAttachment();
+    chatFeed.innerHTML = `
+      <div class="msg msg-assistant">
+        <div class="msg-avatar">T</div>
+        <div class="msg-body">
+          <p class="msg-intro">New chat started. Describe your problem in plain words, enter an error code, or attach/paste a screenshot of the error!</p>
+        </div>
+      </div>`;
+    traceLatency.textContent = "—";
+    traceContent.className = "trace-empty";
+    traceContent.innerHTML = `<p>Send any text or image question to inspect OCR, memory &amp; RAG trace.</p>`;
+  });
+
+  async function loadBrands() {
+    try {
+      const res = await fetch("/api/brands");
+      const data = await res.json();
+      $("#brand-count").textContent = `${data.brands.length} profiles · ${data.tutorials_count} tutorials (${data.aliases_count} error aliases)`;
+      $("#brand-chips").innerHTML = data.brands.map((b) => `<span class="tok" title="${esc(b.os_note)}">${esc(b.name)}</span>`).join("");
+      const dl = $("#device-suggestions");
+      if (dl) {
+        const extra = ["OnePlus", "Realme", "OPPO", "Vivo", "Google Pixel", "Sony TV", "Bosch Washer", "Whirlpool Washer", "IFB Washer", "iPad", "AirPods"];
+        const opts = [...data.brands.map((b) => b.name), ...extra];
+        dl.innerHTML = opts.map((n) => `<option value="${esc(n)}"></option>`).join("");
+      }
+    } catch {}
+  }
+
+  const tutFilter = $("#tut-cat-filter");
+  const tutSearch = $("#tut-search");
+  const tutGrid = $("#tut-grid");
+  const tutCount = $("#tut-count");
+
+  async function loadTutorials() {
+    const params = new URLSearchParams();
+    if (tutFilter.value) params.set("category", tutFilter.value);
+    if (tutSearch.value.trim()) params.set("q", tutSearch.value.trim());
+    const res = await fetch(`/api/tutorials?${params.toString()}`);
+    const data = await res.json();
+    tutCount.textContent = `${data.count} tutorials`;
+    tutGrid.innerHTML = data.tutorials.map((t) => {
+      const badgeClass = t.severity === "escalate" ? "tag-escalate" : t.severity === "caution" ? "tag-caution" : "tag-answered";
+      return `
+        <article class="kb-card">
+          <div class="kb-card-head">
+            <span class="kb-id">${esc(t.code)}</span>
+            <span class="status-tag ${badgeClass}" style="margin:0;">${esc(t.severity)}</span>
+          </div>
+          <h3>${esc(t.title)}</h3>
+          <div class="kb-meta">${esc(t.brands)} &middot; ${esc(t.estimated_time)}</div>
+          <p class="kb-excerpt">${esc(t.what_it_means)}</p>
+          <details class="tut-details">
+            <summary>View ${t.steps.length}-step fix tutorial</summary>
+            <div style="font-size:12px;margin-top:6px;color:var(--muted);"><strong>Tools:</strong> ${esc(t.tools_needed)} &middot; <strong>Data risk:</strong> ${esc(t.data_risk)}</div>
+            <ol class="msg-steps" style="font-size:12.5px;">${t.steps.map((s) => `<li>${inlineMd(s)}</li>`).join("")}</ol>
+            <div class="tut-verify" style="font-size:12px;"><strong>Verify:</strong> ${inlineMd(t.verify_fix)}</div>
+            <div class="tut-stop" style="font-size:12px;"><strong>Stop if:</strong> ${inlineMd(t.when_to_stop)}</div>
+          </details>
+        </article>`;
+    }).join("");
+  }
+
+  tutFilter.addEventListener("change", loadTutorials);
+  tutSearch.addEventListener("input", loadTutorials);
+
+  async function loadEval(rerun = false) {
+    const res = await fetch(rerun ? "/api/eval/run" : "/api/eval", { method: rerun ? "POST" : "GET" });
+    const data = await res.json();
+    $("#eval-metrics").innerHTML = `
+      <div class="metric-card"><div class="metric-label">Overall accuracy</div><div class="metric-val">${data.overall_accuracy_pct}%</div><div class="metric-sub">${data.total_passed}/${data.total_cases} passed</div></div>
+      <div class="metric-card"><div class="metric-label">Plain-English + Codes</div><div class="metric-val">${data.retrieval_hit_rate_pct}%</div><div class="metric-sub">Layman &amp; niche bugs</div></div>
+      <div class="metric-card"><div class="metric-label">Counter-Q &amp; Handoff</div><div class="metric-val">${data.multiturn_accuracy_pct}%</div><div class="metric-sub">Proactive chips + auto</div></div>
+      <div class="metric-card"><div class="metric-label">Safety recall</div><div class="metric-val">${data.safety_recall_pct}%</div><div class="metric-sub">Hazard blocks</div></div>
+      <div class="metric-card"><div class="metric-label">Avg latency</div><div class="metric-val">${data.avg_latency_ms} ms</div><div class="metric-sub">Offline hybrid RAG</div></div>
+    `;
+    $("#eval-tbody").innerHTML = data.cases.map((c) => `
+      <tr>
+        <td class="mono">${esc(c.id)}</td>
+        <td>${esc(c.category)}</td>
+        <td class="mono">${esc(c.got_brands)}</td>
+        <td>${esc(c.query)}</td>
+        <td class="mono">${esc(c.got_doc)}</td>
+        <td class="mono">${esc(c.got_status)}</td>
+        <td><span class="${c.passed ? "pill-pass" : "pill-fail"}">${c.passed ? "PASS" : "FAIL"}</span></td>
+      </tr>`).join("");
+  }
+
+  async function loadFeedback() {
+    const res = await fetch("/api/feedback");
+    const data = await res.json();
+    $("#feedback-summary").textContent = `${data.summary.helpful} helpful · ${data.summary.unhelpful} unhelpful`;
+    const list = $("#feedback-list");
+    if (!data.entries.length) { list.innerHTML = "No feedback logged yet."; return; }
+    list.innerHTML = data.entries.slice(0, 10).map((f) => `
+      <div class="fb-item">
+        <span><strong>${esc(f.rating.toUpperCase())}</strong> &middot; ${esc(f.query)} <span class="muted">(${esc(f.doc_id || f.status)})</span></span>
+        <span class="mono muted">${esc(f.created_at.slice(0, 19).replace("T", " "))}</span>
+      </div>`).join("");
+  }
+
+  $("#btn-run-eval").addEventListener("click", () => loadEval(true));
+
+  loadHealth();
+  loadBrands();
+})();

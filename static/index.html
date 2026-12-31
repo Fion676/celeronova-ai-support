@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tom v7.0 — On-Demand Universal Device Support AI</title>
+  <meta name="description" content="Ask Tom about any phone, laptop, gaming PC, AMD/NVIDIA/Intel chip, Windows/macOS issue, recent/niche bugs, or appliance error code in plain words." />
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">T</div>
+        <div>
+          <h1 class="brand-title">Tom <span class="brand-sub">On-Demand Device AI</span></h1>
+          <p class="brand-meta" id="engine-meta">SIC 2.0-17 v7.0 &middot; Loading engine status…</p>
+        </div>
+      </div>
+
+      <nav class="tabs" role="tablist" aria-label="Workspace views">
+        <button class="tab-btn active" role="tab" aria-selected="true" data-tab="chat" id="tab-chat">Chat</button>
+        <button class="tab-btn" role="tab" aria-selected="false" data-tab="kb" id="tab-kb">Tutorials &amp; Brands</button>
+        <button class="tab-btn" role="tab" aria-selected="false" data-tab="eval" id="tab-eval">Evaluation</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- TAB 1: FREEFORM CONVERSATIONAL CHAT -->
+    <section class="panel active" id="panel-chat" role="tabpanel" aria-labelledby="tab-chat">
+      <div class="chat-layout">
+        <div class="chat-card">
+          <div class="chat-toolbar">
+            <div class="model-picker" style="flex:1;">
+              <label for="custom-device">Device / Brand / Chip</label>
+              <input
+                type="text"
+                id="custom-device"
+                list="device-suggestions"
+                class="custom-device-input"
+                style="flex:1;min-width:200px;width:auto;"
+                placeholder="Type or pick ANY device (Honor, Huawei, Xiaomi, RedMagic, Fairphone, Nothing, BlackBerry, ASUS TUF/ROG, Alienware, MSI, Acer, AMD, NVIDIA, LG Washer…)"
+                aria-label="Any device name, brand, chip, or appliance"
+                maxlength="160"
+              />
+              <datalist id="device-suggestions"></datalist>
+            </div>
+            <button type="button" class="btn-ghost" id="btn-clear-chat">New chat</button>
+          </div>
+
+          <div class="chat-feed" id="chat-feed" aria-live="polite">
+            <div class="msg msg-assistant">
+              <div class="msg-avatar">T</div>
+              <div class="msg-body">
+                <p class="msg-intro">
+                  Hi, I'm <strong>Tom v7.0</strong>. Describe your issue in <strong>plain everyday English</strong> (including recent &amp; niche bugs like <em>ASUS losing Wi-Fi</em>, <em>Acer only working plugged in</em>, <em>green line</em>, or <em>muffled Bluetooth</em>), enter an <strong>error code</strong>, or <strong>snap/upload a photo with Camera</strong>!
+                </p>
+                <p class="disclaimer-inline">
+                  I'll give you a full step-by-step fix tutorial, answer your follow-up <strong>counter-questions</strong>, suggest helpful questions to ask next, and tell you clearly <strong>when to visit a technician</strong> (with a copyable summary card!).
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <div id="attach-preview" class="attach-preview hidden" aria-label="Attached error image preview">
+            <img id="attach-thumb" alt="Selected error image preview" />
+            <div class="attach-meta">
+              <strong id="attach-name">image.png</strong>
+              <span id="attach-size" class="muted">Ready to send</span>
+            </div>
+            <button type="button" id="btn-remove-attach" class="btn-ghost" aria-label="Remove attached image">&times;</button>
+          </div>
+
+          <form class="chat-composer" id="chat-form">
+            <label class="btn-attach btn-file-wrap" id="lbl-camera" title="Open physical camera to take a photo of the error">
+              <span>&#128247; Camera</span>
+              <input type="file" id="camera-input" class="file-overlay" accept="image/*" capture="environment" aria-label="Take photo with camera" />
+            </label>
+            <label class="btn-attach btn-file-wrap" id="lbl-gallery" title="Open phone gallery / choose error photo">
+              <span>&#128444;&#65039; Gallery</span>
+              <input type="file" id="image-input" class="file-overlay" accept="image/*" aria-label="Choose photo from gallery" />
+            </label>
+            <input
+              type="text"
+              id="chat-input"
+              placeholder="Describe the problem, type an error code, ask a counter-question, or pick a photo..."
+              autocomplete="off"
+              maxlength="1000"
+            />
+            <button type="submit" class="btn-primary" id="btn-send">Send</button>
+          </form>
+        </div>
+
+        <!-- Live Camera Capture Modal (desktop webcam + direct native gallery/camera fallback) -->
+        <div id="camera-modal" class="camera-modal hidden" role="dialog" aria-modal="true" aria-labelledby="camera-modal-title">
+          <div class="camera-dialog">
+            <div class="camera-head">
+              <h3 id="camera-modal-title">Take Photo of Your Error</h3>
+              <button type="button" id="btn-camera-close" class="btn-ghost" aria-label="Close camera">&times;</button>
+            </div>
+            <div class="camera-stage">
+              <video id="camera-video" autoplay playsinline muted></video>
+              <img id="camera-snapshot" class="hidden" alt="Captured error photo preview" />
+              <div id="camera-fallback" class="camera-fallback hidden">
+                <p id="camera-error-msg">Camera preview is unavailable in this browser or permission was denied.</p>
+                <label class="btn-primary btn-file-wrap">
+                  <span>Open Phone Camera / Gallery</span>
+                  <input type="file" id="modal-gallery-input" class="file-overlay" accept="image/*" aria-label="Open phone gallery" />
+                </label>
+              </div>
+            </div>
+            <canvas id="camera-canvas" hidden></canvas>
+            <div class="camera-controls">
+              <button type="button" class="btn-ghost" id="btn-camera-switch">Switch Camera</button>
+              <button type="button" class="btn-primary" id="btn-camera-snap">Snap Photo</button>
+              <button type="button" class="btn-ghost hidden" id="btn-camera-retake">Retake</button>
+              <button type="button" class="btn-primary hidden" id="btn-camera-use">Use This Photo</button>
+            </div>
+          </div>
+        </div>
+
+        <aside class="trace-card" aria-label="RAG pipeline trace">
+          <div class="trace-header">
+            <h2>Live Memory &amp; RAG Trace</h2>
+            <span class="trace-latency" id="trace-latency">—</span>
+          </div>
+          <div id="trace-content" class="trace-empty">
+            <p>Send any device question or error code to inspect:</p>
+            <ol class="trace-overview">
+              <li><strong>Engine mode</strong> — Live Gemini 2.0 Flash + RAG or Offline Tutorial RAG</li>
+              <li><strong>Brands, chips &amp; error codes</strong> — 27 profiles + 62 tutorials / 131 aliases</li>
+              <li><strong>Counter-Q&amp;A &amp; failed attempts</strong> — proactive chips + auto handoff</li>
+              <li><strong>Safety triage</strong> — leaks, gas, sparks, swollen battery, hinge &amp; OLED checks</li>
+            </ol>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- TAB 2: TUTORIALS & BRANDS -->
+    <section class="panel" id="panel-kb" role="tabpanel" aria-labelledby="tab-kb">
+      <div class="feedback-log-section" style="margin-top:0;margin-bottom:16px;">
+        <div class="feedback-log-head">
+          <h3>Supported Brand, Chip &amp; OS Profiles</h3>
+          <span id="brand-count" class="muted">Loading…</span>
+        </div>
+        <div id="brand-chips" class="followup-chips" style="margin-top:4px;"></div>
+      </div>
+
+      <div class="kb-toolbar">
+        <div class="kb-filters">
+          <select id="tut-cat-filter" aria-label="Filter error tutorials by category">
+            <option value="all_filter">All error-code tutorials</option>
+            <option value="appliance">Washers, Dishwashers, AC &amp; Fridge</option>
+            <option value="laptop">Windows, GPUs (AMD/NVIDIA), ASUS/Acer &amp; Mac</option>
+            <option value="phone">Smartphones (Android / iOS / OLED)</option>
+            <option value="audio">Audio &amp; Bluetooth</option>
+            <option value="tv">Smart TVs &amp; HDMI</option>
+          </select>
+          <input type="search" id="tut-search" placeholder="Search tutorials (ASUS Wi-Fi, Acer battery, green line, hinge, OE, BSOD, nvlddmkm)..." aria-label="Search error tutorials" />
+        </div>
+        <span class="kb-count" id="tut-count">Loading…</span>
+      </div>
+      <div class="kb-grid" id="tut-grid"></div>
+    </section>
+
+    <!-- TAB 3: EVALUATION -->
+    <section class="panel" id="panel-eval" role="tabpanel" aria-labelledby="tab-eval">
+      <div class="eval-header">
+        <div>
+          <h2>Full Tutorial, Counter-Q&amp;A &amp; Escalation Benchmark</h2>
+          <p class="muted">Verifies brand/chip detection, 62 error tutorials (incl. recent &amp; niche bugs), layman plain-English matching, safety stops, counter-question chips, and automatic technician handoff.</p>
+        </div>
+        <button type="button" class="btn-primary" id="btn-run-eval">Re-run benchmark</button>
+      </div>
+
+      <div class="metric-row" id="eval-metrics"></div>
+
+      <div class="table-wrap">
+        <table class="eval-table" id="eval-table">
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Category</th>
+              <th>Detected Brands</th>
+              <th>Query</th>
+              <th>Code / Doc</th>
+              <th>Status</th>
+              <th>Result</th>
+            </tr>
+          </thead>
+          <tbody id="eval-tbody"></tbody>
+        </table>
+      </div>
+
+      <div class="feedback-log-section">
+        <div class="feedback-log-head">
+          <h3>Recent User Feedback</h3>
+          <span id="feedback-summary" class="muted">0 helpful &middot; 0 unhelpful</span>
+        </div>
+        <div id="feedback-list" class="feedback-list muted">No feedback logged yet.</div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <span>Samsung Innovation Campus &middot; AI Capstone v7.0 (SIC 2.0-17)</span>
+    <span>Student prototype — not an official endorsement of any listed brand.</span>
+  </footer>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
