@@ -323,24 +323,24 @@ def make_cover_slide() -> str:
         '<p:cNvSpPr><a:spLocks noGrp="1"/></p:cNvSpPr>'
         '<p:nvPr><p:ph type="body" sz="quarter" idx="11"/></p:nvPr></p:nvSpPr>'
         '<p:spPr/><p:txBody><a:bodyPr/><a:lstStyle/>'
-        '<a:p><a:r><a:rPr lang="en-US" dirty="0"/><a:t>SIC 2.0-17  |  AI Product Support Assistant  |  Team: [Add Team Name]</a:t></a:r></a:p>'
+        '<a:p><a:r><a:rPr lang="en-US" dirty="0"/><a:t>SIC 2.0-17  |  AI Product Support Assistant  |  Aryan · Yash · Aditya · Sidharth · Balwinder</a:t></a:r></a:p>'
         '</p:txBody></p:sp>'
         '<p:sp><p:nvSpPr><p:cNvPr id="4" name="ProjectTitle"/>'
         '<p:cNvSpPr><a:spLocks noGrp="1"/></p:cNvSpPr>'
         '<p:nvPr><p:ph type="title"/></p:nvPr></p:nvSpPr>'
         '<p:spPr><a:xfrm><a:off x="720000" y="1550000"/><a:ext cx="7600000" cy="1850000"/></a:xfrm></p:spPr>'
         '<p:txBody><a:bodyPr/><a:lstStyle/>'
-        '<a:p><a:r><a:rPr lang="en-US" dirty="0"/><a:t>Tom</a:t></a:r>'
+        '<a:p><a:r><a:rPr lang="en-US" dirty="0"/><a:t>Tom v7.0</a:t></a:r>'
         '<a:br><a:rPr lang="en-US" dirty="0"/></a:br>'
-        '<a:r><a:rPr lang="en-US" sz="3400" dirty="0"/><a:t>RAG Support Assistant</a:t></a:r></a:p>'
+        '<a:r><a:rPr lang="en-US" sz="3200" dirty="0"/><a:t>Universal RAG Support AI</a:t></a:r></a:p>'
         '</p:txBody></p:sp>'
         '<p:sp><p:nvSpPr><p:cNvPr id="9" name="Tagline"/><p:cNvSpPr/><p:nvPr/></p:nvSpPr>'
-        f'<p:spPr><a:xfrm><a:off x="{emu(0.79)}" y="{emu(4.22)}"/><a:ext cx="{emu(7.2)}" cy="{emu(0.55)}"/></a:xfrm>'
+        f'<p:spPr><a:xfrm><a:off x="{emu(0.79)}" y="{emu(4.22)}"/><a:ext cx="{emu(7.6)}" cy="{emu(0.55)}"/></a:xfrm>'
         '<a:prstGeom prst="rect"><a:avLst/></a:prstGeom><a:noFill/><a:ln><a:noFill/></a:ln></p:spPr>'
         '<p:txBody><a:bodyPr wrap="square" lIns="0" tIns="0" rIns="0" bIns="0"/><a:lstStyle/>'
         f'<a:p><a:r><a:rPr lang="en-US" sz="1300" dirty="0"><a:solidFill><a:srgbClr val="{MUTED}"/></a:solidFill>'
         f'<a:latin typeface="{FONT_BODY}"/></a:rPr>'
-        '<a:t>Plain-language device troubleshooting grounded in verified manuals — not guesswork.</a:t></a:r></a:p>'
+        '<a:t>Plain-English &amp; error-code troubleshooting + Camera/OCR + Technician Handoff — live on Cloud Run.</a:t></a:r></a:p>'
         '</p:txBody></p:sp>'
         '</p:spTree></p:cSld>'
         '<p:clrMapOvr><a:masterClrMapping/></p:clrMapOvr></p:sld>'
@@ -350,24 +350,24 @@ def make_cover_slide() -> str:
 def make_toc_slide() -> str:
     sb = ShapeBuilder(20)
     sb.textbox(0.65, 1.38, 8.5, 0.50, "Table of Contents", size_pt=24, color=BLUE_DEEP, bold=True, font=FONT_HEAD)
-    sb.textbox(0.65, 1.88, 9.2, 0.34, "From problem statement to a working, evaluated RAG prototype.", size_pt=11.5, color=MUTED)
+    sb.textbox(0.65, 1.88, 9.2, 0.34, "From problem statement to a live, evaluated Universal RAG + Camera/OCR capstone.", size_pt=11.5, color=MUTED)
 
     units = [
         ("01", "Unit 1. The Problem & The Idea", [
             "1.1   The Problem — Why troubleshooting breaks today",
-            "1.2   The Idea — Meet Tom (RAG vs. generic chatbots)",
-            "1.3   Target Users & Focused MVP Scope",
+            "1.2   The Idea — Meet Tom (RAG + tutorials vs. generic chat)",
+            "1.3   Target Users & Universal Device Scope (27 profiles)",
         ]),
         ("02", "Unit 2. How Tom Works", [
-            "2.1   User Journey & Core Features Priority",
-            "2.2   Where is the AI? Inside Tom's RAG Pipeline",
-            "2.3   Technical Architecture & Offline-First Stack",
+            "2.1   User Journey & Core Features (Layman + Pro + Camera/OCR)",
+            "2.2   Where is the AI? Inside Tom's Hybrid RAG Pipeline",
+            "2.3   Technical Architecture (v7.0 + Cloud Run + Firestore)",
         ]),
-        ("03", "Unit 3. Safety, Proof & Plan", [
-            "3.1   Trust & Safety Guardrails",
-            "3.2   Evaluation Benchmark (20 Real Test Cases)",
-            "3.3   Live Demo Story & Key Risks",
-            "3.4   Team Roles & 4-Week Build Plan",
+        ("03", "Unit 3. Safety, Proof & Team Plan", [
+            "3.1   Trust, Safety Guardrails & Technician Handoff",
+            "3.2   Evaluation Benchmark (102/102 Automated Cases)",
+            "3.3   Live Demo Stories & Key Risks (3.4)",
+            "3.5   Team Roles & 4-Week Build Plan",
         ]),
     ]
     y = 2.45
@@ -447,38 +447,38 @@ def build_content_slides(eval_data: dict) -> list[str]:
 
     # 4 — 1.2 The Idea: Meet Tom
     sb = ShapeBuilder()
-    sb.textbox(0.49, 2.15, 9.8, 0.34, "Tom turns plain-language complaints into verified, phone-specific fixes using Retrieval-Augmented Generation (RAG).", size_pt=12, color=MUTED)
+    sb.textbox(0.49, 2.15, 9.8, 0.34, "Tom turns plain-language complaints, error codes, and photos into verified fixes using RAG.", size_pt=12, color=MUTED)
     sb.card(
         0.49, 2.68, 4.72, 2.65,
         "Generic Chatbot (Memory Only)",
         [
-            "Answers straight from model memory — no manual lookup.",
-            "Frequently mixes up features between S24 Ultra, A55, and Z Flip6.",
-            "Provides confident steps even when no verified guide exists.",
-            "No section or page citation for the user to verify.",
-            "May suggest risky workarounds for heat or liquid damage.",
+            "Answers straight from memory — no manual or tutorial lookup.",
+            "Mixes up steps across phone, laptop, chip & appliance brands.",
+            "Gives confident steps even when no verified guide exists.",
+            "No section/page citation or real error-code photo reading.",
+            "May suggest risky DIY fixes for heat, liquid, or hinge damage.",
         ],
-        fill=DANGER_BG, border="FECACA", accent_top=DANGER_FG, title_color=DANGER_FG, kicker="Without RAG", body_size=10.2,
+        fill=DANGER_BG, border="FECACA", accent_top=DANGER_FG, title_color=DANGER_FG, kicker="Without RAG", body_size=10.0,
     )
     sb.card(
         5.62, 2.68, 4.72, 2.65,
-        "Tom (Retrieval-Augmented Generation)",
+        "Tom v7.0 (Universal RAG + OCR)",
         [
-            "Takes the user's problem in plain everyday language.",
-            "Filters strictly to the exact phone model before retrieving.",
-            "Retrieves the matching troubleshooting guide text first.",
-            "Writes clear steps grounded ONLY in retrieved text + citations.",
-            "Abstains honestly (\"not found\") and escalates safety hazards.",
+            "Accepts plain English, exact error codes, or Camera/Gallery photos.",
+            "Resolves 27 brand/chip profiles + 62 step-by-step fix tutorials.",
+            "Answers counter-questions and suggests what to ask next.",
+            "Cites doc ID, section & page with honest confidence gating.",
+            "Auto-generates a Technician Handoff Card when out of hand.",
         ],
-        fill=OK_BG, border="A7F3D0", accent_top=OK_FG, title_color=OK_FG, kicker="With Tom", body_size=10.2,
+        fill=OK_BG, border="A7F3D0", accent_top=OK_FG, title_color=OK_FG, kicker="With Tom", body_size=10.0,
     )
     sb.banner(
         0.49, 5.62, 9.85, 1.02,
         "Core idea in one sentence",
-        "Customers struggle to troubleshoot their devices and manuals are hard to search. Tom is a chat assistant that takes a problem in plain words, finds the relevant guide, and writes the fix for the user's exact phone — answering from retrieved guide text, not memory alone.",
+        "Customers struggle to troubleshoot their devices and manuals are hard to search. Tom takes a problem in plain words, an error code, or a camera photo, retrieves the relevant guide, and walks users safely to a fix — or hands off to a technician.",
         fill=BLUE_SOFT, border=BLUE_BORDER, label_color=BLUE,
     )
-    slides.append(make_content_slide("01", "1.2", "The Idea: Meet Tom", "Source-Backed Fixes for Your Exact Phone", sb))
+    slides.append(make_content_slide("01", "1.2", "The Idea: Meet Tom", "Source-Backed Fixes for Any Device", sb))
 
     # 5 — 1.3 Target Users & Universal Scope
     sb = ShapeBuilder()
@@ -571,26 +571,26 @@ def build_content_slides(eval_data: dict) -> list[str]:
 
     # 8 — 2.3 Technical Architecture
     sb = ShapeBuilder()
-    sb.textbox(0.49, 2.15, 9.8, 0.34, "A lightweight, beginner-friendly Python stack that runs completely offline on a standard laptop.", size_pt=12, color=MUTED)
+    sb.textbox(0.49, 2.15, 9.8, 0.34, "A lightweight Python + web stack running live on Google Cloud Run AND 100% offline on any laptop.", size_pt=12, color=MUTED)
     arch_rows = [
-        ("Frontend UI", "static/index.html · styles.css · app.js", "Grouped 7-category device picker, custom brand/model field, live RAG Trace, Manuals browser & Eval dashboard."),
-        ("API Backend", "app.py (FastAPI v2.0 + Pydantic)", "REST endpoints: /api/chat (model/category/custom), /api/models, /api/kb, /api/feedback, /api/eval."),
-        ("RAG Engine", "rag_engine.py (Python stdlib)", "Universal safety triage, 3-level device resolver, BM25 + TF-IDF cosine hybrid ranker & confidence gate."),
-        ("Knowledge Base", "knowledge_base.json (37 guides)", "Hierarchical catalog: 7 categories, 15 device/general profiles, 5 shared safety escalation guides."),
-        ("Optional LLM Hook", "Gemini 2.0 Flash API (env flag)", "Off by default for offline reliability. Enable TOM_USE_LLM=1 + GEMINI_API_KEY for live phrasing."),
-        ("Data & Testing", "SQLite feedback.db + eval.py", "Persistent helpful/unhelpful ratings + 32-case cross-device benchmark exporting eval_results.json."),
+        ("Frontend UI & Camera", "static/index.html · styles.css · app.js", "Freeform chat, 38-brand autocomplete, native phone Camera & Gallery, Technician Handoff Card & RAG Trace."),
+        ("API Backend", "app.py (FastAPI v7.0 + Cloud Run)", "REST endpoints: /api/chat, /api/chat/image, /api/brands, /api/tutorials, /api/feedback, /api/eval."),
+        ("RAG & Counter-Q Engine", "rag_engine.py (Python stdlib)", "Safety triage, 3-level resolver, BM25 + TF-IDF hybrid ranker, issue-specific counter-Q&A & auto handoff."),
+        ("Knowledge & Tutorials", "62 tutorials · 27 brand profiles · 37 guides", "error_tutorials.py (131 codes, 42 plain-English rules), brand_knowledge.py & knowledge_base.json."),
+        ("Dual-Engine OCR / Vision", "image_ocr.py + Tesseract.js + Gemini", "Pillow EXIF fix + Tesseract locally; automatic browser Tesseract.js on Cloud Run; optional Gemini 2.0 Vision."),
+        ("Data & Testing", "Firestore (tom-support-db) + eval.py", "Server-only Firestore rules (5/5 audited) + offline SQLite fallback + 102/102 benchmark (eval_results.json)."),
     ]
     for i, (layer, file_lbl, desc) in enumerate(arch_rows):
         col = i // 3
         row = i % 3
-        sb.card(0.49 + col * 5.03, 2.66 + row * 1.18, 4.82, 1.04, layer, desc, fill=CARD_BG, border=BORDER, accent_top=BLUE if col == 0 else BLUE_MID, kicker=file_lbl, title_size=11.5, body_size=9.4)
+        sb.card(0.49 + col * 5.03, 2.66 + row * 1.18, 4.82, 1.04, layer, desc, fill=CARD_BG, border=BORDER, accent_top=BLUE if col == 0 else BLUE_MID, kicker=file_lbl, title_size=11.2, body_size=9.1)
     sb.banner(
         0.49, 6.22, 9.85, 0.48,
         "Built to scale cleanly",
-        "Adding a new device brand/manual = dropping structured JSON entries into knowledge_base.json; no retraining needed.",
+        "Add a new brand, device, or niche error tutorial directly in Python/JSON — zero retraining required.",
         fill=BLUE_SOFT, border=BLUE_BORDER, label_color=BLUE,
     )
-    slides.append(make_content_slide("02", "2.3", "Architecture", "Implemented Technical Architecture (v2.0)", sb))
+    slides.append(make_content_slide("02", "2.3", "Architecture", "Implemented Technical Architecture (v7.0)", sb))
 
     # 9 — 3.1 Trust & Safety Guardrails
     sb = ShapeBuilder()
@@ -719,8 +719,8 @@ def build_content_slides(eval_data: dict) -> list[str]:
     )
     sb.banner(
         0.49, 5.98, 9.85, 0.70,
-        "Live interactive app included",
-        "Run `uvicorn app:app --port 8000` inside /home/antigravity/tom-ai-support to demonstrate Tom v2.0 across any phone, laptop, tablet, watch, audio, TV, or appliance.",
+        "Live on Cloud Run & GitHub",
+        "Live app: https://tom-ai-support-698413946984.asia-southeast1.run.app  ·  Code & PPT: https://github.com/Fion676/tom-ai-support",
         fill=CARD_BG, border=BORDER, label_color=BLUE,
     )
     slides.append(make_content_slide("03", "3.3", "Live Demo", "Three Demo Stories Across Any Device", sb))
@@ -729,12 +729,12 @@ def build_content_slides(eval_data: dict) -> list[str]:
     sb = ShapeBuilder()
     sb.textbox(0.49, 2.15, 9.8, 0.34, "A credible AI team anticipates what can go wrong — and builds concrete mitigations into the system.", size_pt=12, color=MUTED)
     risks = [
-        ["Hallucinated fixes", "Require retrieved guide evidence; confidence gate (0.30); cite doc_id, section & page."],
-        ["Wrong-model advice", "Strict model filter; alias check in query; ask user to pick model when missing."],
-        ["Poor coverage", "Narrow honest scope (3 models, 28 guides); clearly list supported topics when abstaining."],
+        ["Hallucinated fixes", "Require retrieved guide evidence; confidence gate (0.28); cite doc_id, section & page."],
+        ["Wrong-device advice", "3-level device resolver + 27 brand profiles; ask user which device when missing."],
+        ["Coverage gaps", "62 tutorials + 37 curated guides + safe universal triage fallback for unlisted devices."],
         ["Copyright / source rights", "Curated prototype guides for SIC demo; future production uses only permitted official docs."],
-        ["API cost or Wi-Fi outage", "100% offline hybrid RAG runs in <1 ms; live LLM API is an optional plug-in."],
-        ["Overpromising", "Explicitly labeled student prototype — never claims official Samsung endorsement or warranties."],
+        ["API cost or Wi-Fi outage", "100% offline hybrid RAG (<7 ms avg) + browser Tesseract.js OCR; Gemini API is optional."],
+        ["Overpromising / hazards", "Explicit student prototype — blocks unsafe DIY & auto-generates Technician Handoff Card."],
     ]
     sb.table(0.49, 2.68, 9.85, 3.60, ["Risk", "How Tom Controls It"], risks, [0.30, 0.70], font_pt=10.2)
     sb.textbox(0.49, 6.40, 9.85, 0.30, "Future scope: multilingual Hindi support, PDF auto-ingestion pipeline, dense vector embeddings (FAISS/Chroma), and real user testing.", size_pt=9.6, color=MUTED)
@@ -742,26 +742,26 @@ def build_content_slides(eval_data: dict) -> list[str]:
 
     # 13 — 3.5 Team Roles & 4-Week Plan
     sb = ShapeBuilder()
-    sb.textbox(0.49, 2.15, 9.8, 0.34, "Clear ownership across five members and a focused four-week capstone execution plan.", size_pt=12, color=MUTED)
+    sb.textbox(0.49, 2.15, 9.8, 0.34, "Clear ownership across all five team members and our four-week SIC 2.0-17 capstone execution plan.", size_pt=12, color=MUTED)
     roles = [
-        ("Member 1", "Team Lead", "Scope, milestones, deck integration & demo narrative."),
-        ("Member 2", "AI / RAG Engineer", "rag_engine.py, synonym expansion, hybrid scoring & tuning."),
-        ("Member 3", "Frontend UI", "Chat flow, model picker, RAG trace panel & mobile polish."),
-        ("Member 4", "Backend / Data", "FastAPI app.py, SQLite feedback log & optional LLM hook."),
-        ("Member 5", "Testing & KB", "Curate guides, run eval.py, verify citations & edge cases."),
+        ("Aryan Sharma", "Team Lead & Demo", "Project scope, milestones, PPTX deck, live judge demo & Batch Captain updates."),
+        ("Yash Kakkar", "AI / RAG Engineer", "rag_engine.py, BM25 + TF-IDF ranker, counter-Q&A engine & auto handoff logic."),
+        ("Aditya Singh Bisht", "Frontend & Mobile UX", "static/ chat UI, Samsung S25 Camera & Gallery capture, Handoff Card & mobile CSS."),
+        ("Sidharth Prakash", "Backend, Cloud & OCR", "FastAPI app.py, Cloud Run deploy, Firestore DB & Tesseract / Tesseract.js OCR."),
+        ("Balwinder Singh", "KB, Testing & Safety", "62 tutorials, 27 brand profiles, eval.py (102/102) & safety/edge-case audits."),
     ]
     for i, (m, r, d) in enumerate(roles):
-        sb.card(0.49 + i * 2.00, 2.66, 1.84, 1.55, r, d, fill=CARD_BG, border=BORDER, accent_top=BLUE if i % 2 == 0 else BLUE_MID, kicker=m, title_size=10.8, body_size=9.1)
+        sb.card(0.49 + i * 2.00, 2.66, 1.84, 1.62, r, d, fill=CARD_BG, border=BORDER, accent_top=BLUE if i % 2 == 0 else BLUE_MID, kicker=m, title_size=10.0, body_size=8.6)
 
-    sb.textbox(0.49, 4.46, 9.8, 0.30, "4-Week Capstone Build Plan", size_pt=12, color=BLUE_DEEP, bold=True)
+    sb.textbox(0.49, 4.50, 9.8, 0.30, "4-Week Capstone Build Plan", size_pt=12, color=BLUE_DEEP, bold=True)
     weeks = [
-        ("Week 1", "Scope & Knowledge", "Pick 3 phone families, write curated troubleshooting & safety guides, define 20 test cases."),
-        ("Week 2", "RAG Core", "Implement safety triage, model filter, BM25 + TF-IDF ranker & confidence gate."),
-        ("Week 3", "Web App & Logging", "Build FastAPI backend, responsive chat UI, live RAG trace & SQLite feedback store."),
-        ("Week 4", "Test & Present", "Run eval.py, fix edge cases (T19, T20), finalize SIC slides & rehearse live demo."),
+        ("Week 1", "Scope & Knowledge", "Define universal device scope, 27 brand profiles, safety protocols & initial RAG guides."),
+        ("Week 2", "RAG & Tutorial Core", "Build hybrid BM25 + TF-IDF ranker, 62 tutorials, plain-English rules & counter-Q&A."),
+        ("Week 3", "UI, Camera & Cloud", "Add mobile Camera/Gallery, Tesseract.js OCR, Cloud Run HTTPS & Firestore feedback."),
+        ("Week 4", "Test & Present", "Pass 102/102 eval.py, push repo + README + PPTX to GitHub & rehearse live S25 demo."),
     ]
     for i, (wk, wt, wd) in enumerate(weeks):
-        sb.card(0.49 + i * 2.51, 4.82, 2.33, 1.72, wt, wd, fill=BLUE_SOFT, border=BLUE_BORDER, kicker=wk, title_size=11.5, body_size=9.6)
+        sb.card(0.49 + i * 2.51, 4.86, 2.33, 1.68, wt, wd, fill=BLUE_SOFT, border=BLUE_BORDER, kicker=wk, title_size=11.3, body_size=9.4)
     slides.append(make_content_slide("03", "3.5", "Team & Plan", "Team Roles & Four-Week Build Plan", sb))
 
     return slides

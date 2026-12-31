@@ -6,10 +6,18 @@
 
 ---
 
-## Live Demo & Presentation
+## Live Demo, Presentation & Team
 - **Live Web App (Open in Chrome / Samsung Internet):** https://tom-ai-support-698413946984.asia-southeast1.run.app
-- **Project Presentation (PPTX):** [`Tom_RAG_Assistant_SIC_Capstone.pptx`](./Tom_RAG_Assistant_SIC_Capstone.pptx) (14 slides, official SIC template)
+- **Project Presentation (PPTX):** [`Tom_RAG_Assistant_SIC_Capstone.pptx`](./Tom_RAG_Assistant_SIC_Capstone.pptx) *(14 slides, official SIC template — **on mobile**, download and open in PowerPoint / Google Slides / WPS Office, since GitHub mobile cannot preview `.pptx` slides directly)*
+- **Mobile-Readable Slide Outline:** [`PRESENTATION.md`](./PRESENTATION.md)
 - **Automated Benchmark Results:** [`eval_results.json`](./eval_results.json) (**102 / 102 passed — 100.0%**, avg `6.77 ms` offline RAG)
+
+### Team Members & Roles
+1. **Aryan Sharma** — Team Lead & Demo Lead
+2. **Yash Kakkar** — AI / RAG Engineer
+3. **Aditya Singh Bisht** — Frontend & Mobile UX
+4. **Sidharth Prakash** — Backend, Cloud & OCR
+5. **Balwinder Singh** — KB, Testing & Safety
 
 ---
 
