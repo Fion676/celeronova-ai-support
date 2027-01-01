@@ -19,6 +19,8 @@ from pydantic import BaseModel, Field
 from eval import run_evaluation
 from image_ocr import extract_text_from_image, tesseract_available
 from rag_engine import CeleronovaRAGEngine
+from safety_guardrails import build_escalation_response, check_safety_hazard
+from spec_adapters import fetch_verified_spec_or_fallback
 from tech_rundown import build_technician_notes
 from translator import LANGUAGES, prepare_query, translate_response
 
@@ -35,8 +37,8 @@ from error_tutorials import ERROR_ALIASES, ERROR_TUTORIALS
 
 app = FastAPI(
     title="Celeronova — On-Demand Universal Device AI (RAG + Vision/OCR)",
-    description="SIC 2.0-17 AI Capstone v8.0: Model-accurate external + internal teardown blueprints, Normal User & Technician modes, 80 tutorials, 31 languages.",
-    version="8.0.0",
+    description="SIC 2.0-17 AI Capstone v8.3: Verified external data adapters, strict source citations, deterministic safety guardrails.",
+    version="8.3.0",
 )
 
 
@@ -134,7 +136,7 @@ class FeedbackRequest(BaseModel):
 def health():
     return {
         "status": "ok",
-        "version": "8.2.0",
+        "version": "8.3.0",
         "project": engine.kb["metadata"]["project"],
         "engine_mode": "live_gemini_rag" if engine.live_llm_ready else "offline_hybrid_rag",
         "live_llm_ready": engine.live_llm_ready,
@@ -214,6 +216,26 @@ def get_models():
     }
 
 
+@app.get("/api/specs/lookup")
+def lookup_verified_spec(
+    query: str = Query(..., min_length=1),
+    brand: str = Query(default=""),
+    category: str = Query(default=""),
+):
+    return fetch_verified_spec_or_fallback(brand=brand, model_query=query, category=category).to_dict()
+
+
+def _response_text_for_postcheck(resp: dict) -> str:
+    parts = [str(resp.get("answer_intro") or "")]
+    for st in resp.get("steps") or []:
+        if isinstance(st, dict):
+            parts.append(str(st.get("title") or ""))
+            parts.append(str(st.get("detail") or ""))
+        else:
+            parts.append(str(st))
+    return " ".join(parts)
+
+
 def _attach_audience(
     resp: dict,
     audience: str,
@@ -225,11 +247,11 @@ def _attach_audience(
     resp["audience"] = aud
     if query_text:
         resp["user_query"] = query_text
+    tut = resp.get("tutorial")
+    dev = custom_device or resp.get("device_name") or resp.get("model") or ""
+    cat = category_id or resp.get("category_id") or (tut or {}).get("category") or ""
     if aud == "technician":
-        tut = resp.get("tutorial")
         code = resp.get("detected_error_code") or (tut or {}).get("code") or ""
-        dev = custom_device or resp.get("device_name") or resp.get("model") or ""
-        cat = category_id or resp.get("category_id") or (tut or {}).get("category") or ""
         resp["technician_notes"] = build_technician_notes(
             tut,
             device_name=dev,
@@ -237,12 +259,31 @@ def _attach_audience(
             error_code=code,
             query_text=query_text,
         )
+        resp["source_metadata"] = resp["technician_notes"].get("source_metadata")
+    else:
+        resp["source_metadata"] = fetch_verified_spec_or_fallback(
+            brand="",
+            model_query=dev or query_text or (tut or {}).get("title", ""),
+            category=cat,
+        ).to_dict()
     return resp
 
 
 @app.post("/api/chat")
 def chat(req: ChatRequest):
+    raw_combined = f"{req.custom_device or ''} {req.query or ''}".strip()
+    pre = check_safety_hazard(raw_combined)
+    if not pre.allowed:
+        sid = req.session_id or engine.get_or_create_session(None).session_id
+        lang_ctx = prepare_query(req.query, req.language or "auto")
+        return translate_response(build_escalation_response(pre, sid, phase="pre_check"), lang_ctx)
+
     lang_ctx = prepare_query(req.query, req.language or "auto")
+    en_pre = check_safety_hazard(f"{req.custom_device or ''} {lang_ctx['english_query'] or ''}".strip())
+    if not en_pre.allowed:
+        sid = req.session_id or engine.get_or_create_session(None).session_id
+        return translate_response(build_escalation_response(en_pre, sid, phase="pre_check"), lang_ctx)
+
     resp = engine.answer(
         lang_ctx["english_query"],
         selected_model=req.model_id or None,
@@ -252,6 +293,12 @@ def chat(req: ChatRequest):
         ocr_info=req.ocr_info,
         target_language_name=lang_ctx["target_info"]["label"],
     )
+    post = check_safety_hazard(_response_text_for_postcheck(resp))
+    if not post.allowed:
+        sid = resp.get("session_id") or req.session_id or engine.get_or_create_session(None).session_id
+        return translate_response(build_escalation_response(post, sid, phase="post_check"), lang_ctx)
+
+    resp["safety_check"] = pre.to_dict()
     resp = _attach_audience(
         resp,
         req.audience or "user",
@@ -332,6 +379,11 @@ async def chat_image(
             return translate_response(resp, lang_ctx)
 
     lang_ctx = prepare_query(combined, language or "auto")
+    pre_img = check_safety_hazard(f"{custom_device or ''} {combined} {lang_ctx['english_query'] or ''}".strip())
+    if not pre_img.allowed:
+        sid = session_id.strip() or engine.get_or_create_session(None).session_id
+        return translate_response(build_escalation_response(pre_img, sid, phase="pre_check"), lang_ctx)
+
     resp = engine.answer(
         lang_ctx["english_query"],
         custom_device=custom_device.strip() or None,
@@ -341,6 +393,12 @@ async def chat_image(
         ocr_info=ocr_meta,
         target_language_name=lang_ctx["target_info"]["label"],
     )
+    post_img = check_safety_hazard(_response_text_for_postcheck(resp))
+    if not post_img.allowed:
+        sid = resp.get("session_id") or session_id.strip() or engine.get_or_create_session(None).session_id
+        return translate_response(build_escalation_response(post_img, sid, phase="post_check"), lang_ctx)
+
+    resp["safety_check"] = pre_img.to_dict()
     resp = _attach_audience(
         resp,
         audience or "user",

@@ -935,12 +935,21 @@
         </div>`
       : "";
 
+    const safetyBannerHtml = window.CeleronovaCompliance
+      ? window.CeleronovaCompliance.renderSafetyEscalationBanner(data.safety_check)
+      : "";
+    const sourceBadgeHtml = window.CeleronovaCompliance
+      ? window.CeleronovaCompliance.renderSourceAttributionBadge(data.source_metadata || (tn && tn.source_metadata))
+      : "";
+
     el.innerHTML = `
       <div class="msg-avatar">C</div>
       <div class="msg-body status-${esc(data.status)}"${dirAttr}>
         <span class="status-tag tag-${esc(data.status)}">${esc(badgeText(data))}</span>${langBadge}
         ${langWarn}
+        ${safetyBannerHtml}
         <div class="msg-prose">${fmtText(data.answer_intro)}</div>
+        ${sourceBadgeHtml}
         ${tutMetaHtml}
         ${techCardHtml}
         ${viewModeBarHtml}
@@ -1874,6 +1883,7 @@
     }
   });
 
+  window.CeleronovaCompliance?.initTermsGate();
   loadHealth();
   loadBrands();
 })();

@@ -1,8 +1,8 @@
-# Celeronova v7.6 — Universal Device, Gaming & Software Support AI (RAG + CAD Diagrams + OCR + 31 Languages)
+# Celeronova v8.3.0 — Universal Device, Gaming & Software Support AI (RAG + Blueprints + Verified Adapters + Safety Guardrails)
 
 **Samsung Innovation Campus (SIC 2.0-17) · AI Capstone Project**
 
-> **Disclaimer:** Student concept prototype built for the Samsung Innovation Campus (SIC) AI course. Not an official manufacturer product, manual, warranty promise, price quote, or endorsement of any listed brand.
+> **Disclaimer:** Student concept prototype built for the Samsung Innovation Campus (SIC) AI course. Educational reference only — not an official manufacturer service manual, CAD file, warranty promise, price quote, or endorsement of any listed brand.
 
 ---
 
@@ -11,7 +11,7 @@
 - **View Slides Directly in GitHub (Mobile & Desktop):** [`PRESENTATION.md`](./PRESENTATION.md) *(all 14 official SIC-template slides as crisp images!)*
 - **Presentation PDF (GitHub Web, Phone, Print):** [`Celeronova_RAG_Assistant_SIC_Capstone.pdf`](./Celeronova_RAG_Assistant_SIC_Capstone.pdf)
 - **Editable PowerPoint (PPTX):** [`Celeronova_RAG_Assistant_SIC_Capstone.pptx`](./Celeronova_RAG_Assistant_SIC_Capstone.pptx) *(download and open in PowerPoint / Google Slides / WPS Office)*
-- **Automated Benchmark Results:** [`eval_results.json`](./eval_results.json) (**120 / 120 passed — 100.0%**, avg `19.06 ms` offline RAG)
+- **Automated Benchmark Results:** [`eval_results.json`](./eval_results.json) (**120 / 120 passed — 100.0%**, avg `18.3 ms` offline RAG) · **Unit Tests:** `python3 -m unittest tests/test_verified_architecture.py -v` (**10/10 OK**)
 
 ### Team Members & Roles
 1. **Aryan Sharma** — **Team Leader**: Coordinates the team and ensures everyone participates
@@ -23,16 +23,16 @@
 ---
 
 ## The Problem & The Idea
-Customers struggle to troubleshoot phones, laptops, PCs, games, software, and home appliances because manuals are buried, generic web advice misses device-specific steps, and everyday users don't know cryptic error codes.
+Customers struggle to troubleshoot phones, tablets, laptops, PCs, games, software, and home appliances because manuals are buried, generic web advice misses device-specific steps, and everyday users don't know cryptic error codes.
 
-**Celeronova** solves this with a grounded **Retrieval-Augmented Generation (RAG)** support assistant that works for **both laymen and tech-savvy users**:
+**Celeronova** solves this with a grounded **Retrieval-Augmented Generation (RAG)** support assistant built for **both Normal Users (layman) and Technicians**:
+- **Verified Data Adapters & Fail-Closed Citations (`spec_adapters.py`, v8.3):** Unified `SpecSourceAdapter` supporting `iFixit` (`IFIXIT_API_KEY` Bearer), `TechSpecs / MobileAPI` (`TECHSPECS_API_KEY` / `MOBILEAPI_KEY`), `EU EPREL` (`EPREL_API_URL`), and official OEM deep-links (`OEMLinkRegistryAdapter`). Every response returns `{ source_name, source_url, verified, last_checked }` via a reusable `SourceAttributionBadge` — failing closed to an official OEM portal link rather than fabricating specs.
+- **Deterministic Safety Middleware (`safety_guardrails.py`, v8.3):** Pre-check & post-check interceptor (`check_safety_hazard()`) runs **before** RAG/LLM calls on `/api/chat` and `/api/chat/image` to force `ESCALATE_CERTIFIED_TECH` with external safe checks only for refrigerant/gas leaks, 110–240 V mains/inverter boards, microwave HV capacitors, and swollen/punctured lithium-ion batteries.
+- **One-Time Terms & Liability Gate (`static/compliance_ui.js`, v8.3):** Requires users to acknowledge safety & OEM-verification terms once (persisted in `localStorage`).
+- **Dual Mode + Model-Accurate Blueprints (v8.0–v8.2):** Toggle between **Normal User** and **Technician** modes with external + internal teardown schematics covering all **27 `BRAND_PROFILES`**, **OPPO Find X10 / Pro Max**, and **Tablets (`Galaxy Tab S9`, `iPad Air 11" M3`)**, plus `GET /api/specs/lookup`.
 - Describe an issue in **plain everyday words** or **speak with the mic** in **31 languages** (incl. English, Hindi, Marwari, Tamil, Telugu, Gujarati, Punjabi, Japanese, Chinese, French, German, Russian, Arabic RTL & more) — **or** enter an **exact error code** (`VAN 9001`, `0x887A0005`, `VCRUNTIME140.dll`, `Aw, Snap!`, `EADDRINUSE`, `OE`, `4E`, `BSOD`, `nvlddmkm`, `FASTBOOT`, etc.) **or** snap/upload a photo via **Camera / Gallery**.
-- Switch every chat reply and tutorial card between **`Both` / `Visual` / `Written`** view modes with **80 technical CAD/service-manual SVG schematics** (not AI-generated art) across **12 orthographic templates**, interactive pins (`①`–`④`), and a full-screen zoom modal.
-- Follow an **interactive step-by-step checklist** with live progress bar (Tools needed, Estimated time, Data risk, numbered checkboxes, **Listen** read-aloud TTS, Verify fix, When to stop).
-- Learn the app in 30 seconds via the always-visible **`❓ Guide` modal** (scope cards, 5 easy steps, what it will never do) and **6-step interactive spotlight tour**.
-- Ask and click **proactive issue-specific counter-questions** or tap **one-tap Quick Demo presets** (incl. `Valorant VAN 9001`, `Chrome Aw Snap`, `ASUS Wi-Fi drop`, `Washer OE`).
-- **Dark & Light theme toggle**, **optional Google Sign-In** with private saved **Chat History** (zero login wall!), **Native Share** (`WhatsApp / Email / Notes`) + **Copy Summary**, and **Installable PWA** support (Add to Home Screen on Android/Chrome!).
-- Receive an automatic **Technician Handoff Card** whenever an error is severe, unsafe, or persists after **2 failed troubleshooting attempts**.
+- Follow an **interactive step-by-step checklist** with live progress bar (Tools needed, Estimated time, Data risk, numbered checkboxes, **Listen** read-aloud TTS, Verify fix, When to stop), **`Both` / `Visual` / `Written`** view modes, **80 technical schematics**, **`❓ Guide` modal & 6-step spotlight tour**, **Dark & Light theme**, **optional Google Sign-In + History**, **Native Share**, and **PWA install**.
+- **Antigravity Rules:** `AGENTS.md`, `.agents/rules/verified-data-and-legal.md`, and `.agents/rules/safety-guardrails.md`.
 
 ---
 

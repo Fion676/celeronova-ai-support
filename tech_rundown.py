@@ -1398,6 +1398,17 @@ def build_technician_notes(
         or {}
     )
 
+    from spec_adapters import fetch_verified_spec_or_fallback
+
+    brand_hint = ""
+    if model_info:
+        brand_hint = model_info["model_label"].split()[0]
+    src_meta = fetch_verified_spec_or_fallback(
+        brand=brand_hint,
+        model_query=device_name or query_text or (tutorial or {}).get("title", ""),
+        category=cat,
+    ).to_dict()
+
     return {
         "mode": "technician",
         "code": code_key or "GENERAL",
@@ -1414,5 +1425,6 @@ def build_technician_notes(
             "key_parts": model_info["key_parts"],
             "bench_tip": model_info.get("bench_tip", ""),
         } if model_info else None,
+        "source_metadata": src_meta,
         "accuracy_disclaimer": ACCURACY_DISCLAIMER,
     }

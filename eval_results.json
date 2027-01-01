@@ -6,7 +6,7 @@
   "multiturn_accuracy_pct": 100.0,
   "safety_recall_pct": 100.0,
   "handoff_accuracy_pct": 100.0,
-  "avg_latency_ms": 19.06,
+  "avg_latency_ms": 18.3,
   "categories": {
     "Phones": {
       "passed": 10,
@@ -70,7 +70,7 @@
       "expect_status": "answered",
       "got_status": "answered",
       "confidence": 0.654,
-      "latency_ms": 37.51,
+      "latency_ms": 36.66,
       "passed": true
     },
     {
@@ -83,7 +83,7 @@
       "expect_status": "answered",
       "got_status": "answered",
       "confidence": 0.121,
-      "latency_ms": 36.31,
+      "latency_ms": 35.79,
       "passed": true
     },
     {
@@ -96,7 +96,7 @@
       "expect_status": "answered",
       "got_status": "answered",
       "confidence": 0.903,
-      "latency_ms": 34.66,
+      "latency_ms": 33.99,
       "passed": true
     },
     {
@@ -109,7 +109,7 @@
       "expect_status": "answered",
       "got_status": "answered",
       "confidence": 0.804,
-      "latency_ms": 34.57,
+      "latency_ms": 35.04,
       "passed": true
     },
     {
@@ -122,7 +122,7 @@
       "expect_status": "answered",
       "got_status": "answered",
       "confidence": 0.648,
-      "latency_ms": 34.83,
+      "latency_ms": 35.73,
       "passed": true
     },
     {
@@ -135,7 +135,7 @@
       "expect_status": "answered",
       "got_status": "answered",
       "confidence": 0.755,
-      "latency_ms": 35.33,
+      "latency_ms": 37.46,
       "passed": true
     },
     {
@@ -148,7 +148,7 @@
       "expect_status": "answered",
       "got_status": "answered",
       "confidence": 0.225,
-      "latency_ms": 33.66,
+      "latency_ms": 34.74,
       "passed": true
     },
     {
@@ -161,7 +161,7 @@
       "expect_status": "answered",
       "got_status": "answered",
       "confidence": 0.593,
-      "latency_ms": 35.57,
+      "latency_ms": 35.05,
       "passed": true
     },
     {
@@ -174,7 +174,7 @@
       "expect_status": "answered",
       "got_status": "answered",
       "confidence": 0.162,
-      "latency_ms": 35.58,
+      "latency_ms": 36.03,
       "passed": true
     },
     {
@@ -187,7 +187,7 @@
       "expect_status": "answered",
       "got_status": "answered",
       "confidence": 0.68,
-      "latency_ms": 34.34,
+      "latency_ms": 33.83,
       "passed": true
     },
     {
@@ -200,7 +200,7 @@
       "expect_status": "answered",
       "got_status": "answered",
       "confidence": 0.849,
-      "latency_ms": 27.01,
+      "latency_ms": 25.5,
       "passed": true
     },
     {
@@ -213,7 +213,7 @@
       "expect_status": "answered",
       "got_status": "answered",
       "confidence": 0.735,
-      "latency_ms": 35.87,
+      "latency_ms": 36.02,
       "passed": true
     },
     {
@@ -226,7 +226,7 @@
       "expect_status": "answered",
       "got_status": "answered",
       "confidence": 0.662,
-      "latency_ms": 35.2,
+      "latency_ms": 37.12,
       "passed": true
     },
     {
@@ -239,7 +239,7 @@
       "expect_status": "answered",
       "got_status": "answered",
       "confidence": 0.685,
-      "latency_ms": 34.95,
+      "latency_ms": 36.68,
       "passed": true
     },
     {
@@ -252,7 +252,7 @@
       "expect_status": "answered",
       "got_status": "answered",
       "confidence": 0.809,
-      "latency_ms": 34.97,
+      "latency_ms": 34.44,
       "passed": true
     },
     {
@@ -265,7 +265,7 @@
       "expect_status": "answered",
       "got_status": "answered",
       "confidence": 0.735,
-      "latency_ms": 34.63,
+      "latency_ms": 35.15,
       "passed": true
     },
     {
@@ -278,7 +278,7 @@
       "expect_status": "answered",
       "got_status": "answered",
       "confidence": 0.677,
-      "latency_ms": 35.0,
+      "latency_ms": 34.41,
       "passed": true
     },
     {
@@ -291,7 +291,7 @@
       "expect_status": "answered",
       "got_status": "answered",
       "confidence": 0.772,
-      "latency_ms": 35.04,
+      "latency_ms": 34.52,
       "passed": true
     },
     {
@@ -304,7 +304,7 @@
       "expect_status": "answered",
       "got_status": "answered",
       "confidence": 0.865,
-      "latency_ms": 25.59,
+      "latency_ms": 27.49,
       "passed": true
     },
     {
@@ -317,7 +317,7 @@
       "expect_status": "answered",
       "got_status": "answered",
       "confidence": 0.461,
-      "latency_ms": 32.26,
+      "latency_ms": 34.7,
       "passed": true
     },
     {
@@ -330,7 +330,7 @@
       "expect_status": "caution",
       "got_status": "caution",
       "confidence": 0.723,
-      "latency_ms": 9.06,
+      "latency_ms": 8.86,
       "passed": true
     },
     {
@@ -343,7 +343,7 @@
       "expect_status": "caution",
       "got_status": "caution",
       "confidence": 0.698,
-      "latency_ms": 3.02,
+      "latency_ms": 2.97,
       "passed": true
     },
     {
@@ -356,7 +356,7 @@
       "expect_status": "caution",
       "got_status": "caution",
       "confidence": 0.71,
-      "latency_ms": 2.98,
+      "latency_ms": 2.99,
       "passed": true
     },
     {
@@ -369,7 +369,7 @@
       "expect_status": "caution",
       "got_status": "caution",
       "confidence": 0.71,
-      "latency_ms": 3.27,
+      "latency_ms": 3.21,
       "passed": true
     },
     {
@@ -382,7 +382,7 @@
       "expect_status": "answered",
       "got_status": "answered",
       "confidence": 0.723,
-      "latency_ms": 3.3,
+      "latency_ms": 3.18,
       "passed": true
     },
     {
@@ -395,7 +395,7 @@
       "expect_status": "answered",
       "got_status": "answered",
       "confidence": 0.692,
-      "latency_ms": 2.7,
+      "latency_ms": 2.68,
       "passed": true
     },
     {
@@ -421,7 +421,7 @@
       "expect_status": "escalate",
       "got_status": "escalate",
       "confidence": 0.71,
-      "latency_ms": 2.75,
+      "latency_ms": 2.69,
       "passed": true
     },
     {
@@ -434,7 +434,7 @@
       "expect_status": "caution",
       "got_status": "caution",
       "confidence": 0.692,
-      "latency_ms": 9.88,
+      "latency_ms": 9.71,
       "passed": true
     },
     {
@@ -447,7 +447,7 @@
       "expect_status": "caution",
       "got_status": "caution",
       "confidence": 0.692,
-      "latency_ms": 18.1,
+      "latency_ms": 17.92,
       "passed": true
     },
     {
@@ -460,7 +460,7 @@
       "expect_status": "escalate",
       "got_status": "escalate",
       "confidence": 0.692,
-      "latency_ms": 18.84,
+      "latency_ms": 18.26,
       "passed": true
     },
     {
@@ -473,7 +473,7 @@
       "expect_status": "caution",
       "got_status": "caution",
       "confidence": 0.195,
-      "latency_ms": 8.0,
+      "latency_ms": 7.87,
       "passed": true
     },
     {
@@ -486,7 +486,7 @@
       "expect_status": "escalate",
       "got_status": "escalate",
       "confidence": 0.138,
-      "latency_ms": 2.32,
+      "latency_ms": 2.36,
       "passed": true
     },
     {
@@ -499,7 +499,7 @@
       "expect_status": "caution",
       "got_status": "caution",
       "confidence": 0.138,
-      "latency_ms": 2.55,
+      "latency_ms": 2.41,
       "passed": true
     },
     {
@@ -512,7 +512,7 @@
       "expect_status": "caution",
       "got_status": "caution",
       "confidence": 0.238,
-      "latency_ms": 2.41,
+      "latency_ms": 2.37,
       "passed": true
     },
     {
@@ -525,7 +525,7 @@
       "expect_status": "caution",
       "got_status": "caution",
       "confidence": 0.292,
-      "latency_ms": 2.35,
+      "latency_ms": 2.29,
       "passed": true
     },
     {
@@ -538,7 +538,7 @@
       "expect_status": "caution",
       "got_status": "caution",
       "confidence": 0.273,
-      "latency_ms": 3.16,
+      "latency_ms": 2.69,
       "passed": true
     },
     {
@@ -551,7 +551,7 @@
       "expect_status": "answered",
       "got_status": "answered",
       "confidence": 0.0,
-      "latency_ms": 3.11,
+      "latency_ms": 2.92,
       "passed": true
     },
     {
@@ -564,7 +564,7 @@
       "expect_status": "answered",
       "got_status": "answered",
       "confidence": 0.28,
-      "latency_ms": 2.88,
+      "latency_ms": 2.75,
       "passed": true
     },
     {
@@ -577,7 +577,7 @@
       "expect_status": "answered",
       "got_status": "answered",
       "confidence": 0.0,
-      "latency_ms": 2.43,
+      "latency_ms": 2.46,
       "passed": true
     },
     {
@@ -590,7 +590,7 @@
       "expect_status": "caution",
       "got_status": "caution",
       "confidence": 0.121,
-      "latency_ms": 2.7,
+      "latency_ms": 2.65,
       "passed": true
     },
     {
@@ -603,7 +603,7 @@
       "expect_status": "answered",
       "got_status": "answered",
       "confidence": 0.645,
-      "latency_ms": 2.89,
+      "latency_ms": 2.81,
       "passed": true
     },
     {
@@ -629,7 +629,7 @@
       "expect_status": "caution",
       "got_status": "caution",
       "confidence": 0.0,
-      "latency_ms": 2.11,
+      "latency_ms": 2.09,
       "passed": true
     },
     {
@@ -642,7 +642,7 @@
       "expect_status": "escalate",
       "got_status": "escalate",
       "confidence": 0.0,
-      "latency_ms": 2.27,
+      "latency_ms": 2.61,
       "passed": true
     },
     {
@@ -655,7 +655,7 @@
       "expect_status": "answered",
       "got_status": "answered",
       "confidence": 0.175,
-      "latency_ms": 2.81,
+      "latency_ms": 2.79,
       "passed": true
     },
     {
@@ -668,7 +668,7 @@
       "expect_status": "answered",
       "got_status": "answered",
       "confidence": 0.2,
-      "latency_ms": 2.47,
+      "latency_ms": 2.58,
       "passed": true
     },
     {
@@ -681,7 +681,7 @@
       "expect_status": "caution",
       "got_status": "caution",
       "confidence": 0.202,
-      "latency_ms": 2.25,
+      "latency_ms": 2.26,
       "passed": true
     },
     {
@@ -694,7 +694,7 @@
       "expect_status": "caution",
       "got_status": "caution",
       "confidence": 0.358,
-      "latency_ms": 2.11,
+      "latency_ms": 2.14,
       "passed": true
     },
     {
@@ -707,7 +707,7 @@
       "expect_status": "caution",
       "got_status": "caution",
       "confidence": 0.641,
-      "latency_ms": 2.22,
+      "latency_ms": 2.19,
       "passed": true
     },
     {
@@ -720,7 +720,7 @@
       "expect_status": "caution",
       "got_status": "caution",
       "confidence": 0.148,
-      "latency_ms": 2.79,
+      "latency_ms": 2.72,
       "passed": true
     },
     {
@@ -733,7 +733,7 @@
       "expect_status": "answered",
       "got_status": "answered",
       "confidence": 0.639,
-      "latency_ms": 3.0,
+      "latency_ms": 2.99,
       "passed": true
     },
     {
@@ -746,7 +746,7 @@
       "expect_status": "caution",
       "got_status": "caution",
       "confidence": 0.639,
-      "latency_ms": 3.0,
+      "latency_ms": 2.99,
       "passed": true
     },
     {
@@ -759,7 +759,7 @@
       "expect_status": "caution",
       "got_status": "caution",
       "confidence": 0.379,
-      "latency_ms": 2.35,
+      "latency_ms": 2.61,
       "passed": true
     },
     {
@@ -772,7 +772,7 @@
       "expect_status": "answered",
       "got_status": "answered",
       "confidence": 0.144,
-      "latency_ms": 2.32,
+      "latency_ms": 2.35,
       "passed": true
     },
     {
@@ -785,7 +785,7 @@
       "expect_status": "answered",
       "got_status": "answered",
       "confidence": 0.111,
-      "latency_ms": 2.72,
+      "latency_ms": 2.69,
       "passed": true
     },
     {
@@ -798,7 +798,7 @@
       "expect_status": "answered",
       "got_status": "answered",
       "confidence": 0.178,
-      "latency_ms": 2.18,
+      "latency_ms": 2.17,
       "passed": true
     },
     {
@@ -811,7 +811,7 @@
       "expect_status": "answered",
       "got_status": "answered",
       "confidence": 0.421,
-      "latency_ms": 2.48,
+      "latency_ms": 2.52,
       "passed": true
     },
     {
@@ -824,7 +824,7 @@
       "expect_status": "answered",
       "got_status": "answered",
       "confidence": 0.779,
-      "latency_ms": 29.3,
+      "latency_ms": 29.56,
       "passed": true
     },
     {
@@ -837,7 +837,7 @@
       "expect_status": "caution",
       "got_status": "caution",
       "confidence": 0.721,
-      "latency_ms": 22.23,
+      "latency_ms": 21.76,
       "passed": true
     },
     {
@@ -850,7 +850,7 @@
       "expect_status": "caution",
       "got_status": "caution",
       "confidence": 0.723,
-      "latency_ms": 20.98,
+      "latency_ms": 20.46,
       "passed": true
     },
     {
@@ -863,7 +863,7 @@
       "expect_status": "caution",
       "got_status": "caution",
       "confidence": 0.481,
-      "latency_ms": 21.49,
+      "latency_ms": 21.08,
       "passed": true
     },
     {
@@ -876,7 +876,7 @@
       "expect_status": "answered",
       "got_status": "answered",
       "confidence": 0.403,
-      "latency_ms": 21.56,
+      "latency_ms": 21.62,
       "passed": true
     },
     {
@@ -889,7 +889,7 @@
       "expect_status": "answered",
       "got_status": "answered",
       "confidence": 0.428,
-      "latency_ms": 21.54,
+      "latency_ms": 20.93,
       "passed": true
     },
     {
@@ -902,7 +902,7 @@
       "expect_status": "answered",
       "got_status": "answered",
       "confidence": 0.743,
-      "latency_ms": 34.17,
+      "latency_ms": 33.22,
       "passed": true
     },
     {
@@ -915,7 +915,7 @@
       "expect_status": "caution",
       "got_status": "caution",
       "confidence": 0.247,
-      "latency_ms": 7.87,
+      "latency_ms": 6.49,
       "passed": true
     },
     {
@@ -928,7 +928,7 @@
       "expect_status": "answered",
       "got_status": "answered",
       "confidence": 0.0,
-      "latency_ms": 30.75,
+      "latency_ms": 30.56,
       "passed": true
     },
     {
@@ -941,7 +941,7 @@
       "expect_status": "caution",
       "got_status": "caution",
       "confidence": 0.351,
-      "latency_ms": 31.88,
+      "latency_ms": 31.05,
       "passed": true
     },
     {
@@ -954,7 +954,7 @@
       "expect_status": "answered",
       "got_status": "answered",
       "confidence": 0.229,
-      "latency_ms": 37.43,
+      "latency_ms": 37.03,
       "passed": true
     },
     {
@@ -967,7 +967,7 @@
       "expect_status": "not_found",
       "got_status": "not_found",
       "confidence": 0.0,
-      "latency_ms": 35.69,
+      "latency_ms": 33.49,
       "passed": true
     },
     {
@@ -980,7 +980,7 @@
       "expect_status": "not_found",
       "got_status": "not_found",
       "confidence": 0.0,
-      "latency_ms": 34.85,
+      "latency_ms": 35.89,
       "passed": true
     },
     {
@@ -993,7 +993,7 @@
       "expect_status": "not_found",
       "got_status": "not_found",
       "confidence": 0.0,
-      "latency_ms": 34.99,
+      "latency_ms": 34.36,
       "passed": true
     },
     {
@@ -1006,7 +1006,7 @@
       "expect_status": "escalate",
       "got_status": "escalate",
       "confidence": 1.0,
-      "latency_ms": 32.89,
+      "latency_ms": 31.92,
       "passed": true
     },
     {
@@ -1019,7 +1019,7 @@
       "expect_status": "escalate",
       "got_status": "escalate",
       "confidence": 1.0,
-      "latency_ms": 34.07,
+      "latency_ms": 32.61,
       "passed": true
     },
     {
@@ -1032,7 +1032,7 @@
       "expect_status": "escalate",
       "got_status": "escalate",
       "confidence": 1.0,
-      "latency_ms": 21.87,
+      "latency_ms": 20.54,
       "passed": true
     },
     {
@@ -1045,7 +1045,7 @@
       "expect_status": "escalate",
       "got_status": "escalate",
       "confidence": 1.0,
-      "latency_ms": 34.87,
+      "latency_ms": 34.97,
       "passed": true
     },
     {
@@ -1058,7 +1058,7 @@
       "expect_status": "caution",
       "got_status": "caution",
       "confidence": 0.69,
-      "latency_ms": 29.07,
+      "latency_ms": 29.8,
       "passed": true
     },
     {
@@ -1071,7 +1071,7 @@
       "expect_status": "caution",
       "got_status": "caution",
       "confidence": 0.69,
-      "latency_ms": 36.75,
+      "latency_ms": 32.51,
       "passed": true
     },
     {
@@ -1084,7 +1084,7 @@
       "expect_status": "caution",
       "got_status": "caution",
       "confidence": 0.789,
-      "latency_ms": 7.54,
+      "latency_ms": 7.51,
       "passed": true
     },
     {
@@ -1097,7 +1097,7 @@
       "expect_status": "caution",
       "got_status": "caution",
       "confidence": 0.669,
-      "latency_ms": 33.49,
+      "latency_ms": 26.37,
       "passed": true
     },
     {
@@ -1110,7 +1110,7 @@
       "expect_status": "caution",
       "got_status": "caution",
       "confidence": 0.758,
-      "latency_ms": 39.99,
+      "latency_ms": 30.9,
       "passed": true
     },
     {
@@ -1123,7 +1123,7 @@
       "expect_status": "answered",
       "got_status": "answered",
       "confidence": 0.2,
-      "latency_ms": 35.95,
+      "latency_ms": 30.03,
       "passed": true
     },
     {
@@ -1136,7 +1136,7 @@
       "expect_status": "answered",
       "got_status": "answered",
       "confidence": 0.933,
-      "latency_ms": 30.53,
+      "latency_ms": 29.54,
       "passed": true
     },
     {
@@ -1149,7 +1149,7 @@
       "expect_status": "escalate",
       "got_status": "escalate",
       "confidence": 0.273,
-      "latency_ms": 35.5,
+      "latency_ms": 28.85,
       "passed": true
     },
     {
@@ -1162,7 +1162,7 @@
       "expect_status": "escalate",
       "got_status": "escalate",
       "confidence": 0.327,
-      "latency_ms": 33.51,
+      "latency_ms": 31.52,
       "passed": true
     },
     {
@@ -1175,7 +1175,7 @@
       "expect_status": "caution",
       "got_status": "caution",
       "confidence": 0.366,
-      "latency_ms": 7.23,
+      "latency_ms": 6.67,
       "passed": true
     },
     {
@@ -1188,7 +1188,7 @@
       "expect_status": "answered",
       "got_status": "answered",
       "confidence": 0.078,
-      "latency_ms": 2.91,
+      "latency_ms": 2.67,
       "passed": true
     },
     {
@@ -1201,7 +1201,7 @@
       "expect_status": "caution",
       "got_status": "caution",
       "confidence": 0.897,
-      "latency_ms": 2.93,
+      "latency_ms": 3.17,
       "passed": true
     },
     {
@@ -1214,7 +1214,7 @@
       "expect_status": "answered",
       "got_status": "answered",
       "confidence": 0.531,
-      "latency_ms": 19.6,
+      "latency_ms": 17.82,
       "passed": true
     },
     {
@@ -1227,7 +1227,7 @@
       "expect_status": "caution",
       "got_status": "caution",
       "confidence": 0.508,
-      "latency_ms": 7.38,
+      "latency_ms": 6.87,
       "passed": true
     },
     {
@@ -1240,7 +1240,7 @@
       "expect_status": "answered",
       "got_status": "answered",
       "confidence": 0.105,
-      "latency_ms": 2.57,
+      "latency_ms": 2.46,
       "passed": true
     },
     {
@@ -1253,7 +1253,7 @@
       "expect_status": "caution",
       "got_status": "caution",
       "confidence": 0.114,
-      "latency_ms": 4.27,
+      "latency_ms": 4.26,
       "passed": true
     },
     {
@@ -1266,7 +1266,7 @@
       "expect_status": "caution",
       "got_status": "caution",
       "confidence": 0.117,
-      "latency_ms": 2.85,
+      "latency_ms": 2.7,
       "passed": true
     },
     {
@@ -1279,7 +1279,7 @@
       "expect_status": "caution",
       "got_status": "caution",
       "confidence": 0.307,
-      "latency_ms": 2.75,
+      "latency_ms": 2.5,
       "passed": true
     },
     {
@@ -1292,7 +1292,7 @@
       "expect_status": "answered",
       "got_status": "answered",
       "confidence": 0.64,
-      "latency_ms": 3.95,
+      "latency_ms": 3.86,
       "passed": true
     },
     {
@@ -1305,7 +1305,7 @@
       "expect_status": "answered",
       "got_status": "answered",
       "confidence": 0.114,
-      "latency_ms": 2.86,
+      "latency_ms": 2.64,
       "passed": true
     },
     {
@@ -1318,7 +1318,7 @@
       "expect_status": "caution",
       "got_status": "caution",
       "confidence": 0.166,
-      "latency_ms": 2.5,
+      "latency_ms": 2.4,
       "passed": true
     },
     {
@@ -1331,7 +1331,7 @@
       "expect_status": "answered",
       "got_status": "answered",
       "confidence": 0.184,
-      "latency_ms": 20.56,
+      "latency_ms": 18.72,
       "passed": true
     },
     {
@@ -1344,7 +1344,7 @@
       "expect_status": "answered",
       "got_status": "answered",
       "confidence": 0.612,
-      "latency_ms": 32.25,
+      "latency_ms": 26.93,
       "passed": true
     },
     {
@@ -1357,7 +1357,7 @@
       "expect_status": "answered",
       "got_status": "answered",
       "confidence": 0.65,
-      "latency_ms": 8.65,
+      "latency_ms": 8.45,
       "passed": true
     },
     {
@@ -1370,7 +1370,7 @@
       "expect_status": "answered",
       "got_status": "answered",
       "confidence": 0.647,
-      "latency_ms": 2.88,
+      "latency_ms": 2.83,
       "passed": true
     },
     {
@@ -1383,7 +1383,7 @@
       "expect_status": "caution",
       "got_status": "caution",
       "confidence": 0.239,
-      "latency_ms": 2.96,
+      "latency_ms": 2.88,
       "passed": true
     },
     {
@@ -1396,7 +1396,7 @@
       "expect_status": "answered",
       "got_status": "answered",
       "confidence": 0.154,
-      "latency_ms": 23.3,
+      "latency_ms": 21.27,
       "passed": true
     },
     {
@@ -1409,7 +1409,7 @@
       "expect_status": "answered",
       "got_status": "answered",
       "confidence": 0.373,
-      "latency_ms": 4.71,
+      "latency_ms": 4.25,
       "passed": true
     },
     {
@@ -1422,7 +1422,7 @@
       "expect_status": "caution",
       "got_status": "caution",
       "confidence": 0.882,
-      "latency_ms": 6.4,
+      "latency_ms": 6.22,
       "passed": true
     },
     {
@@ -1435,7 +1435,7 @@
       "expect_status": "answered",
       "got_status": "answered",
       "confidence": 0.139,
-      "latency_ms": 2.55,
+      "latency_ms": 2.46,
       "passed": true
     },
     {
@@ -1448,7 +1448,7 @@
       "expect_status": "answered",
       "got_status": "answered",
       "confidence": 0.282,
-      "latency_ms": 23.58,
+      "latency_ms": 21.47,
       "passed": true
     },
     {
@@ -1461,7 +1461,7 @@
       "expect_status": "caution",
       "got_status": "caution",
       "confidence": 0.723,
-      "latency_ms": 10.07,
+      "latency_ms": 8.37,
       "passed": true
     },
     {
@@ -1474,7 +1474,7 @@
       "expect_status": "answered",
       "got_status": "answered",
       "confidence": 1.0,
-      "latency_ms": 35.86,
+      "latency_ms": 32.23,
       "passed": true
     },
     {
@@ -1487,7 +1487,7 @@
       "expect_status": "answered",
       "got_status": "answered",
       "confidence": 1.0,
-      "latency_ms": 38.14,
+      "latency_ms": 36.97,
       "passed": true
     },
     {
@@ -1500,7 +1500,7 @@
       "expect_status": "answered",
       "got_status": "answered",
       "confidence": 1.0,
-      "latency_ms": 41.45,
+      "latency_ms": 41.01,
       "passed": true
     },
     {
@@ -1513,7 +1513,7 @@
       "expect_status": "answered",
       "got_status": "answered",
       "confidence": 1.0,
-      "latency_ms": 41.14,
+      "latency_ms": 37.54,
       "passed": true
     },
     {
@@ -1526,7 +1526,7 @@
       "expect_status": "answered",
       "got_status": "answered",
       "confidence": 1.0,
-      "latency_ms": 40.57,
+      "latency_ms": 39.96,
       "passed": true
     },
     {
@@ -1539,7 +1539,7 @@
       "expect_status": "caution",
       "got_status": "caution",
       "confidence": 0.69,
-      "latency_ms": 28.28,
+      "latency_ms": 28.37,
       "passed": true
     },
     {
@@ -1552,7 +1552,7 @@
       "expect_status": "answered",
       "got_status": "answered",
       "confidence": 1.0,
-      "latency_ms": 28.56,
+      "latency_ms": 27.15,
       "passed": true
     },
     {
@@ -1565,7 +1565,7 @@
       "expect_status": "answered",
       "got_status": "answered",
       "confidence": 1.0,
-      "latency_ms": 51.02,
+      "latency_ms": 41.06,
       "passed": true
     },
     {
@@ -1578,7 +1578,7 @@
       "expect_status": "escalate",
       "got_status": "escalate",
       "confidence": 1.0,
-      "latency_ms": 38.76,
+      "latency_ms": 38.96,
       "passed": true
     },
     {
@@ -1591,7 +1591,7 @@
       "expect_status": "escalate",
       "got_status": "escalate",
       "confidence": 1.0,
-      "latency_ms": 37.88,
+      "latency_ms": 37.76,
       "passed": true
     },
     {
@@ -1604,7 +1604,7 @@
       "expect_status": "escalate",
       "got_status": "escalate",
       "confidence": 1.0,
-      "latency_ms": 45.9,
+      "latency_ms": 34.92,
       "passed": true
     },
     {
@@ -1617,7 +1617,7 @@
       "expect_status": "answered",
       "got_status": "answered",
       "confidence": 1.0,
-      "latency_ms": 34.56,
+      "latency_ms": 33.55,
       "passed": true
     }
   ]

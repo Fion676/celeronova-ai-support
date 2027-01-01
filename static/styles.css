@@ -3509,3 +3509,166 @@ html[data-theme="dark"] .tech-parts-lbl {
   border-top: 1px dashed var(--border-strong);
   padding-top: 6px;
 }
+
+/* v8.3: SourceAttributionBadge, ESCALATE_CERTIFIED_TECH Banner & Terms Gate */
+.sab-badge {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+  margin: 8px 0;
+  padding: 6px 10px;
+  border-radius: 8px;
+  border: 1px solid var(--border-strong);
+  background: var(--surface-alt);
+  font-size: 11.5px;
+  color: var(--text);
+}
+
+.sab-pill {
+  padding: 2px 7px;
+  border-radius: 999px;
+  font-size: 10.5px;
+  font-weight: 700;
+}
+
+.sab-badge.is-verified .sab-pill {
+  background: var(--ok-bg);
+  color: var(--ok-fg);
+  border: 1px solid var(--ok-border);
+}
+
+.sab-badge.is-unverified .sab-pill {
+  background: rgba(245, 158, 11, 0.14);
+  color: #b45309;
+  border: 1px solid rgba(245, 158, 11, 0.4);
+}
+
+html[data-theme="dark"] .sab-badge.is-unverified .sab-pill {
+  color: #fbbf24;
+}
+
+.sab-link {
+  color: var(--blue-accent);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.sab-link:hover {
+  text-decoration: underline;
+}
+
+.sab-date,
+.sab-attr {
+  color: var(--muted);
+  font-size: 10.5px;
+}
+
+.safety-escalate-banner {
+  margin: 8px 0 10px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1.5px solid #dc2626;
+  background: rgba(220, 38, 38, 0.08);
+  color: var(--text);
+}
+
+.safety-escalate-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  font-weight: 800;
+  color: #b91c1c;
+  margin-bottom: 4px;
+}
+
+html[data-theme="dark"] .safety-escalate-head {
+  color: #f87171;
+}
+
+.safety-cat {
+  font-size: 10.5px;
+  padding: 2px 6px;
+  border-radius: 6px;
+  background: rgba(220, 38, 38, 0.15);
+}
+
+.safety-msg {
+  margin: 0 0 6px;
+  font-size: 12.5px;
+  font-weight: 600;
+}
+
+.safety-checks-lbl {
+  font-size: 11.5px;
+  font-weight: 700;
+  margin-bottom: 3px;
+}
+
+.safety-checks-list {
+  margin: 0;
+  padding-left: 18px;
+  font-size: 12px;
+}
+
+.terms-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 2200;
+  background: rgba(15, 23, 42, 0.72);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+
+.terms-card {
+  width: 100%;
+  max-width: 480px;
+  background: var(--surface);
+  color: var(--text);
+  border: 1px solid var(--border-strong);
+  border-radius: 14px;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
+  overflow: hidden;
+}
+
+.terms-head {
+  padding: 14px 18px;
+  border-bottom: 1px solid var(--border);
+}
+
+.terms-head h2 {
+  margin: 0;
+  font-size: 16px;
+}
+
+.terms-body {
+  padding: 14px 18px;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.terms-body ul {
+  margin: 8px 0 12px;
+  padding-left: 18px;
+}
+
+.terms-check {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.terms-actions {
+  padding: 12px 18px;
+  border-top: 1px solid var(--border);
+  display: flex;
+  justify-content: flex-end;
+}
+
