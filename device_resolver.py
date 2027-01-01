@@ -17,6 +17,7 @@ from spec_adapters import (
     VerifiedRecord,
     WikimediaAdapter,
     build_oem_deep_links,
+    join_brand_query,
 )
 from ttl_cache import TTL_QUERY_S, cache_get, cache_set, normalize_cache_key
 
@@ -32,7 +33,7 @@ def resolve_device_intel(
     adapters: Optional[Sequence[SpecSourceAdapter]] = None,
 ) -> Dict[str, Any]:
     """Return merged, cached device overview, image_url, guides, external_links & license-tagged sources."""
-    clean_q = " ".join(f"{brand} {query}".strip().split())
+    clean_q = join_brand_query(brand, query)
     ck = normalize_cache_key(f"intel:{category}", clean_q)
     cached = cache_get(ck)
     if cached is not None:

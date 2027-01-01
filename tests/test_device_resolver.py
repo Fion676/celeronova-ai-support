@@ -102,6 +102,11 @@ class TestCommercialSafeResolver(unittest.TestCase):
         with patch.dict(os.environ, {}, clear=True):
             self.assertIsNone(spec_adapters.EPRELAdapter().lookup("LG Washer", category="washer"))
 
+    def test_join_brand_query_deduplicates(self):
+        self.assertEqual(spec_adapters.join_brand_query("Samsung", "Samsung Galaxy S25 Ultra"), "Samsung Galaxy S25 Ultra")
+        self.assertEqual(spec_adapters.join_brand_query("Samsung", "Galaxy S25 Ultra"), "Samsung Galaxy S25 Ultra")
+        self.assertEqual(spec_adapters.join_brand_query("Apple", "iPhone 16 Pro"), "Apple iPhone 16 Pro")
+
     def test_resolver_cache_hit_skips_adapters(self):
         adapter = MagicMock()
         adapter.lookup.return_value = None

@@ -77,9 +77,9 @@ _HAZARD_RULES: List[Dict[str, Any]] = [
     {
         "category": "THERMAL_RUNAWAY_BATTERY",
         "pattern": re.compile(
-            r"\b(swollen\s+battery|puffed\s+battery|bloated\s+battery|punctured\s+battery|"
-            r"battery\s+(smoking|smoke|sparks|sparking|fire|hissing|bulging)|lithium\s+fire|"
-            r"thermal\s+runaway)\b",
+            r"\b((swollen|puffed|bloated|bulging|punctured)\s+(?:[\w-]+\s+){0,2}battery|"
+            r"battery\s+(smoking|smoke|sparks|sparking|fire|hissing|bulging|swelling|punctured)|"
+            r"lithium\s+(?:ion\s+)?fire|thermal\s+runaway)\b",
             re.IGNORECASE,
         ),
         "message": (

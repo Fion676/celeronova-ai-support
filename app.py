@@ -39,7 +39,7 @@ from error_tutorials import ERROR_ALIASES, ERROR_TUTORIALS
 app = FastAPI(
     title="Celeronova — On-Demand Universal Device AI (RAG + Commercial-Safe Verified Resolver)",
     description="SIC 2.0-17 AI Capstone v8.5: $0 commercial-safe Repair.wiki (CC BY 3.0), Wikimedia (CC0/CC BY-SA 4.0), EPREL, OEM deep-links & deterministic safety guardrails.",
-    version="8.5.0",
+    version="8.5.1",
 )
 
 
@@ -137,7 +137,7 @@ class FeedbackRequest(BaseModel):
 def health():
     return {
         "status": "ok",
-        "version": "8.5.0",
+        "version": "8.5.1",
         "project": engine.kb["metadata"]["project"],
         "engine_mode": "live_gemini_rag" if engine.live_llm_ready else "offline_hybrid_rag",
         "live_llm_ready": engine.live_llm_ready,

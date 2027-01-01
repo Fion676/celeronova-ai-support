@@ -41,7 +41,13 @@ class TestSafetyGuardrails(unittest.TestCase):
         self.assertEqual(res.hazard_category, "MICROWAVE_HV_CAPACITOR")
 
     def test_thermal_runaway_battery_escalates(self):
-        for q in ("swollen battery on my laptop", "punctured battery smoking"):
+        for q in (
+            "swollen battery on my laptop",
+            "swollen phone battery",
+            "puffed laptop battery",
+            "bloated li-ion battery",
+            "punctured battery smoking",
+        ):
             res = check_safety_hazard(q)
             self.assertFalse(res.allowed, q)
             self.assertEqual(res.severity, "ESCALATE_CERTIFIED_TECH")

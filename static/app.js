@@ -888,12 +888,16 @@
       ? `<div class="lang-warn">${esc(data.translation_warning)}</div>`
       : "";
 
-    const hasDiagram = Boolean(window.CeleronovaDiagrams && (stepsList.length || data.tutorial || data.detected_error_code));
+    const isSafetyEscalation =
+      data.safety_severity === "ESCALATE_CERTIFIED_TECH" ||
+      data.mode === "safety_guardrail" ||
+      (data.safety_check && data.safety_check.severity === "ESCALATE_CERTIFIED_TECH");
+    const hasDiagram = Boolean(!isSafetyEscalation && window.CeleronovaDiagrams && (stepsList.length || data.tutorial || data.detected_error_code));
     const diagramHtml = hasDiagram
       ? window.CeleronovaDiagrams.renderDiagramHtml(data, { compact: false })
       : "";
     const devHint = (data.device_name || data.model || (customDeviceInput && customDeviceInput.value) || data.user_query || (data.tutorial && data.tutorial.brands) || "");
-    const modelBpHtml = window.CeleronovaBlueprints
+    const modelBpHtml = !isSafetyEscalation && window.CeleronovaBlueprints
       ? window.CeleronovaBlueprints.renderModelBlueprintCard(devHint, { audience: data.audience || userAudience })
       : "";
     const tn = data.technician_notes;

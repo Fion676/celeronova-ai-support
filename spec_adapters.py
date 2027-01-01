@@ -28,6 +28,20 @@ def _now_iso() -> str:
     return datetime.now(timezone.utc).isoformat().replace("+00:00", "Z")
 
 
+def join_brand_query(brand: str = "", query: str = "") -> str:
+    b = " ".join((brand or "").strip().split())
+    q = " ".join((query or "").strip().split())
+    if not b:
+        return q
+    if not q:
+        return b
+    if q.lower().startswith(b.lower() + " ") or q.lower() == b.lower():
+        return q
+    if b.lower() in q.lower():
+        return q
+    return f"{b} {q}"
+
+
 @dataclass
 class VerifiedRecord:
     source_name: str
@@ -392,7 +406,7 @@ def fetch_verified_spec_or_fallback(
     adapters: Optional[Sequence[SpecSourceAdapter]] = None,
 ) -> VerifiedRecord:
     """Fail-closed lookup: tries commercial-safe adapters, else returns verified=False OEM deep-link."""
-    full_query = f"{brand} {model_query}".strip()
+    full_query = join_brand_query(brand, model_query)
     for adapter in adapters if adapters is not None else DEFAULT_ADAPTERS:
         try:
             record = adapter.lookup(full_query, brand=brand, category=category)
