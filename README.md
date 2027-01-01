@@ -1,4 +1,4 @@
-# Celeronova v7.0 — Universal Device Support AI Assistant (RAG + Camera/OCR)
+# Celeronova v7.3 — Universal Device Support AI Assistant (RAG + Camera/OCR + 31 Languages)
 
 **Samsung Innovation Campus (SIC 2.0-17) · AI Capstone Project**
 
@@ -11,7 +11,7 @@
 - **View Slides Directly in GitHub (Mobile & Desktop):** [`PRESENTATION.md`](./PRESENTATION.md) *(all 14 official SIC-template slides as crisp images!)*
 - **Presentation PDF (GitHub / Phone / Print):** [`Celeronova_RAG_Assistant_SIC_Capstone.pdf`](./Celeronova_RAG_Assistant_SIC_Capstone.pdf)
 - **Editable PowerPoint (PPTX):** [`Celeronova_RAG_Assistant_SIC_Capstone.pptx`](./Celeronova_RAG_Assistant_SIC_Capstone.pptx) *(download and open in PowerPoint / Google Slides / WPS Office)*
-- **Automated Benchmark Results:** [`eval_results.json`](./eval_results.json) (**102 / 102 passed — 100.0%**, avg `6.77 ms` offline RAG)
+- **Automated Benchmark Results:** [`eval_results.json`](./eval_results.json) (**102 / 102 passed — 100.0%**, avg `5.5 ms` offline RAG)
 
 ### Team Members & Roles
 1. **Aryan Sharma** — **Team Leader**: Coordinates the team and ensures everyone participates
@@ -26,10 +26,11 @@
 Customers struggle to troubleshoot phones, laptops, PCs, and home appliances because manuals are buried, generic web advice misses device-specific steps, and everyday users don't know cryptic error codes.
 
 **Celeronova** solves this with a grounded **Retrieval-Augmented Generation (RAG)** support assistant that works for **both laymen and tech-savvy users**:
-- Describe an issue in **plain everyday English** (*"my ASUS laptop keeps losing Wi-Fi"*, *"my washing machine won't drain"*, *"Acer only works plugged in"*) **or** enter an **exact error code** (`OE`, `4E`, `5E`, `BSOD`, `nvlddmkm`, `amdkmdag`, `Code 43`, `FASTBOOT`, etc.) **or** snap/upload a photo via **Camera / Gallery**.
-- Get a structured **step-by-step fix tutorial** (Tools needed, Estimated time, Data risk, numbered steps, Verify fix, When to stop).
-- Ask and click **proactive issue-specific counter-questions** (*why it happens, will I lose data, battery health report, superglue/bleach safety warnings*).
-- Receive an automatic **Technician Handoff Card** (with a one-click **Copy Summary**) whenever an error is severe, unsafe, or persists after **2 failed troubleshooting attempts**.
+- Describe an issue in **plain everyday words** or **speak with the mic** in **31 languages** (incl. English, Hindi, Marwari, Tamil, Telugu, Gujarati, Punjabi, Japanese, Chinese, French, German, Russian, Arabic RTL & more) — **or** enter an **exact error code** (`OE`, `4E`, `5E`, `BSOD`, `nvlddmkm`, `amdkmdag`, `Code 43`, `FASTBOOT`, etc.) **or** snap/upload a photo via **Camera / Gallery**.
+- Follow an **interactive step-by-step checklist** with live progress bar (Tools needed, Estimated time, Data risk, numbered checkboxes, **Listen** read-aloud TTS, Verify fix, When to stop).
+- Ask and click **proactive issue-specific counter-questions** or tap **one-tap Quick Demo presets** during live presentations.
+- **Dark & Light theme toggle**, **optional Google Sign-In** with private saved **Chat History** (zero login wall!), **Native Share** (`WhatsApp / Email / Notes`) + **Copy Summary**, and **Installable PWA** support (Add to Home Screen on Android/Chrome!).
+- Receive an automatic **Technician Handoff Card** whenever an error is severe, unsafe, or persists after **2 failed troubleshooting attempts**.
 
 ---
 

@@ -153,11 +153,263 @@
       const data = await res.json();
       const mode = data.live_llm_ready ? "Gemini 2.0 Vision + RAG" : (data.ocr_available ? "Offline RAG + Tesseract OCR" : "Offline Hybrid RAG");
       const langText = data.languages_count ? ` · ${data.languages_count} languages` : "";
-      engineMeta.textContent = `SIC 2.0-17 v7.2 · ${mode} · ${data.brands_count} profiles · ${data.tutorials_count} tutorials (${data.error_codes_count} codes)${langText}`;
+      engineMeta.textContent = `SIC 2.0-17 v7.3 · ${mode} · ${data.brands_count} profiles · ${data.tutorials_count} tutorials (${data.error_codes_count} codes)${langText}`;
     } catch {
-      engineMeta.textContent = "SIC 2.0-17 v7.2 · Server offline";
+      engineMeta.textContent = "SIC 2.0-17 v7.3 · Server offline";
     }
   }
+
+  // Reusable toast notification (works across Light & Dark themes)
+  let _appToastTimer = null;
+  function showAppToast(message) {
+    const el = $("#app-toast");
+    if (!el) return;
+    el.textContent = message;
+    el.classList.remove("hidden");
+    clearTimeout(_appToastTimer);
+    _appToastTimer = setTimeout(() => el.classList.add("hidden"), 2800);
+  }
+
+  async function copyToClipboard(text) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      await navigator.clipboard.writeText(text);
+      return;
+    }
+    const ta = document.createElement("textarea");
+    ta.value = text;
+    ta.setAttribute("readonly", "");
+    ta.style.position = "fixed";
+    ta.style.opacity = "0";
+    document.body.appendChild(ta);
+    ta.select();
+    document.execCommand("copy");
+    document.body.removeChild(ta);
+  }
+
+  async function shareText(title, text) {
+    try {
+      if (navigator.share) {
+        await navigator.share({ title, text });
+        return "shared";
+      }
+      await copyToClipboard(text);
+      showAppToast("Copied! Paste it into WhatsApp, Email, or Notes.");
+      return "copied";
+    } catch (err) {
+      if (err && err.name === "AbortError") return "cancelled";
+      try {
+        await copyToClipboard(text);
+        showAppToast("Copied to clipboard!");
+        return "copied";
+      } catch {
+        showAppToast("Could not share right now.");
+        return "failed";
+      }
+    }
+  }
+
+  function stripMdForSpeech(str) {
+    return String(str || "")
+      .replace(/`([^`]+)`/g, "$1")
+      .replace(/\*\*([^*]+)\*\*/g, "$1")
+      .replace(/\*([^*]+)\*/g, "$1")
+      .replace(/^>\s*/gm, "")
+      .replace(/\s+/g, " ")
+      .trim();
+  }
+
+  function formatPlainFix(data) {
+    const lines = ["Celeronova Troubleshooting Fix"];
+    if (data.device_name) lines.push(`Device: ${data.device_name}`);
+    if (data.detected_error_code) lines.push(`Code: ${data.detected_error_code}`);
+    lines.push("", stripMdForSpeech(data.answer_intro));
+    if (data.steps && data.steps.length) {
+      lines.push("", "Steps:");
+      data.steps.forEach((s, i) => lines.push(`${i + 1}. ${stripMdForSpeech(s)}`));
+    }
+    if (data.tutorial && data.tutorial.verify_fix) {
+      lines.push("", `Verify: ${stripMdForSpeech(data.tutorial.verify_fix)}`);
+    }
+    if (data.tutorial && data.tutorial.when_to_stop) {
+      lines.push(`Stop if: ${stripMdForSpeech(data.tutorial.when_to_stop)}`);
+    }
+    lines.push("", "— Celeronova (https://celeronova-app.cloud.run)");
+    return lines.join("\n");
+  }
+
+  const SPEECH_LOCALES = {
+    auto: "en-IN",
+    en: "en-IN",
+    hi: "hi-IN",
+    mwr: "hi-IN",
+    ta: "ta-IN",
+    te: "te-IN",
+    gu: "gu-IN",
+    pa: "pa-IN",
+    bn: "bn-IN",
+    mr: "mr-IN",
+    kn: "kn-IN",
+    ml: "ml-IN",
+    or: "or-IN",
+    ur: "ur-PK",
+    as: "as-IN",
+    ne: "ne-NP",
+    bho: "hi-IN",
+    mai: "hi-IN",
+    ja: "ja-JP",
+    "zh-CN": "zh-CN",
+    "zh-TW": "zh-TW",
+    fr: "fr-FR",
+    de: "de-DE",
+    ru: "ru-RU",
+    es: "es-ES",
+    ko: "ko-KR",
+    ar: "ar-SA",
+    pt: "pt-BR",
+    it: "it-IT",
+    tr: "tr-TR",
+    vi: "vi-VN",
+    id: "id-ID",
+  };
+
+  let _activeSpeakBtn = null;
+  function stopSpeaking() {
+    try {
+      if (window.speechSynthesis) window.speechSynthesis.cancel();
+    } catch {}
+    if (_activeSpeakBtn) {
+      _activeSpeakBtn.textContent = "🔊 Listen";
+      _activeSpeakBtn.classList.remove("speaking");
+      _activeSpeakBtn = null;
+    }
+  }
+
+  function toggleSpeak(btn, text, langCode) {
+    if (!("speechSynthesis" in window)) {
+      showAppToast("Read-aloud isn't supported in this browser.");
+      return;
+    }
+    if (_activeSpeakBtn === btn) {
+      stopSpeaking();
+      return;
+    }
+    stopSpeaking();
+    const utter = new SpeechSynthesisUtterance(stripMdForSpeech(text));
+    utter.lang = SPEECH_LOCALES[langCode] || "en-IN";
+    utter.rate = 0.98;
+    _activeSpeakBtn = btn;
+    btn.textContent = "⏹ Stop";
+    btn.classList.add("speaking");
+    utter.onend = () => {
+      if (_activeSpeakBtn === btn) stopSpeaking();
+    };
+    utter.onerror = () => {
+      if (_activeSpeakBtn === btn) stopSpeaking();
+    };
+    window.speechSynthesis.speak(utter);
+  }
+
+  // Voice Input (Web Speech API — respects active language picker)
+  const btnMic = $("#btn-mic");
+  const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+  let _recognition = null;
+  let _listening = false;
+
+  if (btnMic) {
+    if (!SpeechRec) {
+      btnMic.addEventListener("click", () => {
+        showAppToast("Voice input isn't supported here — try Chrome on Android or desktop.");
+      });
+    } else {
+      btnMic.addEventListener("click", () => {
+        if (_listening && _recognition) {
+          _recognition.stop();
+          return;
+        }
+        try {
+          stopSpeaking();
+          _recognition = new SpeechRec();
+          _recognition.lang = SPEECH_LOCALES[currentLanguage()] || "en-IN";
+          _recognition.interimResults = true;
+          _recognition.maxAlternatives = 1;
+          let finalTranscript = "";
+          _recognition.onstart = () => {
+            _listening = true;
+            btnMic.classList.add("recording");
+            btnMic.setAttribute("aria-pressed", "true");
+            showAppToast("Listening… speak your issue now.");
+          };
+          _recognition.onresult = (ev) => {
+            let interim = "";
+            for (let i = ev.resultIndex; i < ev.results.length; i++) {
+              const t = ev.results[i][0].transcript;
+              if (ev.results[i].isFinal) finalTranscript += t + " ";
+              else interim += t;
+            }
+            chatInput.value = (finalTranscript + interim).trim();
+          };
+          _recognition.onerror = (ev) => {
+            if (ev.error === "not-allowed") {
+              showAppToast("Microphone permission denied — allow mic access to use voice input.");
+            } else if (ev.error !== "aborted") {
+              showAppToast("Couldn't catch that — please try speaking again.");
+            }
+          };
+          _recognition.onend = () => {
+            _listening = false;
+            btnMic.classList.remove("recording");
+            btnMic.setAttribute("aria-pressed", "false");
+            if (chatInput.value.trim()) chatInput.focus();
+          };
+          _recognition.start();
+        } catch {
+          _listening = false;
+          btnMic.classList.remove("recording");
+          showAppToast("Voice input could not start.");
+        }
+      });
+    }
+  }
+
+  // One-tap quick demo preset chips (ideal for live judge presentation!)
+  $$(".demo-preset").forEach((chip) => {
+    chip.addEventListener("click", () => {
+      const dev = chip.dataset.device || "";
+      const q = chip.dataset.query || "";
+      // Start a clean session so brands from a prior demo (e.g. LG Washer) never carry into the next demo
+      sessionId = `web-${Math.random().toString(36).slice(2, 10)}`;
+      chatMessages = [];
+      if (dev) customDeviceInput.value = dev;
+      if (q) askCeleronova(q, dev);
+    });
+  });
+
+  // PWA Service Worker + Install button (Add to Home Screen on Samsung S25!)
+  let _deferredInstallPrompt = null;
+  const btnInstallPwa = $("#btn-install-pwa");
+  if ("serviceWorker" in navigator) {
+    navigator.serviceWorker.register("/sw.js").catch(() => {});
+  }
+  window.addEventListener("beforeinstallprompt", (e) => {
+    e.preventDefault();
+    _deferredInstallPrompt = e;
+    if (btnInstallPwa) btnInstallPwa.classList.remove("hidden");
+  });
+  if (btnInstallPwa) {
+    btnInstallPwa.addEventListener("click", async () => {
+      if (!_deferredInstallPrompt) return;
+      _deferredInstallPrompt.prompt();
+      try {
+        const res = await _deferredInstallPrompt.userChoice;
+        if (res && res.outcome === "accepted") showAppToast("Celeronova installed on your home screen!");
+      } catch {}
+      _deferredInstallPrompt = null;
+      btnInstallPwa.classList.add("hidden");
+    });
+  }
+  window.addEventListener("appinstalled", () => {
+    if (btnInstallPwa) btnInstallPwa.classList.add("hidden");
+  });
 
   function badgeText(data) {
     if (data.status === "escalate") return "Safety stop / escalate";
@@ -434,9 +686,28 @@
         </div>`
       : "";
 
-    const stepsHtml = data.steps && data.steps.length
-      ? `<ol class="msg-steps">${data.steps.map((s) => `<li>${inlineMd(s)}</li>`).join("")}</ol>`
-      : "";
+    const stepsList = data.steps && data.steps.length ? data.steps : [];
+    const stepsHtml = stepsList.length >= 2
+      ? `<div class="step-checklist-wrap">
+          <div class="step-progress-head">
+            <span class="step-progress-text">0/${stepsList.length} steps done</span>
+            <button type="button" class="btn-skip-tech" title="Still not working? Skip ahead">Didn't fix it?</button>
+          </div>
+          <div class="step-progress-bar"><div class="step-progress-fill"></div></div>
+          <ul class="step-checklist">
+            ${stepsList.map((s, idx) => `
+              <li class="step-check-item">
+                <label>
+                  <input type="checkbox" class="step-cb" />
+                  <span class="step-check-num">${idx + 1}.</span>
+                  <span class="step-check-text">${inlineMd(s)}</span>
+                </label>
+              </li>`).join("")}
+          </ul>
+        </div>`
+      : (stepsList.length
+          ? `<ol class="msg-steps">${stepsList.map((s) => `<li>${inlineMd(s)}</li>`).join("")}</ol>`
+          : "");
 
     const verifyHtml = tut && tut.verify_fix
       ? `<div class="tut-verify"><strong>How to verify it's fixed:</strong> ${inlineMd(tut.verify_fix)}</div>`
@@ -458,7 +729,10 @@
           <pre class="handoff-summary">${esc(ho.copy_summary || "")}</pre>
           <div class="handoff-actions">
             <span>${esc(ho.what_to_tell_tech || "Share this summary with an authorized service center.")}</span>
-            <button type="button" class="btn-copy-summary" data-summary="${esc(ho.copy_summary || "")}">Copy Summary</button>
+            <div class="handoff-btn-row">
+              <button type="button" class="btn-copy-summary" data-summary="${esc(ho.copy_summary || "")}">Copy Summary</button>
+              <button type="button" class="btn-copy-summary btn-share-summary" data-summary="${esc(ho.copy_summary || "")}">Share</button>
+            </div>
           </div>
         </div>`
       : "";
@@ -508,30 +782,87 @@
         ${citesHtml}
         ${followupsHtml}
         <div class="feedback-row">
-          <span>Helpful?</span>
-          <button type="button" class="fb-btn" data-rating="helpful">Yes</button>
-          <button type="button" class="fb-btn" data-rating="unhelpful">No</button>
-          <span class="fb-status"></span>
+          <div class="fb-group">
+            <span>Helpful?</span>
+            <button type="button" class="fb-btn" data-rating="helpful">Yes</button>
+            <button type="button" class="fb-btn" data-rating="unhelpful">No</button>
+            <span class="fb-status"></span>
+          </div>
+          <div class="msg-actions-group">
+            <button type="button" class="act-btn btn-listen" title="Read instructions aloud">&#128266; Listen</button>
+            <button type="button" class="act-btn btn-copy-fix" title="Copy formatted fix">Copy fix</button>
+            <button type="button" class="act-btn btn-share-fix" title="Share via WhatsApp, Email, or Notes">&#128228; Share</button>
+          </div>
         </div>
       </div>
     `;
 
+    // Wire interactive step checklist progress bar
+    const cbs = Array.from(el.querySelectorAll(".step-cb"));
+    if (cbs.length) {
+      const progText = el.querySelector(".step-progress-text");
+      const progFill = el.querySelector(".step-progress-fill");
+      const updateProgress = () => {
+        const done = cbs.filter((cb) => cb.checked).length;
+        const pct = Math.round((done / cbs.length) * 100);
+        if (progFill) {
+          progFill.style.width = `${pct}%`;
+          progFill.classList.toggle("all-done", done === cbs.length);
+        }
+        if (progText) {
+          progText.textContent =
+            done === cbs.length
+              ? `All ${cbs.length} steps checked!`
+              : `${done}/${cbs.length} steps done`;
+        }
+      };
+      cbs.forEach((cb) => {
+        cb.addEventListener("change", () => {
+          cb.closest(".step-check-item")?.classList.toggle("done", cb.checked);
+          updateProgress();
+        });
+      });
+      el.querySelector(".btn-skip-tech")?.addEventListener("click", () => {
+        askCeleronova("Didn't work — next step", "");
+      });
+    }
+
+    // Wire Listen (TTS), Copy fix, and Share buttons
+    const plainFix = formatPlainFix(data);
+    el.querySelector(".btn-listen")?.addEventListener("click", (e) => {
+      const speechText = [data.answer_intro || "", ...(data.steps || []).map((s, i) => `Step ${i + 1}: ${s}`)].join(". ");
+      toggleSpeak(e.currentTarget, speechText, data.response_language || currentLanguage());
+    });
+    el.querySelector(".btn-copy-fix")?.addEventListener("click", async (e) => {
+      const btn = e.currentTarget;
+      try {
+        await copyToClipboard(plainFix);
+        const orig = btn.textContent;
+        btn.textContent = "Copied!";
+        showAppToast("Troubleshooting fix copied!");
+        setTimeout(() => { btn.textContent = orig; }, 1600);
+      } catch {
+        showAppToast("Could not copy text.");
+      }
+    });
+    el.querySelector(".btn-share-fix")?.addEventListener("click", () => {
+      shareText(`Celeronova Fix — ${data.device_name || "Device Support"}`, plainFix);
+    });
+
     el.querySelectorAll(".btn-copy-summary").forEach((btn) => {
+      if (btn.classList.contains("btn-share-summary")) {
+        btn.addEventListener("click", () => {
+          shareText("Celeronova Repair Summary", btn.dataset.summary || "");
+        });
+        return;
+      }
       btn.addEventListener("click", async () => {
         const text = btn.dataset.summary || "";
         try {
-          if (navigator.clipboard && navigator.clipboard.writeText) {
-            await navigator.clipboard.writeText(text);
-          } else {
-            const ta = document.createElement("textarea");
-            ta.value = text;
-            document.body.appendChild(ta);
-            ta.select();
-            document.execCommand("copy");
-            document.body.removeChild(ta);
-          }
+          await copyToClipboard(text);
           const orig = btn.textContent;
           btn.textContent = "Copied!";
+          showAppToast("Technician summary copied!");
           setTimeout(() => { btn.textContent = orig; }, 1600);
         } catch {
           btn.textContent = "Select & copy above";
@@ -893,7 +1224,20 @@
     chatInput.value = "";
 
     let statusNote = null;
+    const setThinking = (label) => {
+      if (!statusNote) {
+        statusNote = document.createElement("div");
+        statusNote.className = "msg msg-assistant msg-thinking";
+        statusNote.innerHTML = `<div class="msg-avatar">C</div><div class="msg-body thinking-body"><div class="thinking-dots" aria-hidden="true"><span></span><span></span><span></span></div><span class="thinking-label"></span></div>`;
+        chatFeed.appendChild(statusNote);
+      }
+      const lbl = statusNote.querySelector(".thinking-label");
+      if (lbl) lbl.textContent = label;
+      scrollFeed();
+    };
+
     try {
+      stopSpeaking();
       let res;
       const activeLang = currentLanguage();
       let queryForServer = query;
@@ -907,6 +1251,7 @@
         activeLang !== "en" &&
         (activeLang !== "auto" || _NON_ASCII_RE.test(query) || _LATIN_LANG_HINT_RE.test(query));
       if (shouldDetect) {
+        setThinking("Translating your question…");
         try {
           const sl = activeLang === "auto" ? "auto" : (_NON_ASCII_RE.test(query) ? activeLang : "auto");
           const inp = await _gtransClient(query, "en", sl);
@@ -923,6 +1268,7 @@
         }
       }
 
+      setThinking(fileToSend ? "Scanning photo error…" : "Finding best tutorial…");
       if (fileToSend) {
         const fd = new FormData();
         fd.append("file", fileToSend);
@@ -944,14 +1290,11 @@
 
       // Cloud Run fallback: if server has no tesseract binary (and no live Gemini Vision), run real OCR right on the user's phone/browser!
       if (fileToSend && urlToShow && data.ocr_info && (data.ocr_info.status === "unavailable" || data.ocr_info.status === "empty")) {
-        statusNote = document.createElement("div");
-        statusNote.className = "msg msg-assistant";
-        statusNote.innerHTML = `<div class="msg-avatar">C</div><div class="msg-body"><p class="msg-intro">Reading text from your photo right on your device… (first scan takes a couple seconds)</p></div>`;
-        chatFeed.appendChild(statusNote);
-        scrollFeed();
+        setThinking("Reading text from your photo on-device…");
         try {
           const clientOcr = await runClientOcr(urlToShow, fileToSend.name);
           if (clientOcr.text) {
+            setThinking("Matching error code & tutorial…");
             const combined = [queryForServer, clientOcr.text].filter(Boolean).join(" ").trim();
             const r2 = await fetch("/api/chat", {
               method: "POST",
@@ -969,13 +1312,12 @@
           }
         } catch {
           // Gracefully fall back to the server's caption prompt if CDN/OCR fails
-        } finally {
-          if (statusNote) { statusNote.remove(); statusNote = null; }
         }
       }
 
       // Translate final response into user's selected (or auto-detected) language right in the browser!
       if (targetLang && targetLang !== "en") {
+        setThinking("Translating steps into your language…");
         try {
           data = await _translatePayloadClient(data, targetLang, detectedLang, translatedQuery);
         } catch {
@@ -983,6 +1325,7 @@
         }
       }
 
+      if (statusNote) { statusNote.remove(); statusNote = null; }
       appendAssistantMsg(data, query);
       if (data.trace) renderTrace(data.trace);
 
@@ -1005,9 +1348,10 @@
         });
       }
     } catch (err) {
-      if (statusNote) statusNote.remove();
+      if (statusNote) { statusNote.remove(); statusNote = null; }
       appendAssistantMsg({ status: "not_found", answer_intro: `Error: ${err.message || "Could not reach backend server."}`, steps: [], citations: [] }, query);
     } finally {
+      if (statusNote) { statusNote.remove(); statusNote = null; }
       btnSend.disabled = false;
       chatInput.focus();
     }
@@ -1025,7 +1369,7 @@
       <div class="msg msg-assistant">
         <div class="msg-avatar">C</div>
         <div class="msg-body">
-          <p class="msg-intro">New chat started. Describe your problem in plain words, enter an error code, or attach/paste a screenshot of the error!</p>
+          <p class="msg-intro">New chat started. Type or <strong>speak with the mic</strong> in any of 31 languages, tap a quick demo above, enter an error code, or attach/paste a screenshot!</p>
         </div>
       </div>`;
   }

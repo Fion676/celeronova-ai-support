@@ -1,5 +1,5 @@
 """
-Renders Celeronova v7.0's 14-slide SIC 2.0-17 Capstone presentation into:
+Renders Celeronova v7.3's 14-slide SIC 2.0-17 Capstone presentation into:
   1. Celeronova_RAG_Assistant_SIC_Capstone.pdf  (native PDF readable directly in GitHub & mobile!)
   2. slides/slide_01.png ... slide_14.png (sharp PNG images embedded in PRESENTATION.md!)
 
@@ -61,7 +61,7 @@ def _content_shell(unit: str, num: str, sub: str, title: str, body_html: str, pa
       </div>
       <div class="body">{body_html}</div>
       <footer class="ftr">
-        <span>Celeronova v7.0 — Universal RAG Support AI · SIC 2.0-17</span>
+        <span>Celeronova v7.3 — Universal RAG Support AI · SIC 2.0-17</span>
         <span>{page:02d}</span>
       </footer>
     </section>
@@ -85,7 +85,7 @@ def build_html(media: Dict[str, str], ev: dict) -> str:
     <section class="slide cover" style="background-image:url('{media['image1.jpg']}');">
       <div class="cover-kicker">SAMSUNG INNOVATION CAMPUS · AI CAPSTONE (SIC 2.0-17)</div>
       <div class="cover-title">
-        <div class="big">Celeronova v7.0</div>
+        <div class="big">Celeronova v7.3</div>
         <div class="sub">Universal RAG Support AI</div>
       </div>
       <div class="cover-rule"></div>
@@ -120,7 +120,7 @@ def build_html(media: Dict[str, str], ev: dict) -> str:
             <h2>Unit 2. How Celeronova Works</h2>
             <div>2.1 &nbsp; User Journey &amp; Core Features (Layman + Pro + Camera/OCR)</div>
             <div>2.2 &nbsp; Where Is the AI? Inside Celeronova's Hybrid RAG Pipeline</div>
-            <div>2.3 &nbsp; Technical Architecture (v7.0 + Cloud Run + Firestore)</div>
+            <div>2.3 &nbsp; Technical Architecture (v7.3 + Cloud Run + Firestore)</div>
           </div>
         </div>
         <div class="toc-row">
@@ -134,7 +134,7 @@ def build_html(media: Dict[str, str], ev: dict) -> str:
         </div>
       </div>
       <footer class="ftr">
-        <span>Celeronova v7.0 — Universal RAG Support AI · SIC 2.0-17</span>
+        <span>Celeronova v7.3 — Universal RAG Support AI · SIC 2.0-17</span>
         <span>02</span>
       </footer>
     </section>
@@ -169,7 +169,7 @@ def build_html(media: Dict[str, str], ev: dict) -> str:
         </div>
         <div class="card ok">
           <div class="kicker green">WITH CELERONOVA</div>
-          <h3>Celeronova v7.0 (Universal RAG + OCR)</h3>
+          <h3>Celeronova v7.3 (Universal RAG + OCR)</h3>
           <ul>
             <li>Accepts plain English, exact error codes, or Camera/Gallery photos.</li>
             <li>Resolves 27 brand/chip profiles + 62 step-by-step tutorials.</li>
@@ -215,7 +215,7 @@ def build_html(media: Dict[str, str], ev: dict) -> str:
         <div class="flow-arr">→</div>
         <div class="flow-box solid"><b>5. Follow-Up</b><span>Counter-Q&amp;A chips + auto Technician Handoff</span></div>
       </div>
-      <h2 class="sub-h">Key Capabilities Built in Celeronova v7.0</h2>
+      <h2 class="sub-h">Key Capabilities Built in Celeronova v7.3</h2>
       <div class="grid-3">
         <div class="card"><h4>Dual-Mode Input</h4><p>Layman plain-English symptom rules (42 rules) AND exact error-code aliases (131 codes) lead to the same crisp tutorial.</p></div>
         <div class="card"><h4>Camera &amp; Gallery OCR</h4><p>Native Samsung S25 Camera &amp; Gallery pickers, EXIF auto-rotation, and dual-pass normal + inverted LED OCR.</p></div>
@@ -247,11 +247,11 @@ def build_html(media: Dict[str, str], ev: dict) -> str:
     """, 7, media["image4.jpg"]))
 
     # Slide 8: 2.3 Technical Architecture
-    slides.append(_content_shell("02", "2.3", "Architecture", "Implemented Technical Architecture (v7.0)", """
+    slides.append(_content_shell("02", "2.3", "Architecture", "Implemented Technical Architecture (v7.3)", """
       <p class="lead">Lightweight Python + web stack running live on Google Cloud Run HTTPS AND 100% offline on any laptop.</p>
       <div class="grid-2">
         <div class="card"><div class="kicker">STATIC/INDEX.HTML · STYLES.CSS · APP.JS</div><h3>Frontend UI &amp; Camera</h3><p>Freeform chat, 38-brand autocomplete, native phone Camera &amp; Gallery, Technician Handoff Card &amp; live RAG Trace.</p></div>
-        <div class="card"><div class="kicker">APP.PY (FASTAPI V7.0 + CLOUD RUN)</div><h3>API Backend</h3><p>REST endpoints: <code>/api/chat</code>, <code>/api/chat/image</code>, <code>/api/brands</code>, <code>/api/tutorials</code>, <code>/api/feedback</code>, <code>/api/eval</code>.</p></div>
+        <div class="card"><div class="kicker">APP.PY (FASTAPI V7.3 + CLOUD RUN)</div><h3>API Backend</h3><p>REST endpoints: <code>/api/chat</code>, <code>/api/chat/image</code>, <code>/api/languages</code>, <code>/api/brands</code>, <code>/api/tutorials</code>, <code>/api/feedback</code>, <code>/api/eval</code>.</p></div>
         <div class="card"><div class="kicker">RAG_ENGINE.PY (PYTHON STDLIB)</div><h3>RAG &amp; Counter-Q Engine</h3><p>Safety triage, 3-level resolver, BM25 + TF-IDF hybrid ranker, issue-specific counter-Q&amp;A &amp; auto handoff.</p></div>
         <div class="card"><div class="kicker">ERROR_TUTORIALS.PY · BRAND_KNOWLEDGE.PY</div><h3>Knowledge &amp; Tutorials</h3><p>62 structured tutorials, 131 error aliases, 42 plain-English rules, 27 brand profiles &amp; 37 curated guides.</p></div>
         <div class="card"><div class="kicker">IMAGE_OCR.PY + TESSERACT.JS + GEMINI</div><h3>Dual-Engine OCR / Vision</h3><p>Pillow EXIF fix + Tesseract locally; automatic browser Tesseract.js on Cloud Run; optional Gemini 2.0 Vision.</p></div>
@@ -299,7 +299,7 @@ def build_html(media: Dict[str, str], ev: dict) -> str:
     """, 9, media["image4.jpg"]))
 
     # Slide 10: 3.2 Evaluation
-    slides.append(_content_shell("03", "3.2", "Evaluation", f"Proof It Works: {total}-Case v7.0 Benchmark", f"""
+    slides.append(_content_shell("03", "3.2", "Evaluation", f"Proof It Works: {total}-Case v7.3 Benchmark", f"""
       <p class="lead">Every device brand, error tutorial, recent/niche bug, counter-question, and technician handoff is verified automatically via <code>eval.py</code>.</p>
       <div class="kpi-row">
         <div class="kpi hi"><div class="kl">OVERALL PASSED</div><div class="kv">{passed}/{total}</div><div class="ks">{acc}% accuracy</div></div>
@@ -309,7 +309,7 @@ def build_html(media: Dict[str, str], ev: dict) -> str:
         <div class="kpi"><div class="kl">AVG LATENCY</div><div class="kv">{lat} ms</div><div class="ks">Offline hybrid RAG</div></div>
       </div>
       <table class="tbl">
-        <thead><tr><th>Category</th><th>Pass Rate</th><th>What It Proves (v7.0 + OCR/Vision + Counter-Q + Handoff)</th></tr></thead>
+        <thead><tr><th>Category</th><th>Pass Rate</th><th>What It Proves (v7.3 + OCR/Vision + Counter-Q + Handoff)</th></tr></thead>
         <tbody>
           <tr><td><b>Phones &amp; Laptops</b></td><td>{cats['Phones']['passed']+cats['Laptops & Chips']['passed']}/{cats['Phones']['total']+cats['Laptops & Chips']['total']} (100.0%)</td><td>Honor, Huawei, Xiaomi, Samsung, Apple, RedMagic, Fairphone, Nothing, ASUS, Alienware, MSI, AMD/NVIDIA</td></tr>
           <tr><td><b>Error Tutorials</b></td><td>{cats['Error Tutorials']['passed']}/{cats['Error Tutorials']['total']} ({cats['Error Tutorials']['accuracy_pct']}%)</td><td>62 tutorials (131 aliases): OE/IE/CL/AE/4E/5E/E18/CH05/BSOD/nvlddmkm/amdkmdag/Code43/fastboot</td></tr>
@@ -351,7 +351,7 @@ def build_html(media: Dict[str, str], ev: dict) -> str:
           <tr><td><b>Overpromising / hazards</b></td><td>Explicit student prototype — blocks unsafe DIY &amp; auto-generates Technician Handoff Card.</td></tr>
         </tbody>
       </table>
-      <p class="footnote">Future scope: multilingual Hindi support, PDF auto-ingestion pipeline, dense vector embeddings (FAISS/Chroma), and real user testing.</p>
+      <p class="footnote">Already shipped in v7.3: 31 languages (incl. Hindi, Marwari, Tamil, Telugu, Japanese, French, Arabic RTL), Voice + Read Aloud, interactive checklist, Dark/Light theme, optional Google history &amp; PWA. Future: PDF auto-ingestion &amp; dense embeddings (FAISS).</p>
     """, 12, media["image4.jpg"]))
 
     # Slide 13: 3.5 Team Roles & 4-Week Plan (ALL 5 REAL NAMES!)
@@ -368,7 +368,7 @@ def build_html(media: Dict[str, str], ev: dict) -> str:
       <div class="grid-4">
         <div class="card soft"><div class="kicker">WEEK 1</div><h4>Scope &amp; Knowledge</h4><p>Define universal device scope, 27 brand profiles, safety protocols &amp; initial RAG guides.</p></div>
         <div class="card soft"><div class="kicker">WEEK 2</div><h4>RAG &amp; Tutorial Core</h4><p>Build hybrid BM25 + TF-IDF ranker, 62 tutorials, plain-English rules &amp; counter-Q&amp;A.</p></div>
-        <div class="card soft"><div class="kicker">WEEK 3</div><h4>UI, Camera &amp; Cloud</h4><p>Add mobile Camera/Gallery, Tesseract.js OCR, Cloud Run HTTPS &amp; Firestore feedback.</p></div>
+        <div class="card soft"><div class="kicker">WEEK 3</div><h4>UI, Voice, 31 Langs &amp; Cloud</h4><p>Camera/Gallery OCR, Voice/TTS, Dark/Light theme, optional Google History, PWA &amp; Cloud Run.</p></div>
         <div class="card soft"><div class="kicker">WEEK 4</div><h4>Test &amp; Present</h4><p>Pass 102/102 eval.py, push repo + README + PPTX/PDF to GitHub &amp; rehearse S25 demo.</p></div>
       </div>
     """, 13, media["image4.jpg"]))
@@ -380,7 +380,7 @@ def build_html(media: Dict[str, str], ev: dict) -> str:
       <div class="closing-inner">
         <img class="closing-logo" src="{media['image10.png']}" alt="Samsung Innovation Campus" />
         <h2>Thank You!</h2>
-        <p class="closing-sub">Celeronova v7.0 — Universal RAG Support AI · SIC 2.0-17</p>
+        <p class="closing-sub">Celeronova v7.3 — Universal RAG Support AI · SIC 2.0-17</p>
         <p class="closing-team">Aryan Sharma · Yash Kakkar · Aditya Singh Bisht · Sidharth Prakash · Balwinder Singh</p>
         <p class="closing-links">github.com/Fion676/celeronova-ai-support &nbsp;|&nbsp; celeronova-app.cloud.run</p>
       </div>
@@ -391,7 +391,7 @@ def build_html(media: Dict[str, str], ev: dict) -> str:
 <html lang="en">
 <head>
 <meta charset="UTF-8" />
-<title>Celeronova v7.0 — SIC 2.0-17 Capstone Presentation</title>
+<title>Celeronova v7.3 — SIC 2.0-17 Capstone Presentation</title>
 <style>
   @page {{ size: 10.833in 7.5in; margin: 0; }}
   * {{ box-sizing: border-box; margin: 0; padding: 0; }}

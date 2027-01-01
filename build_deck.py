@@ -332,7 +332,7 @@ def make_cover_slide() -> str:
         '<p:txBody><a:bodyPr/><a:lstStyle/>'
         '<a:p><a:r><a:rPr lang="en-US" dirty="0"/><a:t>Celeronova</a:t></a:r>'
         '<a:br><a:rPr lang="en-US" dirty="0"/></a:br>'
-        '<a:r><a:rPr lang="en-US" sz="2800" dirty="0"/><a:t>Universal RAG Support AI (v7.0)</a:t></a:r></a:p>'
+        '<a:r><a:rPr lang="en-US" sz="2800" dirty="0"/><a:t>Universal RAG Support AI (v7.3)</a:t></a:r></a:p>'
         '</p:txBody></p:sp>'
         '<p:sp><p:nvSpPr><p:cNvPr id="9" name="Tagline"/><p:cNvSpPr/><p:nvPr/></p:nvSpPr>'
         f'<p:spPr><a:xfrm><a:off x="{emu(0.79)}" y="{emu(4.22)}"/><a:ext cx="{emu(7.6)}" cy="{emu(0.55)}"/></a:xfrm>'
@@ -361,7 +361,7 @@ def make_toc_slide() -> str:
         ("02", "Unit 2. How Celeronova Works", [
             "2.1   User Journey & Core Features (Layman + Pro + Camera/OCR)",
             "2.2   Where is the AI? Inside Celeronova's Hybrid RAG Pipeline",
-            "2.3   Technical Architecture (v7.0 + Cloud Run + Firestore)",
+            "2.3   Technical Architecture (v7.3 + Cloud Run + Firestore)",
         ]),
         ("03", "Unit 3. Safety, Proof & Team Plan", [
             "3.1   Trust, Safety Guardrails & Technician Handoff",
@@ -462,7 +462,7 @@ def build_content_slides(eval_data: dict) -> list[str]:
     )
     sb.card(
         5.62, 2.68, 4.72, 2.65,
-        "Celeronova v7.0 (Universal RAG + OCR)",
+        "Celeronova v7.3 (Universal RAG + OCR)",
         [
             "Accepts plain English, exact error codes, or Camera/Gallery photos.",
             "Resolves 27 brand/chip profiles + 62 step-by-step fix tutorials.",
@@ -574,7 +574,7 @@ def build_content_slides(eval_data: dict) -> list[str]:
     sb.textbox(0.49, 2.15, 9.8, 0.34, "A lightweight Python + web stack running live on Google Cloud Run AND 100% offline on any laptop.", size_pt=12, color=MUTED)
     arch_rows = [
         ("Frontend UI & Camera", "static/index.html · styles.css · app.js", "Freeform chat, 38-brand autocomplete, native phone Camera & Gallery, Technician Handoff Card & RAG Trace."),
-        ("API Backend", "app.py (FastAPI v7.0 + Cloud Run)", "REST endpoints: /api/chat, /api/chat/image, /api/brands, /api/tutorials, /api/feedback, /api/eval."),
+        ("API Backend", "app.py (FastAPI v7.3 + Cloud Run)", "REST endpoints: /api/chat, /api/chat/image, /api/brands, /api/tutorials, /api/feedback, /api/eval."),
         ("RAG & Counter-Q Engine", "rag_engine.py (Python stdlib)", "Safety triage, 3-level resolver, BM25 + TF-IDF hybrid ranker, issue-specific counter-Q&A & auto handoff."),
         ("Knowledge & Tutorials", "62 tutorials · 27 brand profiles · 37 guides", "error_tutorials.py (131 codes, 42 plain-English rules), brand_knowledge.py & knowledge_base.json."),
         ("Dual-Engine OCR / Vision", "image_ocr.py + Tesseract.js + Gemini", "Pillow EXIF fix + Tesseract locally; automatic browser Tesseract.js on Cloud Run; optional Gemini 2.0 Vision."),
@@ -590,7 +590,7 @@ def build_content_slides(eval_data: dict) -> list[str]:
         "Add a new brand, device, or niche error tutorial directly in Python/JSON — zero retraining required.",
         fill=BLUE_SOFT, border=BLUE_BORDER, label_color=BLUE,
     )
-    slides.append(make_content_slide("02", "2.3", "Architecture", "Implemented Technical Architecture (v7.0)", sb))
+    slides.append(make_content_slide("02", "2.3", "Architecture", "Implemented Technical Architecture (v7.3)", sb))
 
     # 9 — 3.1 Trust & Safety Guardrails
     sb = ShapeBuilder()
@@ -677,9 +677,9 @@ def build_content_slides(eval_data: dict) -> list[str]:
         ["Safety Stops", f"{cats['Safety']['passed']}/{cats['Safety']['total']} ({cats['Safety']['accuracy_pct']}%)", "Swollen battery, coffee spill, gas/spark outlet, TV solder (auto handoff card!)"],
         ["Multi-Turn & Q&A", f"{cats['Multi-Turn']['passed']+cats['Counter-Q & Handoff']['passed']}/{cats['Multi-Turn']['total']+cats['Counter-Q & Handoff']['total']} ({mt}%)", "Proactive chips, sleep Wi-Fi, superglue/bleach warnings, 2-fail auto Technician Handoff + Copy Summary"],
     ]
-    sb.table(0.49, 4.00, 9.85, 2.46, ["Category", "Pass Rate", "What It Proves (v7.0 + OCR/Vision + Counter-Q + Handoff)"], tbl_rows, [0.18, 0.19, 0.63], font_pt=8.3)
+    sb.table(0.49, 4.00, 9.85, 2.46, ["Category", "Pass Rate", "What It Proves (v7.3 + OCR/Vision + Counter-Q + Handoff)"], tbl_rows, [0.18, 0.19, 0.63], font_pt=8.3)
     sb.textbox(0.49, 6.50, 9.85, 0.25, "Verified live: 0 dead counter-question chips across 13 new tutorials · OCR reads BSOD & dark LED displays · Playwright 0 JS errors.", size_pt=8.2, color=MUTED)
-    slides.append(make_content_slide("03", "3.2", "Evaluation", "Proof It Works: 102-Case v7.0 Benchmark", sb))
+    slides.append(make_content_slide("03", "3.2", "Evaluation", "Proof It Works: 102-Case v7.3 Benchmark", sb))
 
     # 11 — 3.3 Live Demo Story
     sb = ShapeBuilder()
@@ -737,7 +737,7 @@ def build_content_slides(eval_data: dict) -> list[str]:
         ["Overpromising / hazards", "Explicit student prototype — blocks unsafe DIY & auto-generates Technician Handoff Card."],
     ]
     sb.table(0.49, 2.68, 9.85, 3.60, ["Risk", "How Celeronova Controls It"], risks, [0.30, 0.70], font_pt=10.2)
-    sb.textbox(0.49, 6.40, 9.85, 0.30, "Future scope: multilingual Hindi support, PDF auto-ingestion pipeline, dense vector embeddings (FAISS/Chroma), and real user testing.", size_pt=9.6, color=MUTED)
+    sb.textbox(0.49, 6.40, 9.85, 0.30, "Already shipped in v7.3: 31 languages, Voice + Read Aloud, interactive checklist, Dark/Light theme, optional Google history & PWA. Future: PDF auto-ingestion & dense embeddings (FAISS).", size_pt=9.1, color=MUTED)
     slides.append(make_content_slide("03", "3.4", "Risks & Roadmap", "Main Risks — And How We Control Them", sb))
 
     # 13 — 3.5 Team Roles & 4-Week Plan
@@ -780,7 +780,7 @@ def build_content_slides(eval_data: dict) -> list[str]:
     weeks = [
         ("Week 1", "Scope & Knowledge", "Define universal device scope, 27 brand profiles, safety protocols & initial RAG guides."),
         ("Week 2", "RAG & Tutorial Core", "Build hybrid BM25 + TF-IDF ranker, 62 tutorials, plain-English rules & counter-Q&A."),
-        ("Week 3", "UI, Camera & Cloud", "Add mobile Camera/Gallery, Tesseract.js OCR, Cloud Run HTTPS & Firestore feedback."),
+        ("Week 3", "UI, Voice, 31 Langs & Cloud", "Camera/Gallery OCR, Voice/TTS, Dark/Light theme, optional Google History, PWA & Cloud Run."),
         ("Week 4", "Test & Present", "Pass 102/102 eval.py, push repo + README + PPTX to GitHub & rehearse live S25 demo."),
     ]
     for i, (wk, wt, wd) in enumerate(weeks):

@@ -132,7 +132,7 @@ class FeedbackRequest(BaseModel):
 def health():
     return {
         "status": "ok",
-        "version": "7.2.0",
+        "version": "7.3.0",
         "project": engine.kb["metadata"]["project"],
         "engine_mode": "live_gemini_rag" if engine.live_llm_ready else "offline_hybrid_rag",
         "live_llm_ready": engine.live_llm_ready,
@@ -433,6 +433,26 @@ def trigger_eval():
 
 if STATIC_DIR.exists():
     app.mount("/static", StaticFiles(directory=str(STATIC_DIR)), name="static")
+
+
+@app.get("/manifest.json")
+def serve_manifest():
+    mf = STATIC_DIR / "manifest.json"
+    if not mf.exists():
+        raise HTTPException(status_code=404, detail="Manifest not found")
+    return FileResponse(str(mf), media_type="application/manifest+json")
+
+
+@app.get("/sw.js")
+def serve_sw():
+    sw = STATIC_DIR / "sw.js"
+    if not sw.exists():
+        raise HTTPException(status_code=404, detail="Service worker not found")
+    return FileResponse(
+        str(sw),
+        media_type="application/javascript",
+        headers={"Service-Worker-Allowed": "/", "Cache-Control": "no-cache"},
+    )
 
 
 @app.get("/")

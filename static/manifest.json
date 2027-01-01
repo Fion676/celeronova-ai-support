@@ -1,0 +1,25 @@
+{
+  "name": "Celeronova — Universal Device Support AI",
+  "short_name": "Celeronova",
+  "description": "AI troubleshooting assistant for any phone, laptop, PC, GPU, or appliance in 31 languages with Camera/OCR, Voice, and guided step checklists.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#0b1120",
+  "theme_color": "#1428a0",
+  "icons": [
+    {
+      "src": "/static/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/static/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

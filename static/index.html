@@ -3,8 +3,13 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Celeronova v7.0 — On-Demand Universal Device Support AI</title>
-  <meta name="description" content="Ask Celeronova about any phone, laptop, gaming PC, AMD/NVIDIA/Intel chip, Windows/macOS issue, recent/niche bugs, or appliance error code in plain words." />
+  <title>Celeronova v7.3 — On-Demand Universal Device Support AI</title>
+  <meta name="description" content="Ask Celeronova about any phone, laptop, gaming PC, AMD/NVIDIA/Intel chip, Windows/macOS issue, recent/niche bugs, or appliance error code in 31 languages with Voice, Camera/OCR, and guided checklists." />
+  <meta name="theme-color" content="#1428a0" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <link rel="manifest" href="/manifest.json" />
+  <link rel="apple-touch-icon" href="/static/icon-192.png" />
   <script>
     (() => {
       try {
@@ -15,7 +20,7 @@
       } catch {}
     })();
   </script>
-  <link rel="stylesheet" href="/static/styles.css?v=7.2.0" />
+  <link rel="stylesheet" href="/static/styles.css?v=7.3.1" />
 </head>
 <body>
   <header class="topbar">
@@ -24,7 +29,7 @@
         <div class="brand-mark" aria-hidden="true">C</div>
         <div>
           <h1 class="brand-title">Celeronova <span class="brand-sub">On-Demand Device AI</span></h1>
-          <p class="brand-meta" id="engine-meta">SIC 2.0-17 v7.2 &middot; Loading engine status…</p>
+          <p class="brand-meta" id="engine-meta">SIC 2.0-17 v7.3 &middot; Loading engine status…</p>
         </div>
       </div>
 
@@ -37,6 +42,7 @@
         </nav>
 
         <div class="topbar-actions">
+          <button type="button" class="topbar-pill hidden" id="btn-install-pwa" title="Install Celeronova on your home screen">&#128242; Install</button>
           <button type="button" class="topbar-pill" id="btn-theme" aria-label="Switch color theme" title="Toggle light / dark theme">
             <span id="theme-icon" aria-hidden="true">&#127769;</span>
             <span id="theme-label">Dark</span>
@@ -132,15 +138,24 @@
             </div>
           </div>
 
+          <div class="quick-prompts demo-bar" id="demo-bar" aria-label="One-tap sample troubleshooting demos">
+            <span class="qp-label">&#9889; Try:</span>
+            <button type="button" class="qp-btn demo-preset" data-device="ASUS TUF Gaming A15" data-query="my laptop wifi keeps disconnecting randomly">ASUS Wi-Fi drop</button>
+            <button type="button" class="qp-btn demo-preset" data-device="Acer Aspire 5" data-query="my laptop only works when constantly plugged into the wall">Acer plugged-in</button>
+            <button type="button" class="qp-btn demo-preset" data-device="LG Washing Machine" data-query="OE error">Washer OE code</button>
+            <button type="button" class="qp-btn demo-preset" data-device="Samsung Galaxy S23" data-query="a vertical green line appeared on my screen">OLED green line</button>
+            <button type="button" class="qp-btn qp-danger demo-preset" data-device="Laptop" data-query="my laptop battery is swollen and popping the cover">&#9888;&#65039; Swollen battery</button>
+          </div>
+
           <div class="chat-feed" id="chat-feed" aria-live="polite">
             <div class="msg msg-assistant">
               <div class="msg-avatar">C</div>
               <div class="msg-body">
                 <p class="msg-intro">
-                  Hi, I'm <strong>Celeronova v7.2</strong>. Type in <strong>any of 31 languages</strong> (English, Hindi, Marwari, Tamil, Telugu, Gujarati, Punjabi, Japanese, Chinese, French, German, Russian &amp; more) — describe your issue, enter an <strong>error code</strong>, or <strong>snap/upload a photo with Camera</strong>!
+                  Hi, I'm <strong>Celeronova v7.3</strong>. Type or <strong>speak with the mic</strong> in <strong>any of 31 languages</strong>, tap a quick demo above, enter an <strong>error code</strong>, or <strong>snap/upload a photo with Camera</strong>!
                 </p>
                 <p class="disclaimer-inline">
-                  I'll give you a full step-by-step fix tutorial in your chosen language, answer follow-up <strong>counter-questions</strong>, suggest helpful questions to ask next, and tell you clearly <strong>when to visit a technician</strong> (with a copyable summary card!).
+                  Follow interactive <strong>step checklists</strong>, tap <strong>Listen</strong> to hear instructions aloud, share or copy fixes, ask follow-up <strong>counter-questions</strong>, and get an automatic <strong>Technician Handoff Card</strong> when needed.
                 </p>
               </div>
             </div>
@@ -167,10 +182,11 @@
             <input
               type="text"
               id="chat-input"
-              placeholder="Describe the problem, type an error code, ask a counter-question, or pick a photo..."
+              placeholder="Describe the problem, speak with mic, type an error code, or pick a photo..."
               autocomplete="off"
               maxlength="1000"
             />
+            <button type="button" class="btn-mic" id="btn-mic" title="Speak your problem (voice input)" aria-label="Speak your problem" aria-pressed="false">&#127908;</button>
             <button type="submit" class="btn-primary" id="btn-send">Send</button>
           </form>
         </div>
@@ -342,7 +358,9 @@
     <button type="button" id="auth-toast-close" class="auth-toast-close" aria-label="Dismiss">&times;</button>
   </div>
 
-  <script src="/static/app.js?v=7.2.1"></script>
-  <script type="module" src="/static/auth_history.js?v=7.2.0"></script>
+  <div id="app-toast" class="app-toast hidden" role="status" aria-live="polite"></div>
+
+  <script src="/static/app.js?v=7.3.1"></script>
+  <script type="module" src="/static/auth_history.js?v=7.3.0"></script>
 </body>
 </html>
