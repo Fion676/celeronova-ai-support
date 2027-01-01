@@ -134,7 +134,7 @@ class FeedbackRequest(BaseModel):
 def health():
     return {
         "status": "ok",
-        "version": "8.1.0",
+        "version": "8.2.0",
         "project": engine.kb["metadata"]["project"],
         "engine_mode": "live_gemini_rag" if engine.live_llm_ready else "offline_hybrid_rag",
         "live_llm_ready": engine.live_llm_ready,
@@ -214,15 +214,29 @@ def get_models():
     }
 
 
-def _attach_audience(resp: dict, audience: str, custom_device: Optional[str], category_id: Optional[str] = None) -> dict:
+def _attach_audience(
+    resp: dict,
+    audience: str,
+    custom_device: Optional[str],
+    category_id: Optional[str] = None,
+    query_text: str = "",
+) -> dict:
     aud = "technician" if str(audience or "").lower() == "technician" else "user"
     resp["audience"] = aud
+    if query_text:
+        resp["user_query"] = query_text
     if aud == "technician":
         tut = resp.get("tutorial")
         code = resp.get("detected_error_code") or (tut or {}).get("code") or ""
         dev = custom_device or resp.get("device_name") or resp.get("model") or ""
         cat = category_id or resp.get("category_id") or (tut or {}).get("category") or ""
-        resp["technician_notes"] = build_technician_notes(tut, device_name=dev, category_id=cat, error_code=code)
+        resp["technician_notes"] = build_technician_notes(
+            tut,
+            device_name=dev,
+            category_id=cat,
+            error_code=code,
+            query_text=query_text,
+        )
     return resp
 
 
@@ -238,7 +252,13 @@ def chat(req: ChatRequest):
         ocr_info=req.ocr_info,
         target_language_name=lang_ctx["target_info"]["label"],
     )
-    resp = _attach_audience(resp, req.audience or "user", req.custom_device, req.category_id)
+    resp = _attach_audience(
+        resp,
+        req.audience or "user",
+        req.custom_device,
+        req.category_id,
+        query_text=lang_ctx["english_query"] or req.query,
+    )
     return translate_response(resp, lang_ctx)
 
 
@@ -321,7 +341,12 @@ async def chat_image(
         ocr_info=ocr_meta,
         target_language_name=lang_ctx["target_info"]["label"],
     )
-    resp = _attach_audience(resp, audience or "user", custom_device.strip() or None)
+    resp = _attach_audience(
+        resp,
+        audience or "user",
+        custom_device.strip() or None,
+        query_text=lang_ctx["english_query"] or combined,
+    )
     return translate_response(resp, lang_ctx)
 
 

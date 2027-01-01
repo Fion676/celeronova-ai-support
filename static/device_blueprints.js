@@ -92,7 +92,7 @@
       brand: "Samsung",
       name: "Galaxy M35 5G",
       sku: "SM-M356",
-      match: /\bm35\b|\bm15\b|\bf15\b|\bm\s*series|galaxy\s*m/i,
+      match: /\bm35\b|\bm34\b|sm-m[13][45]|sm-e15|galaxy\s*(m15|m34|m35|f15)|\bm\s*series|galaxy\s*m/i,
       h: 162.3, w: 78.6, t: 9.1, wt: 222, batt: "6000 mAh · EB-BM156ABY",
       r: 15, finish: "#2f4160", finishDark: "#1c283d", frame: "#4c6288",
       cam: "s_m_triple", thickBatt: true, sideFp: true, chip: "Exynos 1380",
@@ -146,9 +146,9 @@
       id: "redmi_note_13_pro",
       brand: "Redmi",
       name: "Redmi Note 13 Pro+",
-      sku: "23090RA98G",
+      sku: "23090RA98G/I",
       match: /redmi/i,
-      h: 161.4, w: 74.2, t: 8.9, wt: 204, batt: "5000 mAh",
+      h: 161.4, w: 74.2, t: 8.9, wt: 204, batt: "5000 mAh · BM5U",
       r: 17, finish: "#64748b", finishDark: "#475569", frame: "#94a3b8",
       cam: "redmi_grid", chip: "Dimensity 7200 Ultra",
       internalStyle: "android_standard",
@@ -156,21 +156,43 @@
     {
       id: "poco_x6_pro",
       brand: "POCO",
-      name: "POCO X6 / F6 Pro",
-      sku: "2311DRK48G",
+      name: "POCO X6 Pro 5G",
+      sku: "2311DRK48G/I",
       match: /poco/i,
-      h: 160.5, w: 74.3, t: 8.0, wt: 186, batt: "5000 mAh",
+      h: 160.5, w: 74.3, t: 8.3, wt: 186, batt: "5000 mAh",
       r: 15, finish: "#eab308", finishDark: "#ca8a04", frame: "#1e293b",
       cam: "poco_visor", chip: "Dimensity 8300 Ultra",
       internalStyle: "android_standard",
     },
     {
+      id: "oppo_find_x10_pro_max",
+      brand: "OPPO",
+      name: "OPPO Find X10 Pro Max",
+      sku: "CPH2913",
+      match: /find\s*x10\s*pro\s*max|cph2913/i,
+      h: 161.3, w: 76.6, t: 8.5, wt: 222, batt: "8000 mAh · 80W SUPERVOOC",
+      r: 18, finish: "#e7e5e4", finishDark: "#a8a29e", frame: "#78716c",
+      cam: "oppo_hasselblad_ring", chip: "Dimensity 9600 Pro",
+      internalStyle: "android_bigbatt",
+    },
+    {
+      id: "oppo_find_x10",
+      brand: "OPPO",
+      name: "OPPO Find X10",
+      sku: "CPH2911",
+      match: /find\s*x10|cph2911|\boppo\b|find\s*x8/i,
+      h: 156.5, w: 74.3, t: 8.4, wt: 210, batt: "8000 mAh · 30 Wh (typ)",
+      r: 18, finish: "#94a3b8", finishDark: "#475569", frame: "#cbd5e1",
+      cam: "oppo_hasselblad_ring", chip: "Dimensity 9600M",
+      internalStyle: "android_bigbatt",
+    },
+    {
       id: "huawei_pura_70",
       brand: "Huawei",
       name: "Huawei Pura 70 Pro",
-      sku: "HBN-LX9",
+      sku: "HBN-LX9 / AL00",
       match: /pura|p60|p70/i,
-      h: 162.6, w: 75.1, t: 8.4, wt: 220, batt: "5050 mAh",
+      h: 162.6, w: 75.1, t: 8.4, wt: 220, batt: "5050 mAh · 100W",
       r: 18, finish: "#d6d3d1", finishDark: "#a8a29e", frame: "#78716c",
       cam: "huawei_triangle", chip: "Kirin 9010",
       internalStyle: "android_dualcell",
@@ -190,23 +212,23 @@
       id: "honor_magic_6",
       brand: "Honor",
       name: "Honor Magic 6 Pro",
-      sku: "BVL-N49",
+      sku: "BVL-N49 / AN16",
       match: /honor/i,
-      h: 162.5, w: 75.8, t: 8.9, wt: 225, batt: "5600 mAh",
+      h: 162.5, w: 75.8, t: 8.9, wt: 225, batt: "5600 mAh · 80W",
       r: 19, finish: "#52786a", finishDark: "#365247", frame: "#89a89c",
       cam: "honor_squircle", chip: "Snapdragon 8 Gen 3",
       internalStyle: "android_bigbatt",
     },
     {
-      id: "vivo_x100_pro",
+      id: "vivo_x200_pro",
       brand: "Vivo",
-      name: "Vivo X100 / X200 Pro",
-      sku: "V2309",
-      match: /vivo|iqoo/i,
-      h: 164.1, w: 75.3, t: 8.9, wt: 225, batt: "5400 mAh",
+      name: "Vivo X200 Pro",
+      sku: "Verify SKU",
+      match: /vivo|iqoo|x200|x100/i,
+      h: 162.4, w: 76.0, t: 8.5, wt: 228, batt: "6000 mAh · 3.84 V",
       r: 18, finish: "#1e3a5f", finishDark: "#12243b", frame: "#64748b",
-      cam: "vivo_zeiss_ring", chip: "Dimensity 9300",
-      internalStyle: "android_dualcell",
+      cam: "vivo_zeiss_ring", chip: "Dimensity 9400",
+      internalStyle: "android_bigbatt",
     },
     {
       id: "oneplus_12",
@@ -223,9 +245,9 @@
       id: "pixel_9_pro",
       brand: "Google",
       name: "Pixel 9 Pro",
-      sku: "GR83Y",
+      sku: "GR83Y / GEC77",
       match: /pixel/i,
-      h: 152.8, w: 72.0, t: 8.5, wt: 199, batt: "4700 mAh",
+      h: 152.8, w: 72.0, t: 8.5, wt: 199, batt: "4700 mAh (typ)",
       r: 20, finish: "#64748b", finishDark: "#475569", frame: "#cbd5e1",
       cam: "pixel_bar", chip: "Google Tensor G4",
       internalStyle: "android_standard",
@@ -236,7 +258,7 @@
       name: "Nothing Phone (2)",
       sku: "A065",
       match: /nothing/i,
-      h: 162.1, w: 76.4, t: 8.6, wt: 201, batt: "4700 mAh",
+      h: 162.1, w: 76.4, t: 8.6, wt: 201, batt: "4700 mAh · 45W PPS",
       r: 18, finish: "#1e293b", finishDark: "#0f172a", frame: "#94a3b8",
       cam: "nothing_glyph", hasGlyph: true, chip: "Snapdragon 8+ Gen 1",
       internalStyle: "nothing_internal",
@@ -247,7 +269,7 @@
       name: "RedMagic 9 Pro",
       sku: "NX769J",
       match: /red\s*magic|redmagic|nubia/i,
-      h: 164.0, w: 76.4, t: 8.9, wt: 229, batt: "6500 mAh",
+      h: 164.0, w: 76.4, t: 8.9, wt: 229, batt: "6500 mAh · Li3932T89P8h613487",
       r: 4, finish: "#1f242d", finishDark: "#0d1016", frame: "#525866",
       cam: "redmagic_fan", hasFan: true, thickBatt: true, chip: "SD8 Gen 3 + Active Fan",
       internalStyle: "redmagic_internal",
@@ -266,23 +288,39 @@
     {
       id: "blackberry_key2",
       brand: "BlackBerry",
-      name: "BlackBerry Key2",
+      name: "BlackBerry KEY2",
       sku: "BBF100",
       match: /blackberry|blueberry/i,
-      h: 151.4, w: 71.8, t: 8.5, wt: 168, batt: "3500 mAh",
+      h: 151.4, w: 71.8, t: 8.5, wt: 168, batt: "3500 mAh · TLP035B1",
       r: 10, finish: "#1e293b", finishDark: "#0f172a", frame: "#64748b",
       cam: "bb_qwerty", chip: "Snapdragon 660",
       internalStyle: "android_compact",
     },
+    {
+      id: "generic_android",
+      brand: "Smartphone",
+      name: "Representative Android Layout",
+      sku: "VERIFY SKU",
+      match: /$^/,
+      h: 160.0, w: 75.0, t: 8.4, wt: 200, batt: "Verify OEM code",
+      r: 16, finish: "#475569", finishDark: "#1e293b", frame: "#94a3b8",
+      cam: "square_tl", chip: "Verify SoC",
+      internalStyle: "android_standard",
+      isRepresentative: true,
+    },
   ];
 
-  // Quick lookup for non-phone realistic dual-view blueprints
+  // Quick lookup for non-phone realistic dual-view blueprints (Laptops, Tablets, Washers)
   const DEVICE_MODELS = [
-    { id: "asus_tuf", kind: "laptop", brand: "ASUS", name: "ASUS TUF / ROG Gaming", dim: "354 × 251 × 22.4 mm", match: /asus|tuf|rog/i, accent: "#38bdf8", badge: "TUF / ROG", fanCount: 2, wifiUnderSsd: true },
-    { id: "acer_aspire", kind: "laptop", brand: "Acer", name: "Acer Aspire / Nitro", dim: "362 × 238 × 19.9 mm", match: /acer|nitro|aspire/i, accent: "#22c55e", badge: "ACER", fanCount: 2, hasPinhole: true },
-    { id: "dell_alienware", kind: "laptop", brand: "Dell / Alienware", name: "Dell XPS / Alienware", dim: "356 × 252 × 21.0 mm", match: /dell|alienware/i, accent: "#60a5fa", badge: "DELL / AW", fanCount: 2 },
-    { id: "lenovo_msi", kind: "laptop", brand: "Lenovo / MSI", name: "Lenovo Legion / MSI", dim: "359 × 262 × 22.0 mm", match: /lenovo|legion|thinkpad|msi|mxi|hp|omen/i, accent: "#f43f5e", badge: "LEGION / MSI", fanCount: 2 },
-    { id: "macbook_pro", kind: "laptop", brand: "Apple", name: "MacBook Air / Pro (M-Series)", dim: "312.6 × 221.2 × 15.5 mm", match: /macbook|mac\b|apple\s*mac/i, accent: "#cbd5e1", badge: "MACBOOK", fanCount: 2, isMac: true },
+    { id: "galaxy_tab_s9", kind: "tablet", brand: "Samsung", name: "Galaxy Tab S9 11\"", sku: "SM-X710 / X716B", dim: "254.3 × 165.8 × 5.9 mm · 498 g", batt: "8400 mAh (typ)", chip: "SD8 Gen 2", match: /tab\s*s9|galaxy\s*tab|sm-x[789]1/i, accent: "#38bdf8", badge: "TAB S9" },
+    { id: "ipad_air_m3", kind: "tablet", brand: "Apple", name: "iPad Air 11\" (M3, 2025)", sku: "A3266 / A3267 / A3270", dim: "247.6 × 178.5 × 6.1 mm · 460 g", batt: "7606 mAh / 28.93 Wh", chip: "Apple M3", match: /ipad\s*air|ipad\s*pro|ipad\s*mini|\bipad\b|tablet/i, accent: "#a78bfa", badge: "IPAD AIR" },
+    { id: "asus_tuf", kind: "laptop", brand: "ASUS", name: "ASUS TUF / ROG Gaming", dim: "Verify FA/FX/G SKU on bottom", match: /asus|tuf|rog/i, accent: "#38bdf8", badge: "TUF / ROG", fanCount: 2, wifiUnderSsd: true },
+    { id: "acer_aspire", kind: "laptop", brand: "Acer", name: "Acer Aspire / Nitro / Predator", dim: "Verify AN/A/PH SKU on bottom", match: /acer|nitro|aspire|predator/i, accent: "#22c55e", badge: "ACER", fanCount: 2, hasPinhole: true },
+    { id: "dell_alienware", kind: "laptop", brand: "Dell / Alienware", name: "Dell XPS / Alienware (69KF2*)", dim: "Verify Service Tag / P-number", match: /dell|alienware|xps|inspiron|precision/i, accent: "#60a5fa", badge: "DELL / AW", fanCount: 2 },
+    { id: "lenovo_legion", kind: "laptop", brand: "Lenovo", name: "Lenovo Legion / IdeaPad / ThinkPad", dim: "Verify 10-char MTM (L20/L21*)", match: /lenovo|legion|loq|thinkpad|ideapad|yoga/i, accent: "#f43f5e", badge: "LENOVO", fanCount: 2 },
+    { id: "msi_gaming", kind: "laptop", brand: "MSI", name: "MSI Katana / Pulse / Stealth", dim: "Verify MS-xxxx code (BTY-*)", match: /\bmsi\b|\bmxi\b|katana|raider|stealth|cyborg/i, accent: "#fb7185", badge: "MSI", fanCount: 2 },
+    { id: "hp_laptop", kind: "laptop", brand: "HP", name: "HP Pavilion / OMEN / Victus", dim: "Verify SPS Lxxxxx-xxx (HT03XL*)", match: /\bhp\b|hewlett|omen|victus|pavilion|envy|spectre|elitebook/i, accent: "#38bdf8", badge: "HP", fanCount: 2 },
+    { id: "macbook_pro", kind: "laptop", brand: "Apple", name: "MacBook Pro 14\" (M1–M4)", dim: "312.6 × 221.2 × 15.5 mm · A2519/A2977", match: /macbook|mac\b|apple\s*mac/i, accent: "#cbd5e1", badge: "MACBOOK", fanCount: 2, isMac: true },
     { id: "lg_washer", kind: "washer", brand: "LG", name: "LG Direct Drive Front-Load", dim: "600 × 850 × 565 mm", match: /lg.*wash|wash.*lg|direct\s*drive/i, filterSide: "left", disp: "OE" },
     { id: "samsung_washer", kind: "washer", brand: "Samsung", name: "Samsung EcoBubble Front-Load", dim: "600 × 850 × 550 mm", match: /samsung.*wash|ecobubble|wash.*samsung/i, filterSide: "right", disp: "5E" },
     { id: "bosch_washer", kind: "washer", brand: "Bosch / Siemens", name: "Bosch/Siemens AquaStop Washer", dim: "600 × 848 × 590 mm", match: /bosch|siemens/i, filterSide: "right", disp: "E18" },
@@ -386,6 +424,15 @@
           ${lens(x + w / 2, y + 35, 8.2)}
           ${lens(x + w / 2 - 12, y + 55, 7.6)}
           ${lens(x + w / 2 + 12, y + 55, 7.6)}`;
+      case "oppo_hasselblad_ring":
+        return `
+          <circle cx="${x + w / 2}" cy="${y + 52}" r="29" fill="#18181b" stroke="#cbd5e1" stroke-width="2.2" />
+          <circle cx="${x + w / 2}" cy="${y + 52}" r="24" fill="#09090b" stroke="#475569" stroke-width="1" />
+          ${lens(x + w / 2 - 10, y + 41, 7.2)}
+          ${lens(x + w / 2 + 10, y + 41, 7.2)}
+          ${lens(x + w / 2 - 10, y + 62, 6.8)}
+          ${flash(x + w / 2 + 10, y + 62, 2.5)}
+          <text x="${x + w / 2}" y="${y + 54}" text-anchor="middle" fill="#cbd5e1" font-size="4.8" font-weight="800">H</text>`;
       case "vivo_zeiss_ring":
         return `
           <circle cx="${x + w / 2}" cy="${y + 56}" r="33" fill="#0f172a" stroke="#94a3b8" stroke-width="2.6" />
@@ -532,10 +579,8 @@
     for (const m of PHONE_MODELS) {
       if (m.match.test(t)) return m;
     }
-    // Check older Samsung Ultra/S series so we return a clear flagship silhouette
-    if (/ultra/i.test(t)) return PHONE_MODELS[0];
-    if (/\bs2[0-6]\b/i.test(t)) return PHONE_MODELS[2];
-    return PHONE_MODELS[0];
+    const generic = PHONE_MODELS.find((x) => x.id === "generic_android") || PHONE_MODELS[PHONE_MODELS.length - 1];
+    return { ...generic, isRepresentative: true, queriedText: t };
   }
 
   function resolveDevice(deviceText) {
@@ -667,12 +712,47 @@
     return `<svg class="bp-svg" viewBox="0 0 640 300" xmlns="http://www.w3.org/2000/svg">${ext(26, 260)}${intl(322, 292)}</svg>`;
   }
 
+  // Render realistic Dual External + Internal Tablet SVG (Galaxy Tab S9 / iPad Air M3)
+  function renderTabletDualSvg(dev, opts = {}) {
+    const mode = opts.view || "both";
+    const isTech = (opts.audience || "user") === "technician";
+    const isTabS = dev.id === "galaxy_tab_s9";
+    const ext = (ox, ow) => `
+      <text x="${ox + ow / 2}" y="26" text-anchor="middle" class="bp-view-lbl">EXTERNAL · ${esc(dev.badge)}</text>
+      <rect x="${ox + 18}" y="48" width="${ow - 36}" height="196" rx="14" fill="#1e293b" stroke="#94a3b8" stroke-width="2.2" />
+      <rect x="${ox + 30}" y="60" width="${ow - 60}" height="172" rx="8" fill="#0b1120" stroke="#334155" stroke-width="1" />
+      <circle cx="${ox + ow / 2}" cy="54" r="2.2" fill="#475569" />
+      ${isTabS ? `<rect x="${ox + ow - 14}" y="96" width="5" height="72" rx="2" fill="#475569" /><text x="${ox + ow / 2}" y="136" text-anchor="middle" fill="${dev.accent}" font-size="11" font-weight="800">${esc(dev.name)}</text><text x="${ox + ow / 2}" y="152" text-anchor="middle" fill="#94a3b8" font-size="7.5">11" 120 Hz · S Pen · IP68</text>` : `<text x="${ox + ow / 2}" y="136" text-anchor="middle" fill="${dev.accent}" font-size="11" font-weight="800">${esc(dev.name)}</text><text x="${ox + ow / 2}" y="152" text-anchor="middle" fill="#94a3b8" font-size="7.5">11" Liquid Retina · Touch ID</text>`}
+      <text x="${ox + ow / 2}" y="266" text-anchor="middle" class="bp-micro">${esc(dev.dim)}</text>`;
+
+    const intl = (ox, ow) => `
+      <text x="${ox + ow / 2}" y="24" text-anchor="middle" class="bp-view-lbl">${isTech ? "INTERNAL TEARDOWN (TECH)" : "INTERNAL LAYOUT (DO NOT OPEN)"}</text>
+      <rect x="${ox + 16}" y="48" width="${ow - 32}" height="196" rx="14" fill="#1b2430" stroke="#94a3b8" stroke-width="2" />
+      <!-- Dual-Cell Large Tablet Li-Po Battery -->
+      <rect x="${ox + 28}" y="64" width="${Math.round((ow - 96) * 0.56)}" height="162" rx="6" fill="#d4d8de" stroke="#64748b" stroke-width="1" />
+      <rect x="${ox + 34 + Math.round((ow - 96) * 0.56)}" y="64" width="${Math.round((ow - 96) * 0.44)}" height="162" rx="6" fill="#d4d8de" stroke="#64748b" stroke-width="1" />
+      <text x="${ox + 28 + Math.round((ow - 96) * 0.5)}" y="142" text-anchor="middle" fill="#1e293b" font-size="9" font-weight="800">${esc(dev.batt || "Li-Po Pack")}</text>
+      <text x="${ox + 28 + Math.round((ow - 96) * 0.5)}" y="156" text-anchor="middle" fill="#475569" font-size="7" font-weight="700">${isTech ? "DUAL-CELL Li-Po · BMS" : "LARGE SEALED BATTERY"}</text>
+      <!-- Side Logic Board -->
+      <rect x="${ox + ow - 60}" y="62" width="32" height="166" rx="4" fill="#0f3a52" stroke="#38bdf8" stroke-width="1" />
+      <rect x="${ox + ow - 55}" y="86" width="22" height="34" rx="2" fill="#cbd5e1" stroke="#64748b" stroke-width="0.7" />
+      <text x="${ox + ow - 44}" y="160" text-anchor="middle" fill="#e2e8f0" font-size="5.5" font-weight="700" transform="rotate(90 ${ox + ow - 44} 160)">${isTech ? esc(dev.chip || "MAINBOARD") : "CHIP"}</text>
+      <!-- USB-C port bottom -->
+      <rect x="${ox + ow / 2 - 14}" y="236" width="28" height="8" rx="2" fill="#e2e8f0" stroke="#475569" stroke-width="0.9" />
+      ${drawCallout(ox + ow / 2 - 60, 256, 120, isTech ? "USB-C PD / Charge Flex" : "Charging Port", ox + ow / 2, 238)}
+      ${drawCallout(ox + ow - 118, 28, 108, isTech ? "Mainboard + EMI Shield" : "Main Chip Board", ox + ow - 44, 72)}`;
+
+    if (mode === "external") return `<svg class="bp-svg" viewBox="0 0 640 296" xmlns="http://www.w3.org/2000/svg">${ext(170, 300)}</svg>`;
+    if (mode === "internal") return `<svg class="bp-svg" viewBox="0 0 640 296" xmlns="http://www.w3.org/2000/svg">${intl(160, 320)}</svg>`;
+    return `<svg class="bp-svg" viewBox="0 0 640 296" xmlns="http://www.w3.org/2000/svg">${ext(22, 272)}${intl(316, 300)}</svg>`;
+  }
+
   // Render true-scale multi-phone height comparison strip!
   const COMPARE_SET = [
     "samsung_s24_ultra", "samsung_s24", "samsung_a55", "samsung_m35",
-    "iphone_16_pro_max", "iphone_16", "xiaomi_14_ultra", "huawei_pura_70",
-    "honor_magic_6", "vivo_x100_pro", "oneplus_12", "pixel_9_pro",
-    "nothing_phone_2", "redmagic_9_pro",
+    "iphone_16_pro_max", "iphone_16", "oppo_find_x10", "xiaomi_14_ultra",
+    "huawei_pura_70", "honor_magic_6", "vivo_x200_pro", "oneplus_12",
+    "pixel_9_pro", "nothing_phone_2", "redmagic_9_pro",
   ];
 
   function renderGalleryHtml(opts = {}) {
@@ -726,22 +806,29 @@
       </div>`;
   }
 
-  // Main helper: if user types a specific phone/laptop model in Chat, render its Dual External/Internal blueprint card!
+  // Main helper: if user types a specific phone/tablet/laptop model in Chat, render its Dual External/Internal blueprint card!
   function renderModelBlueprintCard(deviceText, opts = {}) {
     const dev = resolveDevice(deviceText);
     const audience = opts.audience || "user";
     const view = opts.view || (audience === "technician" ? "internal" : "both");
-    const isPhone = !dev && /iphone|samsung|galaxy|s24|s23|s25|a55|a35|m35|m15|xiaomi|redmi|poco|huawei|pura|mate|honor|vivo|iqoo|oneplus|pixel|nothing|redmagic|fairphone|blackberry|phone/i.test(String(deviceText || ""));
-    if (!isPhone && (!dev || dev.kind !== "laptop")) return "";
+    const txt = String(deviceText || "");
+    const isPhone = !dev && /iphone|samsung|galaxy|s24|s23|s25|a55|a35|m35|m15|oppo|find\s*x|reno|xiaomi|redmi|poco|huawei|pura|mate|honor|vivo|iqoo|oneplus|pixel|nothing|redmagic|fairphone|blackberry|blueberry|realme|motorola|\bmoto\b|sony|xperia|nokia|tecno|infinix|phone|smartphone|mobile/i.test(txt);
+    if (!isPhone && (!dev || (dev.kind !== "laptop" && dev.kind !== "tablet"))) return "";
 
     if (isPhone) {
-      const m = resolvePhone(deviceText);
+      const m = resolvePhone(txt);
+      const dispName = m.isRepresentative
+        ? `Illustrative Smartphone Layout (verify exact model)`
+        : `${m.name.toLowerCase().startsWith(m.brand.toLowerCase()) ? m.name : m.brand + " " + m.name} (${m.h}×${m.w}×${m.t} mm)`;
+      const discText = m.isRepresentative
+        ? `&#9432; Representative silhouette — your exact model isn't in our measured silhouette catalog yet. Always verify exact model/SKU &amp; printed battery code in <code>Settings &rarr; About</code> before ordering parts.`
+        : `&#9432; Representative ${esc(m.name)} layout — verify exact regional SKU &amp; OEM part label before ordering replacements.`;
       return `
         <figure class="bp-card bp-model-card" data-bp-kind="phone" data-model-id="${esc(m.id)}" data-bp-view="${esc(view)}">
           <div class="bp-head">
             <div class="bp-head-left">
               <span class="bp-fig">${esc(m.sku)}</span>
-              <span class="bp-title">${esc(m.name.toLowerCase().startsWith(m.brand.toLowerCase()) ? m.name : m.brand + " " + m.name)} (${m.h}×${m.w}×${m.t} mm)</span>
+              <span class="bp-title">${esc(dispName)}</span>
             </div>
             <div class="bp-view-tabs">
               <button type="button" class="bp-vt${view === "both" ? " active" : ""}" data-view="both">Both</button>
@@ -750,7 +837,26 @@
             </div>
           </div>
           <div class="bp-canvas">${renderPhoneBlueprintSvg(m, { view, audience })}</div>
-          <div class="bp-disclaimer">&#9432; Representative ${esc(m.name)} layout — verify exact regional SKU &amp; OEM part label before ordering replacements.</div>
+          <div class="bp-disclaimer">${discText}</div>
+        </figure>`;
+    }
+
+    if (dev.kind === "tablet") {
+      return `
+        <figure class="bp-card bp-model-card" data-bp-kind="tablet" data-model-id="${esc(dev.id)}" data-bp-view="${esc(view)}">
+          <div class="bp-head">
+            <div class="bp-head-left">
+              <span class="bp-fig">${esc(dev.sku || dev.badge)}</span>
+              <span class="bp-title">${esc(dev.name)} (${esc(dev.dim)})</span>
+            </div>
+            <div class="bp-view-tabs">
+              <button type="button" class="bp-vt${view === "both" ? " active" : ""}" data-view="both">Both</button>
+              <button type="button" class="bp-vt${view === "external" ? " active" : ""}" data-view="external">External</button>
+              <button type="button" class="bp-vt${view === "internal" ? " active" : ""}" data-view="internal">Internal</button>
+            </div>
+          </div>
+          <div class="bp-canvas">${renderTabletDualSvg(dev, { view, audience })}</div>
+          <div class="bp-disclaimer">&#9432; Representative ${esc(dev.name)} tablet layout — verify exact Wi-Fi/5G SKU &amp; printed battery code before ordering replacements.</div>
         </figure>`;
     }
 
@@ -787,8 +893,11 @@
         const canvas = card.querySelector(".bp-canvas");
         if (!canvas) return;
         if (kind === "phone") {
-          const m = PHONE_MODELS.find((x) => x.id === id) || PHONE_MODELS[0];
+          const m = PHONE_MODELS.find((x) => x.id === id) || PHONE_MODELS[PHONE_MODELS.length - 1];
           canvas.innerHTML = renderPhoneBlueprintSvg(m, { view, audience: aud });
+        } else if (kind === "tablet") {
+          const d = DEVICE_MODELS.find((x) => x.id === id) || DEVICE_MODELS[0];
+          canvas.innerHTML = renderTabletDualSvg(d, { view, audience: aud });
         } else {
           const d = DEVICE_MODELS.find((x) => x.id === id) || DEVICE_MODELS[0];
           canvas.innerHTML = renderLaptopDualSvg(d, { view, audience: aud });
@@ -804,6 +913,7 @@
     resolveDevice,
     renderPhoneBlueprintSvg,
     renderLaptopDualSvg,
+    renderTabletDualSvg,
     renderGalleryHtml,
     renderModelBlueprintCard,
     wireModelCardTabs,

@@ -237,8 +237,11 @@
         const canvas = card.querySelector(".bp-canvas");
         if (!canvas) return;
         if (card.dataset.bpKind === "phone") {
-          const m = window.CeleronovaBlueprints.PHONE_MODELS.find((x) => x.id === card.dataset.modelId) || window.CeleronovaBlueprints.PHONE_MODELS[0];
+          const m = window.CeleronovaBlueprints.PHONE_MODELS.find((x) => x.id === card.dataset.modelId) || window.CeleronovaBlueprints.PHONE_MODELS[window.CeleronovaBlueprints.PHONE_MODELS.length - 1];
           canvas.innerHTML = window.CeleronovaBlueprints.renderPhoneBlueprintSvg(m, { view, audience: aud });
+        } else if (card.dataset.bpKind === "tablet") {
+          const d = window.CeleronovaBlueprints.DEVICE_MODELS.find((x) => x.id === card.dataset.modelId) || window.CeleronovaBlueprints.DEVICE_MODELS[0];
+          canvas.innerHTML = window.CeleronovaBlueprints.renderTabletDualSvg(d, { view, audience: aud });
         } else {
           const d = window.CeleronovaBlueprints.DEVICE_MODELS.find((x) => x.id === card.dataset.modelId) || window.CeleronovaBlueprints.DEVICE_MODELS[0];
           canvas.innerHTML = window.CeleronovaBlueprints.renderLaptopDualSvg(d, { view, audience: aud });
@@ -889,7 +892,7 @@
     const diagramHtml = hasDiagram
       ? window.CeleronovaDiagrams.renderDiagramHtml(data, { compact: false })
       : "";
-    const devHint = (data.device_name || data.model || (customDeviceInput && customDeviceInput.value) || (data.tutorial && data.tutorial.brands) || "");
+    const devHint = (data.device_name || data.model || (customDeviceInput && customDeviceInput.value) || data.user_query || (data.tutorial && data.tutorial.brands) || "");
     const modelBpHtml = window.CeleronovaBlueprints
       ? window.CeleronovaBlueprints.renderModelBlueprintCard(devHint, { audience: data.audience || userAudience })
       : "";
