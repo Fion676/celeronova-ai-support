@@ -2000,12 +2000,21 @@ html[data-theme="dark"] .auth-signin-btn:hover {
   .tabs {
     order: 2;
     width: 100%;
+    gap: 2px;
+    justify-content: space-between;
     overflow-x: auto;
   }
   .tab-btn {
-    padding: 6px 10px;
-    font-size: 12px;
+    padding: 6px 7px;
+    font-size: 11.5px;
     white-space: nowrap;
+  }
+  .tab-badge {
+    margin-left: 2px;
+    min-width: 16px;
+    padding: 0 4px;
+    font-size: 10px;
+    line-height: 15px;
   }
   .topbar-actions {
     order: 1;
