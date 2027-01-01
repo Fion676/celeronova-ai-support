@@ -8,8 +8,9 @@
 
 ## Live Demo, Presentation & Team
 - **Live Web App (Open in Chrome / Samsung Internet):** https://tom-ai-support-698413946984.asia-southeast1.run.app
-- **Project Presentation (PPTX):** [`Tom_RAG_Assistant_SIC_Capstone.pptx`](./Tom_RAG_Assistant_SIC_Capstone.pptx) *(14 slides, official SIC template — **on mobile**, download and open in PowerPoint / Google Slides / WPS Office, since GitHub mobile cannot preview `.pptx` slides directly)*
-- **Mobile-Readable Slide Outline:** [`PRESENTATION.md`](./PRESENTATION.md)
+- **View Slides Directly in GitHub (Mobile & Desktop):** [`PRESENTATION.md`](./PRESENTATION.md) *(all 14 official SIC-template slides as crisp images!)*
+- **Presentation PDF (GitHub / Phone / Print):** [`Tom_RAG_Assistant_SIC_Capstone.pdf`](./Tom_RAG_Assistant_SIC_Capstone.pdf)
+- **Editable PowerPoint (PPTX):** [`Tom_RAG_Assistant_SIC_Capstone.pptx`](./Tom_RAG_Assistant_SIC_Capstone.pptx) *(download and open in PowerPoint / Google Slides / WPS Office)*
 - **Automated Benchmark Results:** [`eval_results.json`](./eval_results.json) (**102 / 102 passed — 100.0%**, avg `6.77 ms` offline RAG)
 
 ### Team Members & Roles
