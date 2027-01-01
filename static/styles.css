@@ -2698,6 +2698,11 @@ html[data-theme="dark"] .app-toast {
   border-radius: 10px !important;
 }
 
+.topbar .tour-highlight {
+  background-color: var(--blue-deep) !important;
+  color: #ffffff !important;
+}
+
 .tour-popover {
   position: fixed;
   z-index: 1420;

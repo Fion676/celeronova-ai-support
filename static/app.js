@@ -1650,7 +1650,7 @@
     {
       selector: "#demo-bar",
       title: "3. One-Tap Example Problems",
-      body: "New here or showing judges? Tap any preset chip to see a full step-by-step fix, counter-questions, or safety warning instantly.",
+      body: "New here? Tap any preset chip to see a full step-by-step fix, counter-questions, or safety warning instantly.",
     },
     {
       selector: ".chat-composer",
@@ -1684,11 +1684,14 @@
     const rect = target.getBoundingClientRect();
     const popW = Math.min(330, window.innerWidth - 24);
     tourPopover.style.width = `${popW}px`;
-    const popH = tourPopover.offsetHeight || 165;
+    const popH = tourPopover.offsetHeight || 170;
+    const spaceBelow = window.innerHeight - rect.bottom - 12;
+    const spaceAbove = rect.top - 12;
     let top = rect.bottom + 12;
-    if (top + popH > window.innerHeight - 12) {
-      top = Math.max(12, rect.top - popH - 12);
+    if (top + popH > window.innerHeight - 12 && spaceAbove > spaceBelow) {
+      top = rect.top - popH - 12;
     }
+    top = Math.max(12, Math.min(top, Math.max(12, window.innerHeight - popH - 12)));
     let left = rect.left + rect.width / 2 - popW / 2;
     left = Math.max(12, Math.min(left, window.innerWidth - popW - 12));
     tourPopover.style.top = `${Math.round(top)}px`;
@@ -1708,7 +1711,7 @@
       showTourStep(idx + 1);
       return;
     }
-    target.scrollIntoView({ behavior: "smooth", block: "center" });
+    target.scrollIntoView({ behavior: "auto", block: "center" });
     tourEl = target;
     target.classList.add("tour-highlight");
     if (tourStepMeta) tourStepMeta.textContent = `Step ${idx + 1} of ${TOUR_STEPS.length}`;
@@ -1718,7 +1721,10 @@
     if (btnTourNext) btnTourNext.textContent = idx === TOUR_STEPS.length - 1 ? "Finish" : "Next →";
     tourOverlay?.classList.remove("hidden");
     tourPopover?.classList.remove("hidden");
-    setTimeout(() => positionTourPopover(target), 80);
+    positionTourPopover(target);
+    requestAnimationFrame(() => positionTourPopover(target));
+    setTimeout(() => { if (tourEl === target && tourIdx === idx) positionTourPopover(target); }, 80);
+    setTimeout(() => { if (tourEl === target && tourIdx === idx) positionTourPopover(target); }, 260);
   }
 
   function startTour() {
@@ -1742,6 +1748,9 @@
   window.addEventListener("resize", () => {
     if (tourEl && tourIdx >= 0) positionTourPopover(tourEl);
   });
+  window.addEventListener("scroll", () => {
+    if (tourEl && tourIdx >= 0) positionTourPopover(tourEl);
+  }, { passive: true });
   window.addEventListener("keydown", (e) => {
     if (e.key === "Escape") {
       if (diagramModal && !diagramModal.classList.contains("hidden")) closeDiagramZoom();
