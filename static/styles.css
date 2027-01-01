@@ -3130,6 +3130,30 @@ html[data-theme="dark"] {
   }
 }
 
+/* v7.7: Authentic Device Display & Error-Screen SVG Accents */
+.bp-led-bg { fill: #0f172a; stroke: #475569; stroke-width: 1.2; }
+.bp-led-txt { fill: #ef4444; font-family: "Courier New", Consolas, monospace; font-size: 11px; font-weight: 800; letter-spacing: 0.04em; }
+.bp-led-txt.ok { fill: #22c55e; }
+.bp-led-txt.amber { fill: #f59e0b; }
+.bp-led-txt.cyan { fill: #38bdf8; }
+.bp-win-bg { fill: #f8fafc; stroke: #94a3b8; stroke-width: 1.5; }
+.bp-win-bar { fill: #e2e8f0; stroke: #94a3b8; stroke-width: 1; }
+.bp-win-dark { fill: #181c24; stroke: #475569; stroke-width: 1.5; }
+.bp-win-dark-bar { fill: #0f1218; stroke: #334155; stroke-width: 1; }
+.bp-bsod-bg { fill: #0078d4; stroke: #005a9e; stroke-width: 1.5; }
+.bp-ui-t { fill: #0f172a; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; font-size: 12px; font-weight: 700; }
+.bp-ui-m { fill: #475569; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; font-size: 9px; font-weight: 600; }
+.bp-ui-light { fill: #f8fafc; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; font-size: 11px; font-weight: 700; }
+.bp-ui-dim { fill: #94a3b8; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; font-size: 8.5px; font-weight: 600; }
+.bp-mono-sm { fill: #e2e8f0; font-family: "Courier New", Consolas, monospace; font-size: 8.5px; font-weight: 700; }
+.bp-mono-dark { fill: #1e293b; font-family: "Courier New", Consolas, monospace; font-size: 8.5px; font-weight: 700; }
+.bp-alert-red { fill: #dc2626; }
+.bp-alert-amber { fill: #f59e0b; stroke: #b45309; stroke-width: 1.2; }
+.bp-badge-red { fill: rgba(220, 38, 38, 0.16); stroke: #dc2626; stroke-width: 1.2; }
+.bp-badge-green { fill: rgba(16, 185, 129, 0.16); stroke: #10b981; stroke-width: 1.2; }
+.bp-brand-tag { fill: var(--bp-subtext); font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; font-size: 7.5px; font-weight: 800; letter-spacing: 0.08em; }
+
+
 
 
 

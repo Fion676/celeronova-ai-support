@@ -1,5 +1,5 @@
 /*
- * Celeronova Technical Diagram Engine (v7.6)
+ * Celeronova Technical Diagram Engine (v7.7)
  * Clean, accurate, CAD / service-manual style orthographic SVG schematics
  * for ALL 80 error tutorials (incl. Gaming & Software) and every supported machine family.
  * Zero AI-generated art, zero external dependencies, instant Light/Dark theme support.
@@ -52,65 +52,70 @@
   }
 
   // ------------------------------------------------------------------
-  // 10 ACCURATE ORTHOGRAPHIC MACHINE SCHEMATICS
+  // 24+ REAL-WORLD DEVICE & ERROR-SCREEN ORTHOGRAPHIC SCHEMATICS (v7.7)
   // ------------------------------------------------------------------
   const TEMPLATES = {
-    washer_front: (hl, sev) => `
-      <!-- Front-Load Washing Machine Cutaway -->
-      <text x="155" y="24" text-anchor="middle" class="bp-view-lbl">FRONT VIEW (CUTAWAY)</text>
-      <text x="470" y="24" text-anchor="middle" class="bp-view-lbl">SIDE / REAR PLUMBING</text>
+    washer_front: (hl, sev, spec = {}) => {
+      const side = spec.filterSide === "right" ? "right" : "left";
+      const fx = side === "right" ? 190 : 76; // Bottom drain flap x
+      const cxFilter = fx + 18;
+      const lineX = side === "right" ? fx + 32 : fx + 32;
+      const disp = spec.disp || (hl.includes("child") ? "CL" : "OE");
+      const brandLbl = spec.brandLbl || (side === "right" ? "SAMSUNG / BOSCH" : "LG FRONT-LOAD");
+      const dialX = side === "right" ? 155 : 155;
+      const drawerFill = hlClass(hl, "drawer", sev);
+      return `
+      <!-- Brand-Accurate Front-Load Washing Machine Cutaway -->
+      <text x="155" y="21" text-anchor="middle" class="bp-view-lbl">${esc(brandLbl)} (FRONT)</text>
+      <text x="470" y="21" text-anchor="middle" class="bp-view-lbl">SIDE / REAR PLUMBING</text>
       <!-- Cabinet Front -->
-      <rect x="65" y="38" width="180" height="224" rx="8" class="bp-body" />
+      <rect x="65" y="34" width="180" height="228" rx="8" class="bp-body" />
       <line x1="65" y1="74" x2="245" y2="74" class="bp-line" />
-      <!-- Control Panel & Drawer -->
-      <rect x="75" y="47" width="46" height="19" rx="3" class="bp-part ${hlClass(hl, 'drawer', sev)}" />
-      <line x1="80" y1="56" x2="116" y2="56" class="bp-line-thin" />
-      <circle cx="155" cy="56" r="9" class="bp-part ${hlClass(hl, 'panel', sev)}" />
-      <rect x="174" y="47" width="60" height="19" rx="3" class="bp-part ${hlClass(hl, 'panel', sev)}" />
-      <text x="204" y="60" text-anchor="middle" class="bp-code-txt">${esc(hl.includes('child') ? 'CL' : 'LED')}</text>
+      <!-- Control Panel & Detergent Drawer -->
+      <rect x="74" y="44" width="46" height="21" rx="3" class="bp-part ${drawerFill}" />
+      <line x1="80" y1="54" x2="114" y2="54" class="bp-line-thin" />
+      <circle cx="${dialX}" cy="54" r="10" class="bp-part ${hlClass(hl, "panel", sev)}" />
+      <circle cx="${dialX}" cy="54" r="3" class="bp-anchor" />
+      <!-- Real Digital LED Error Display Window -->
+      <rect x="174" y="44" width="62" height="21" rx="3" class="bp-led-bg ${hlClass(hl, "panel", sev)}" />
+      <text x="205" y="59" text-anchor="middle" class="bp-led-txt ${sev === "ok" ? "ok" : (sev === "caution" ? "amber" : "")}">${esc(disp)}</text>
       <!-- Drum & Rubber Door Gasket -->
-      <circle cx="155" cy="152" r="64" class="bp-part ${hlClass(hl, 'gasket', sev)}" />
-      <circle cx="155" cy="152" r="52" class="bp-inset ${hlClass(hl, 'drum', sev)}" />
-      <circle cx="155" cy="152" r="38" class="bp-drum-inner" />
-      <!-- Drum Paddles & Water/Foam zone -->
-      <path d="M108 164 Q155 186 202 164 A52 52 0 0 1 108 164 Z" class="bp-water ${hlClass(hl, 'foam', sev)}" />
-      <rect x="206" y="143" width="14" height="18" rx="2" class="bp-part ${hlClass(hl, 'latch', sev)}" />
-      <!-- Bottom-Left Drain Filter Flap -->
-      <rect x="76" y="220" width="44" height="30" rx="3" class="bp-part ${hlClass(hl, 'filter', sev)}" />
-      <circle cx="94" cy="235" r="8" class="bp-inset" />
-      <line x1="108" y1="226" x2="108" y2="246" class="bp-line-thin" />
+      <circle cx="155" cy="148" r="61" class="bp-part ${hlClass(hl, "gasket", sev)}" />
+      <circle cx="155" cy="148" r="49" class="bp-inset ${hlClass(hl, "drum", sev)}" />
+      <circle cx="155" cy="148" r="34" class="bp-drum-inner" />
+      <!-- Paddles & Water/Foam zone -->
+      <path d="M111 160 Q155 182 199 160 A49 49 0 0 1 111 160 Z" class="bp-water ${hlClass(hl, "foam", sev)}" />
+      <rect x="204" y="139" width="14" height="18" rx="2" class="bp-part ${hlClass(hl, "latch", sev)}" />
+      <!-- Real-side Drain Filter Flap (LG = bottom-LEFT, Samsung/Bosch = bottom-RIGHT!) -->
+      <rect x="${fx}" y="218" width="44" height="32" rx="3" class="bp-part ${hlClass(hl, "filter", sev)}" />
+      <circle cx="${cxFilter}" cy="234" r="8" class="bp-inset" />
+      <line x1="${lineX}" y1="224" x2="${lineX}" y2="244" class="bp-line-thin" />
+      <text x="${fx + 22}" y="213" text-anchor="middle" class="bp-brand-tag">${side === "right" ? "FILTER (R)" : "FILTER (L)"}</text>
       <!-- Leveling Feet -->
-      <rect x="78" y="262" width="22" height="10" rx="2" class="bp-part ${hlClass(hl, 'feet', sev)}" />
-      <rect x="210" y="262" width="22" height="10" rx="2" class="bp-part ${hlClass(hl, 'feet', sev)}" />
+      <rect x="78" y="262" width="22" height="10" rx="2" class="bp-part ${hlClass(hl, "feet", sev)}" />
+      <rect x="210" y="262" width="22" height="10" rx="2" class="bp-part ${hlClass(hl, "feet", sev)}" />
       <!-- Side/Rear Cutaway Cabinet -->
-      <rect x="380" y="38" width="160" height="224" rx="6" class="bp-body" />
-      <!-- Outer Tub + Drum -->
-      <rect x="405" y="92" width="96" height="96" rx="14" class="bp-inset ${hlClass(hl, 'drum', sev)}" />
-      <!-- Heater Element -->
-      <rect x="415" y="170" width="56" height="8" rx="3" class="bp-part ${hlClass(hl, 'heater', sev)}" />
-      <!-- Water Level Pressure Tube -->
-      <path d="M405 120 L392 120 L392 68 L412 68" class="bp-pipe ${hlClass(hl, 'sensor', sev)}" />
-      <rect x="412" y="60" width="20" height="16" rx="2" class="bp-part ${hlClass(hl, 'sensor', sev)}" />
-      <!-- Direct-Drive Motor -->
-      <rect x="478" y="122" width="28" height="36" rx="4" class="bp-part ${hlClass(hl, 'motor', sev)}" />
-      <!-- Inlet Valve & Wall Faucet -->
-      <rect x="520" y="64" width="20" height="24" rx="2" class="bp-part ${hlClass(hl, 'inlet', sev)}" />
-      <path d="M540 76 L588 76 L588 54" class="bp-pipe ${hlClass(hl, 'inlet', sev)}" />
-      <rect x="578" y="42" width="20" height="12" rx="2" class="bp-part ${hlClass(hl, 'inlet', sev)}" />
-      <text x="588" y="36" text-anchor="middle" class="bp-micro">TAP</text>
-      <!-- Drain Pump & High-Loop Hose -->
-      <circle cx="428" cy="232" r="14" class="bp-part ${hlClass(hl, 'pump', sev)}" />
-      <path d="M442 232 L572 232 L572 138 L595 138" class="bp-pipe ${hlClass(hl, 'drainhose', sev)}" />
+      <rect x="380" y="34" width="160" height="228" rx="6" class="bp-body" />
+      <rect x="405" y="88" width="96" height="96" rx="14" class="bp-inset ${hlClass(hl, "drum", sev)}" />
+      <rect x="415" y="166" width="56" height="8" rx="3" class="bp-part ${hlClass(hl, "heater", sev)}" />
+      <path d="M405 116 L392 116 L392 64 L412 64" class="bp-pipe ${hlClass(hl, "sensor", sev)}" />
+      <rect x="412" y="56" width="20" height="16" rx="2" class="bp-part ${hlClass(hl, "sensor", sev)}" />
+      <rect x="478" y="118" width="28" height="36" rx="4" class="bp-part ${hlClass(hl, "motor", sev)}" />
+      <rect x="520" y="60" width="20" height="24" rx="2" class="bp-part ${hlClass(hl, "inlet", sev)}" />
+      <path d="M540 72 L588 72 L588 50" class="bp-pipe ${hlClass(hl, "inlet", sev)}" />
+      <rect x="578" y="38" width="20" height="12" rx="2" class="bp-part ${hlClass(hl, "inlet", sev)}" />
+      <text x="588" y="32" text-anchor="middle" class="bp-micro">TAP</text>
+      <circle cx="428" cy="230" r="14" class="bp-part ${hlClass(hl, "pump", sev)}" />
+      <path d="M442 230 L572 230 L572 138 L595 138" class="bp-pipe ${hlClass(hl, "drainhose", sev)}" />
       <text x="586" y="130" text-anchor="middle" class="bp-micro">STANDPIPE</text>
-      <!-- Base Leak Pan -->
-      <rect x="386" y="250" width="148" height="8" rx="1" class="bp-part ${hlClass(hl, 'leak', sev)}" />
-      <!-- Power Cord -->
-      <path d="M540 202 L582 202" class="bp-wire ${hlClass(hl, 'power', sev)}" />
-      <rect x="582" y="190" width="24" height="24" rx="3" class="bp-part ${hlClass(hl, 'power', sev)}" />
+      <rect x="386" y="250" width="148" height="8" rx="1" class="bp-part ${hlClass(hl, "leak", sev)}" />
+      <path d="M540 202 L582 202" class="bp-wire ${hlClass(hl, "power", sev)}" />
+      <rect x="582" y="190" width="24" height="24" rx="3" class="bp-part ${hlClass(hl, "power", sev)}" />
       <circle cx="590" cy="202" r="2" class="bp-anchor" />
       <circle cx="598" cy="202" r="2" class="bp-anchor" />
       <text x="594" y="226" text-anchor="middle" class="bp-micro">OUTLET</text>
-    `,
+    `;
+    },
 
     dishwasher: (hl, sev) => `
       <text x="320" y="24" text-anchor="middle" class="bp-view-lbl">DISHWASHER CUTAWAY &amp; AQUASTOP BASE</text>
@@ -143,17 +148,22 @@
       <text x="96" y="271" text-anchor="middle" class="bp-micro">BREAKER</text>
     `,
 
-    ac_split: (hl, sev) => `
-      <text x="155" y="24" text-anchor="middle" class="bp-view-lbl">INDOOR UNIT (EVAPORATOR)</text>
+    ac_split: (hl, sev, spec = {}) => `
+      <text x="155" y="24" text-anchor="middle" class="bp-view-lbl">INDOOR SPLIT UNIT (LED + COIL)</text>
       <text x="495" y="24" text-anchor="middle" class="bp-view-lbl">OUTDOOR UNIT (CONDENSER)</text>
       <!-- Indoor Split Unit -->
-      <rect x="42" y="54" width="230" height="84" rx="10" class="bp-body" />
-      <rect x="54" y="64" width="160" height="30" rx="3" class="bp-inset ${hlClass(hl, 'filter', sev)}" />
-      <line x1="60" y1="74" x2="208" y2="74" class="bp-line-thin" />
-      <line x1="60" y1="84" x2="208" y2="84" class="bp-line-thin" />
-      <text x="134" y="109" text-anchor="middle" class="bp-micro">DUST FILTER &amp; COIL</text>
-      <rect x="224" y="64" width="38" height="58" rx="4" class="bp-part ${hlClass(hl, 'in_pcb', sev)}" />
-      <text x="243" y="97" text-anchor="middle" class="bp-micro">PCB</text>
+      <rect x="42" y="54" width="230" height="84" rx="12" class="bp-body" />
+      <rect x="54" y="64" width="144" height="30" rx="3" class="bp-inset ${hlClass(hl, 'filter', sev)}" />
+      <line x1="60" y1="74" x2="192" y2="74" class="bp-line-thin" />
+      <line x1="60" y1="84" x2="192" y2="84" class="bp-line-thin" />
+      <text x="126" y="109" text-anchor="middle" class="bp-micro">DUST FILTER &amp; COIL</text>
+      <!-- Real Hidden LED Display Window (CH05 / E5 / U4) -->
+      <rect x="206" y="66" width="56" height="26" rx="4" class="bp-led-bg ${hlClass(hl, 'in_pcb', sev)}" />
+      <text x="234" y="83" text-anchor="middle" class="bp-led-txt cyan">${esc(spec.disp || "CH05")}</text>
+      <circle cx="252" cy="112" r="3.5" fill="#22c55e" />
+      <text x="228" y="115" text-anchor="middle" class="bp-brand-tag">BLINK</text>
+      <!-- Air Swing Louver -->
+      <line x1="56" y1="128" x2="258" y2="128" class="bp-line" />
       <!-- Wall Divider -->
       <line x1="322" y1="36" x2="322" y2="262" stroke-dasharray="6 4" class="bp-wall" />
       <text x="322" y="276" text-anchor="middle" class="bp-micro">WALL</text>
@@ -177,8 +187,13 @@
       <path d="M128 188 L128 138" class="bp-wire ${hlClass(hl, 'breaker', sev)}" />
     `,
 
-    fridge: (hl, sev) => `
-      <text x="320" y="24" text-anchor="middle" class="bp-view-lbl">REFRIGERATOR AIRFLOW &amp; EVAPORATOR CUTAWAY</text>
+    fridge: (hl, sev, spec = {}) => `
+      <text x="320" y="24" text-anchor="middle" class="bp-view-lbl">REFRIGERATOR DISPLAY &amp; EVAPORATOR CUTAWAY</text>
+      <!-- Front Door LED Display Badge -->
+      <rect x="88" y="64" width="76" height="44" rx="6" class="bp-led-bg" />
+      <text x="126" y="84" text-anchor="middle" class="bp-led-txt">${esc(spec.disp || "Er FF")}</text>
+      <text x="126" y="99" text-anchor="middle" class="bp-ui-dim">DOOR LED</text>
+      <line x1="164" y1="86" x2="195" y2="86" class="bp-line-thin" stroke-dasharray="3 2" />
       <!-- Cabinet -->
       <rect x="195" y="38" width="190" height="226" rx="10" class="bp-body" />
       <!-- Freezer Compartment -->
@@ -495,6 +510,402 @@
       <line x1="410" y1="150" x2="517" y2="194" class="bp-line-thin" stroke-dasharray="4 3" />
     `,
 
+    bsod_screen: (hl, sev, spec = {}) => {
+      const stopCode = spec.stopCode || "CRITICAL_PROCESS_DIED";
+      return `
+      <text x="320" y="21" text-anchor="middle" class="bp-view-lbl">REAL WINDOWS BLUE SCREEN (BSOD) &amp; RECOVERY FLOW</text>
+      <!-- Authentic Windows 11/10 Blue Screen Mockup -->
+      <rect x="28" y="38" width="380" height="222" rx="10" class="bp-bsod-bg" />
+      <text x="58" y="96" fill="#ffffff" font-size="44" font-family="Segoe UI, Arial, sans-serif" font-weight="300">:(</text>
+      <text x="58" y="128" fill="#ffffff" font-size="11.5" font-family="Segoe UI, Arial, sans-serif" font-weight="400">Your device ran into a problem and needs</text>
+      <text x="58" y="144" fill="#ffffff" font-size="11.5" font-family="Segoe UI, Arial, sans-serif" font-weight="400">to restart. We're collecting error info.</text>
+      <text x="58" y="168" fill="#ffffff" font-size="10.5" font-family="Segoe UI, Arial, sans-serif" font-weight="600">20% complete</text>
+      <!-- QR Code Mockup -->
+      <rect x="58" y="186" width="46" height="46" rx="2" fill="#ffffff" />
+      <rect x="63" y="191" width="12" height="12" fill="#0078d4" /><rect x="66" y="194" width="6" height="6" fill="#ffffff" />
+      <rect x="87" y="191" width="12" height="12" fill="#0078d4" /><rect x="90" y="194" width="6" height="6" fill="#ffffff" />
+      <rect x="63" y="215" width="12" height="12" fill="#0078d4" /><rect x="66" y="218" width="6" height="6" fill="#ffffff" />
+      <rect x="82" y="210" width="5" height="5" fill="#0078d4" /><rect x="92" y="218" width="6" height="6" fill="#0078d4" />
+      <text x="114" y="202" fill="#e0f2fe" font-size="8.5" font-family="Segoe UI, Arial, sans-serif">Stop code (note this exact line):</text>
+      <text x="114" y="219" fill="#ffffff" font-size="9.5" font-family="Courier New, monospace" font-weight="700">${esc(stopCode)}</text>
+      <text x="114" y="233" fill="#bae6fd" font-size="7.8" font-family="Segoe UI, Arial, sans-serif">windows.com/stopcode</text>
+      <!-- Right-side Safe Recovery Checklist -->
+      <rect x="428" y="38" width="184" height="62" rx="7" class="bp-inset ${hlClass(hl, 'os', sev)}" />
+      <text x="520" y="63" text-anchor="middle" class="bp-block-t">1. SAFE MODE</text>
+      <text x="520" y="80" text-anchor="middle" class="bp-micro">Shift + Restart → Startup</text>
+      <rect x="428" y="114" width="184" height="62" rx="7" class="bp-inset ${hlClass(hl, 'driver', sev)}" />
+      <text x="520" y="139" text-anchor="middle" class="bp-block-t">2. ROLLBACK DRIVER</text>
+      <text x="520" y="156" text-anchor="middle" class="bp-micro">GPU / Chipset / Recent Patch</text>
+      <rect x="428" y="190" width="184" height="70" rx="7" class="bp-inset ${hlClass(hl, 'update', sev)}" />
+      <text x="520" y="217" text-anchor="middle" class="bp-block-t">3. SFC / MEMORY TEST</text>
+      <text x="520" y="235" text-anchor="middle" class="bp-micro">sfc /scannow · mdsched.exe</text>
+      <line x1="408" y1="214" x2="428" y2="145" class="bp-line-thin" stroke-dasharray="4 3" />
+      `;
+    },
+
+    xiaomi_fastboot: (hl, sev) => `
+      <text x="320" y="21" text-anchor="middle" class="bp-view-lbl">XIAOMI / REDMI / POCO FASTBOOT SCREEN &amp; EXIT KEYS</text>
+      <!-- Real Black Fastboot Phone Screen -->
+      <rect x="108" y="34" width="126" height="236" rx="18" class="bp-body" />
+      <rect x="117" y="47" width="108" height="210" rx="11" fill="#0b0d12" stroke="#334155" stroke-width="1.2" />
+      <!-- Mi Bunny Ushanka Hat Vector Icon (Simple Authentic Silhouette) -->
+      <rect x="139" y="96" width="26" height="14" rx="4" fill="#cbd5e1" />
+      <rect x="140" y="83" width="6" height="15" rx="3" fill="#e2e8f0" />
+      <rect x="158" y="83" width="6" height="15" rx="3" fill="#e2e8f0" />
+      <rect x="139" y="98" width="26" height="6" fill="#475569" />
+      <circle cx="152" cy="101" r="2.2" fill="#dc2626" />
+      <circle cx="147" cy="117" r="1.5" fill="#f8fafc" /><circle cx="157" cy="117" r="1.5" fill="#f8fafc" />
+      <rect x="143" y="110" width="18" height="16" rx="5" fill="#f8fafc" />
+      <rect x="143" y="126" width="18" height="18" rx="3" fill="#dc2626" />
+      <!-- Tiny Green Android Robot -->
+      <path d="M179 124 A12 12 0 0 1 203 124 Z" fill="#22c55e" />
+      <rect x="179" y="126" width="24" height="20" rx="3" fill="#22c55e" />
+      <line x1="183" y1="112" x2="180" y2="107" stroke="#22c55e" stroke-width="1.8" />
+      <line x1="199" y1="112" x2="202" y2="107" stroke="#22c55e" stroke-width="1.8" />
+      <!-- Iconic Orange FASTBOOT Text -->
+      <text x="171" y="182" text-anchor="middle" fill="#f97316" font-size="14" font-family="Courier New, monospace" font-weight="800" letter-spacing="0.06em">FASTBOOT</text>
+      <text x="171" y="198" text-anchor="middle" fill="#94a3b8" font-size="7.5" font-family="Segoe UI, sans-serif">Not broken! Safe to exit</text>
+      <!-- Side Hardware Keys Guide -->
+      <rect x="294" y="56" width="32" height="196" rx="9" class="bp-body" />
+      <rect x="326" y="102" width="6" height="40" rx="2" class="bp-part ${hlClass(hl, 'vol', sev)}" />
+      <rect x="326" y="156" width="6" height="24" rx="2" class="bp-part ${hlClass(hl, 'keys', sev)}" />
+      <text x="348" y="120" class="bp-micro">VOL DOWN</text>
+      <text x="348" y="132" class="bp-brand-tag">(check not stuck)</text>
+      <text x="348" y="169" class="bp-block-t">POWER</text>
+      <text x="348" y="182" class="bp-brand-tag">HOLD 12–15 SEC</text>
+      <!-- Data Safe Callout Box -->
+      <rect x="448" y="88" width="160" height="114" rx="9" class="bp-inset bp-hl-ok" />
+      <text x="528" y="118" text-anchor="middle" class="bp-block-t">DATA IS SAFE</text>
+      <text x="528" y="138" text-anchor="middle" class="bp-micro">Remove tight phone case</text>
+      <text x="528" y="153" text-anchor="middle" class="bp-micro">Hold Power 12–15 sec</text>
+      <text x="528" y="168" text-anchor="middle" class="bp-micro">Wait for vibration &amp; logo</text>
+      <text x="528" y="186" text-anchor="middle" class="bp-brand-tag">NO WIPE NEEDED</text>
+    `,
+
+    mac_folder_q: (hl, sev) => `
+      <text x="320" y="21" text-anchor="middle" class="bp-view-lbl">MACBOOK FLASHING FOLDER (?) BOOT SCREEN &amp; RECOVERY</text>
+      <!-- Real MacBook Silhouette -->
+      <rect x="110" y="42" width="290" height="184" rx="12" class="bp-body" />
+      <rect x="122" y="54" width="266" height="158" rx="4" fill="#111318" stroke="#475569" stroke-width="1" />
+      <!-- Camera Notch -->
+      <rect x="234" y="54" width="42" height="9" rx="2" fill="#000000" />
+      <!-- Classic Flashing Folder with Question Mark -->
+      <path d="M214 106 L242 106 L250 116 L296 116 A6 6 0 0 1 302 122 L302 166 A6 6 0 0 1 296 172 L214 172 A6 6 0 0 1 208 166 L208 112 A6 6 0 0 1 214 106 Z" fill="#94a3b8" stroke="#e2e8f0" stroke-width="1.5" />
+      <text x="255" y="156" text-anchor="middle" fill="#111318" font-size="38" font-family="SF Pro Display, Segoe UI, Arial, sans-serif" font-weight="700">?</text>
+      <text x="255" y="192" text-anchor="middle" fill="#94a3b8" font-size="8.5" font-family="Courier New, monospace">support.apple.com/mac/startup</text>
+      <!-- MacBook Base Deck -->
+      <path d="M84 226 L426 226 L414 240 L96 240 Z" class="bp-body" />
+      <rect x="225" y="226" width="60" height="4" rx="1" class="bp-inset" />
+      <!-- Right-side Recovery Key Cards -->
+      <rect x="440" y="50" width="174" height="84" rx="8" class="bp-inset ${hlClass(hl, 'update', sev)}" />
+      <text x="527" y="76" text-anchor="middle" class="bp-block-t">APPLE SILICON (M1–M4)</text>
+      <text x="527" y="96" text-anchor="middle" class="bp-micro">Hold POWER button</text>
+      <text x="527" y="112" text-anchor="middle" class="bp-micro">until Options appears</text>
+      <rect x="440" y="148" width="174" height="84" rx="8" class="bp-inset ${hlClass(hl, 'hw', sev)}" />
+      <text x="527" y="174" text-anchor="middle" class="bp-block-t">INTEL MACBOOK</text>
+      <text x="527" y="194" text-anchor="middle" class="bp-micro">Hold Cmd + R at boot</text>
+      <text x="527" y="210" text-anchor="middle" class="bp-micro">→ Disk Utility First Aid</text>
+    `,
+
+    samsung_moisture: (hl, sev) => `
+      <text x="320" y="21" text-anchor="middle" class="bp-view-lbl">REAL GALAXY MOISTURE WARNING &amp; SAFE DRY-OUT</text>
+      <!-- Phone showing Water Drop + USB-C + Yellow Triangle -->
+      <rect x="116" y="36" width="128" height="232" rx="18" class="bp-body" />
+      <rect x="125" y="49" width="110" height="206" rx="11" fill="#0f172a" stroke="#334155" stroke-width="1" />
+      <!-- Yellow Warning Triangle -->
+      <polygon points="180,82 204,124 156,124" class="bp-alert-amber" />
+      <text x="180" y="119" text-anchor="middle" fill="#0f172a" font-size="18" font-weight="900">!</text>
+      <!-- Blue Water Droplet Icon -->
+      <path d="M180 138 C166 156 164 168 180 178 C196 168 194 156 180 138 Z" fill="#38bdf8" stroke="#e0f2fe" stroke-width="1.2" />
+      <!-- USB-C Plug Icon -->
+      <rect x="171" y="192" width="18" height="20" rx="3" fill="#e2e8f0" />
+      <rect x="176" y="185" width="8" height="7" fill="#94a3b8" />
+      <line x1="180" y1="212" x2="180" y2="232" stroke="#e2e8f0" stroke-width="3" />
+      <text x="180" y="246" text-anchor="middle" fill="#bae6fd" font-size="7.2" font-family="Segoe UI, sans-serif">Unplug charger</text>
+      <!-- Safe Air-Dry Port Section -->
+      <rect x="308" y="46" width="292" height="92" rx="10" class="bp-inset ${hlClass(hl, 'usbc', sev)}" />
+      <text x="454" y="69" text-anchor="middle" class="bp-block-t">BOTTOM USB-C PORT (HOLD UPRIGHT)</text>
+      <rect x="380" y="84" width="148" height="34" rx="12" class="bp-body" />
+      <rect x="434" y="95" width="40" height="12" rx="4" class="bp-part ${hlClass(hl, 'usbc', sev)}" />
+      <text x="454" y="131" text-anchor="middle" class="bp-micro">Tap gently port-down · Cool fan air 2–4 hrs</text>
+      <!-- NO Heat / Rice Red Box vs Wireless Green Box -->
+      <rect x="308" y="156" width="138" height="96" rx="8" class="bp-badge-red" />
+      <text x="377" y="184" text-anchor="middle" fill="#ef4444" font-size="11" font-weight="800">NEVER DO</text>
+      <text x="377" y="205" text-anchor="middle" class="bp-micro">✗ No hair dryer</text>
+      <text x="377" y="220" text-anchor="middle" class="bp-micro">✗ No rice bag</text>
+      <text x="377" y="235" text-anchor="middle" class="bp-micro">✗ No cotton swab</text>
+      <rect x="462" y="156" width="138" height="96" rx="8" class="bp-badge-green" />
+      <text x="531" y="184" text-anchor="middle" fill="#10b981" font-size="11" font-weight="800">SAFE NOW</text>
+      <text x="531" y="205" text-anchor="middle" class="bp-micro">✓ Wireless charge</text>
+      <text x="531" y="220" text-anchor="middle" class="bp-micro">✓ Cool room airflow</text>
+      <text x="531" y="235" text-anchor="middle" class="bp-micro">✓ Clear USB cache</text>
+    `,
+
+    oled_green_line: (hl, sev) => `
+      <text x="320" y="21" text-anchor="middle" class="bp-view-lbl">REAL OLED GREEN LINE TEST (HARDWARE VS SOFTWARE)</text>
+      <!-- Left: Real Physical Phone Screen -->
+      <text x="172" y="42" text-anchor="middle" class="bp-micro">WHAT YOUR EYES SEE</text>
+      <rect x="116" y="50" width="112" height="206" rx="16" class="bp-body" />
+      <rect x="125" y="62" width="94" height="182" rx="10" fill="#0b1120" stroke="#475569" stroke-width="1" />
+      <line x1="184" y1="62" x2="184" y2="244" stroke="#22c55e" stroke-width="3" />
+      <line x1="184" y1="62" x2="184" y2="244" stroke="#bbf7d0" stroke-width="1" />
+      <rect x="138" y="226" width="68" height="12" rx="2" class="bp-part bp-hl-danger" />
+      <text x="172" y="272" text-anchor="middle" fill="#ef4444" font-size="8.5" font-weight="800">LINE VISIBLE = FLEX FAULT</text>
+      <!-- VS Divider -->
+      <circle cx="320" cy="152" r="20" class="bp-inset" />
+      <text x="320" y="156" text-anchor="middle" class="bp-block-t">VS</text>
+      <!-- Right: Saved Screenshot -->
+      <text x="468" y="42" text-anchor="middle" class="bp-micro">SAVED SCREENSHOT (ON PC)</text>
+      <rect x="412" y="50" width="112" height="206" rx="16" class="bp-body" />
+      <rect x="421" y="62" width="94" height="182" rx="10" fill="#0b1120" stroke="#10b981" stroke-width="1.5" />
+      <text x="468" y="148" text-anchor="middle" fill="#10b981" font-size="10" font-weight="800">NO LINE HERE</text>
+      <text x="468" y="164" text-anchor="middle" fill="#94a3b8" font-size="8">Software GPU is OK</text>
+      <text x="468" y="272" text-anchor="middle" fill="#ef4444" font-size="8.5" font-weight="800">100% HARDWARE SCREEN</text>
+    `,
+
+    acer_pinhole: (hl, sev) => `
+      <text x="320" y="21" text-anchor="middle" class="bp-view-lbl">ACER LAPTOP UNDERSIDE — BATTERY RESET PINHOLE</text>
+      <!-- Underside Chassis -->
+      <rect x="92" y="44" width="456" height="204" rx="18" class="bp-body" />
+      <!-- Cooling Intake Vent Grille -->
+      <rect x="130" y="66" width="210" height="44" rx="4" class="bp-inset" />
+      <line x1="142" y1="78" x2="328" y2="78" class="bp-line-thin" />
+      <line x1="142" y1="88" x2="328" y2="88" class="bp-line-thin" />
+      <line x1="142" y1="98" x2="328" y2="98" class="bp-line-thin" />
+      <text x="235" y="124" text-anchor="middle" class="bp-micro">COOLING INTAKE VENTS</text>
+      <!-- Rubber Feet -->
+      <rect x="116" y="56" width="38" height="8" rx="3" class="bp-line" />
+      <rect x="486" y="56" width="38" height="8" rx="3" class="bp-line" />
+      <rect x="116" y="226" width="38" height="8" rx="3" class="bp-line" />
+      <rect x="486" y="226" width="38" height="8" rx="3" class="bp-line" />
+      <!-- Sealed Internal Battery Outline -->
+      <rect x="180" y="142" width="280" height="68" rx="6" class="bp-inset ${hlClass(hl, 'battery', sev)}" stroke-dasharray="5 3" />
+      <text x="320" y="176" text-anchor="middle" class="bp-block-t">SEALED INTERNAL BATTERY</text>
+      <text x="320" y="192" text-anchor="middle" class="bp-micro">Run powercfg /batteryreport (&lt;30% = dead)</text>
+      <!-- Signature Acer Battery Reset Pinhole -->
+      <circle cx="436" cy="106" r="14" class="bp-part ${hlClass(hl, 'powerbtn', sev)}" />
+      <circle cx="436" cy="106" r="4" fill="#0f172a" />
+      <!-- Small Battery Symbol beside pinhole -->
+      <rect x="458" y="100" width="20" height="11" rx="2" fill="none" stroke="var(--bp-fg)" stroke-width="1.3" />
+      <rect x="478" y="103" width="3" height="5" fill="var(--bp-fg)" />
+      <text x="436" y="84" text-anchor="middle" class="bp-brand-tag">PINHOLE (HOLD 4s)</text>
+      <!-- AC Adapter Note -->
+      <rect x="34" y="148" width="44" height="32" rx="4" class="bp-part ${hlClass(hl, 'charger', sev)}" />
+      <text x="56" y="168" text-anchor="middle" class="bp-micro">AC</text>
+      <line x1="78" y1="164" x2="92" y2="164" class="bp-wire ${hlClass(hl, 'charger', sev)}" />
+    `,
+
+    chrome_aw_snap: (hl, sev, spec = {}) => `
+      <text x="320" y="21" text-anchor="middle" class="bp-view-lbl">CHROME / EDGE CRASH PAGE &amp; QUICK FIX ZONES</text>
+      <!-- Authentic Browser Window Mockup -->
+      <rect x="36" y="38" width="390" height="222" rx="10" class="bp-win-bg" />
+      <path d="M36 48 Q36 38 46 38 L416 38 Q426 38 426 48 L426 68 L36 68 Z" class="bp-win-bar" />
+      <!-- Tab -->
+      <rect x="50" y="44" width="136" height="24" rx="5" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1" />
+      <text x="64" y="60" class="bp-ui-m">⚠ Crashed tab</text>
+      <!-- Address bar -->
+      <rect x="48" y="75" width="366" height="22" rx="11" fill="#e2e8f0" />
+      <text x="66" y="89" class="bp-mono-dark">https://example.com  (or chrome://extensions)</text>
+      <!-- Classic Sad Document Icon -->
+      <path d="M196 118 L224 118 L234 128 L234 162 L196 162 Z" fill="#e2e8f0" stroke="#64748b" stroke-width="1.6" />
+      <text x="215" y="149" text-anchor="middle" fill="#475569" font-size="14" font-weight="800">× ×</text>
+      <path d="M206 156 Q215 150 224 156" fill="none" stroke="#475569" stroke-width="1.5" />
+      <text x="231" y="190" text-anchor="middle" class="bp-ui-t">Aw, Snap!</text>
+      <text x="231" y="207" text-anchor="middle" class="bp-ui-m">Something went wrong displaying this webpage.</text>
+      <rect x="148" y="218" width="166" height="20" rx="4" fill="#fee2e2" stroke="#dc2626" stroke-width="1" />
+      <text x="231" y="232" text-anchor="middle" fill="#991b1b" font-size="8.5" font-family="Courier New, monospace" font-weight="700">${esc(spec.errCode || "OUT_OF_MEMORY")}</text>
+      <!-- Right Fix Cards -->
+      <rect x="444" y="46" width="166" height="60" rx="7" class="bp-inset ${hlClass(hl, 'repair', sev)}" />
+      <text x="527" y="72" text-anchor="middle" class="bp-block-t">AUTO DATE &amp; TIME</text>
+      <text x="527" y="88" text-anchor="middle" class="bp-micro">Fixes SSL errors fast</text>
+      <rect x="444" y="119" width="166" height="60" rx="7" class="bp-inset ${hlClass(hl, 'app', sev)}" />
+      <text x="527" y="145" text-anchor="middle" class="bp-block-t">TEST INCOGNITO</text>
+      <text x="527" y="161" text-anchor="middle" class="bp-micro">Disable bad extensions</text>
+      <rect x="444" y="192" width="166" height="60" rx="7" class="bp-inset ${hlClass(hl, 'runtime', sev)}" />
+      <text x="527" y="218" text-anchor="middle" class="bp-block-t">MEMORY SAVER</text>
+      <text x="527" y="234" text-anchor="middle" class="bp-micro">Clear Cache (keep PW)</text>
+    `,
+
+    valorant_van: (hl, sev) => `
+      <text x="320" y="21" text-anchor="middle" class="bp-view-lbl">REAL RIOT VANGUARD ERROR &amp; TPM/SECURE BOOT CHECK</text>
+      <!-- Dark Riot Client Dialog -->
+      <rect x="34" y="46" width="352" height="202" rx="10" class="bp-win-dark" />
+      <rect x="34" y="46" width="352" height="34" rx="10" class="bp-win-dark-bar" />
+      <rect x="34" y="76" width="352" height="4" class="bp-alert-red" />
+      <text x="54" y="68" fill="#ef4444" font-size="11" font-weight="800" font-family="Segoe UI, sans-serif">RIOT VANGUARD  ·  VAN 9001</text>
+      <text x="54" y="114" class="bp-ui-light">This build of Vanguard requires</text>
+      <text x="54" y="132" class="bp-ui-light">TPM 2.0 &amp; Secure Boot to be enabled</text>
+      <text x="54" y="150" class="bp-ui-light">in order to play.</text>
+      <rect x="54" y="166" width="232" height="26" rx="4" fill="#272d3a" stroke="#ef4444" stroke-width="1" />
+      <text x="170" y="183" text-anchor="middle" fill="#fca5a5" font-size="9.5" font-family="Courier New, monospace" font-weight="700">ERROR CODE: VAN 9001 / 9003 / 1067</text>
+      <rect x="54" y="206" width="90" height="26" rx="4" fill="#dc2626" />
+      <text x="99" y="223" text-anchor="middle" fill="#ffffff" font-size="10" font-weight="700">QUIT</text>
+      <!-- Right Checklist -->
+      <rect x="406" y="46" width="204" height="60" rx="7" class="bp-inset ${hlClass(hl, 'anticheat', sev)}" />
+      <text x="508" y="72" text-anchor="middle" class="bp-block-t">1. SERVICES.MSC → VGC</text>
+      <text x="508" y="88" text-anchor="middle" class="bp-micro">Automatic → Start → Reboot</text>
+      <rect x="406" y="118" width="204" height="60" rx="7" class="bp-inset ${hlClass(hl, 'thermal', sev)}" />
+      <text x="508" y="144" text-anchor="middle" class="bp-block-t">2. MSINFO32 &amp; BIOS</text>
+      <text x="508" y="160" text-anchor="middle" class="bp-micro">Enable TPM 2.0 + Secure Boot</text>
+      <rect x="406" y="190" width="204" height="58" rx="7" class="bp-inset ${hlClass(hl, 'launcher', sev)}" />
+      <text x="508" y="216" text-anchor="middle" class="bp-block-t">3. BITLOCKER KEY</text>
+      <text x="508" y="232" text-anchor="middle" class="bp-micro">Back up before BIOS change!</text>
+    `,
+
+    steam_disk_err: (hl, sev) => `
+      <text x="320" y="21" text-anchor="middle" class="bp-view-lbl">REAL STEAM DOWNLOADS BAR — DISK WRITE ERROR</text>
+      <!-- Steam Dark Download Card -->
+      <rect x="34" y="48" width="356" height="196" rx="10" class="bp-win-dark" />
+      <rect x="34" y="48" width="356" height="32" rx="10" class="bp-win-dark-bar" />
+      <text x="54" y="69" fill="#60a5fa" font-size="10.5" font-weight="800" font-family="Segoe UI, sans-serif">STEAM  ·  DOWNLOADS</text>
+      <text x="54" y="108" class="bp-ui-light">Game Update  —  4.2 / 12.8 GB</text>
+      <!-- Red Paused Progress Bar -->
+      <rect x="54" y="122" width="316" height="16" rx="3" fill="#272d3a" />
+      <rect x="54" y="122" width="128" height="16" rx="3" fill="#dc2626" />
+      <text x="54" y="158" fill="#f87171" font-size="11" font-weight="800" font-family="Courier New, monospace">DISK WRITE ERROR</text>
+      <text x="54" y="176" class="bp-ui-dim">An error occurred while updating (Disk write error)</text>
+      <rect x="54" y="196" width="134" height="28" rx="4" fill="#1e293b" stroke="#60a5fa" stroke-width="1" />
+      <text x="121" y="214" text-anchor="middle" fill="#93c5fd" font-size="9.5" font-weight="700">RETRY / ADMIN</text>
+      <!-- Right Fix Steps -->
+      <rect x="410" y="48" width="198" height="58" rx="7" class="bp-inset ${hlClass(hl, 'launcher', sev)}" />
+      <text x="509" y="73" text-anchor="middle" class="bp-block-t">RUN AS ADMIN</text>
+      <text x="509" y="89" text-anchor="middle" class="bp-micro">Close stuck launcher PIDs</text>
+      <rect x="410" y="118" width="198" height="58" rx="7" class="bp-inset ${hlClass(hl, 'storage', sev)}" />
+      <text x="509" y="143" text-anchor="middle" class="bp-block-t">REPAIR LIBRARY</text>
+      <text x="509" y="159" text-anchor="middle" class="bp-micro">Settings → Storage → Repair</text>
+      <rect x="410" y="188" width="198" height="56" rx="7" class="bp-inset ${hlClass(hl, 'storage', sev)}" />
+      <text x="509" y="212" text-anchor="middle" class="bp-block-t">CLEAR CACHE + 20 GB</text>
+      <text x="509" y="228" text-anchor="middle" class="bp-micro">Keeps installed games safe</text>
+    `,
+
+    taskmgr_disk_100: (hl, sev) => `
+      <text x="320" y="21" text-anchor="middle" class="bp-view-lbl">WINDOWS TASK MANAGER — SORT BY DISK</text>
+      <!-- Task Manager Processes Tab Mockup -->
+      <rect x="34" y="38" width="380" height="222" rx="8" class="bp-win-bg" />
+      <rect x="34" y="38" width="380" height="28" rx="8" class="bp-win-bar" />
+      <text x="50" y="56" class="bp-ui-m">Task Manager  —  Processes (Ctrl + Shift + Esc)</text>
+      <!-- Column Headers -->
+      <rect x="34" y="66" width="380" height="36" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="0.8" />
+      <text x="50" y="89" class="bp-ui-m">Name</text>
+      <text x="200" y="82" text-anchor="middle" class="bp-ui-m">14%</text><text x="200" y="95" text-anchor="middle" class="bp-ui-m">CPU</text>
+      <text x="260" y="82" text-anchor="middle" class="bp-ui-m">58%</text><text x="260" y="95" text-anchor="middle" class="bp-ui-m">Mem</text>
+      <!-- Red 100% Disk Header -->
+      <rect x="296" y="66" width="118" height="36" fill="#dc2626" />
+      <text x="355" y="82" text-anchor="middle" fill="#ffffff" font-size="11" font-weight="800">100%  ▼</text>
+      <text x="355" y="96" text-anchor="middle" fill="#fee2e2" font-size="8.5" font-weight="700">Disk (Click to sort)</text>
+      <!-- Top Culprit Rows -->
+      <rect x="36" y="108" width="376" height="34" fill="#fee2e2" />
+      <text x="50" y="129" class="bp-ui-t" font-size="10">Service Host: SysMain</text>
+      <text x="355" y="129" text-anchor="middle" fill="#991b1b" font-size="10" font-weight="800">42.6 MB/s</text>
+      <line x1="36" y1="142" x2="412" y2="142" stroke="#cbd5e1" stroke-width="0.8" />
+      <rect x="36" y="143" width="376" height="34" fill="#fef3c7" />
+      <text x="50" y="164" class="bp-ui-t" font-size="10">Antimalware Service</text>
+      <text x="355" y="164" text-anchor="middle" fill="#92400e" font-size="10" font-weight="700">18.4 MB/s</text>
+      <line x1="36" y1="177" x2="412" y2="177" stroke="#cbd5e1" stroke-width="0.8" />
+      <text x="50" y="199" class="bp-ui-m">Windows Update (TiWorker)</text>
+      <text x="355" y="199" text-anchor="middle" class="bp-ui-m">9.1 MB/s</text>
+      <line x1="36" y1="212" x2="412" y2="212" stroke="#cbd5e1" stroke-width="0.8" />
+      <text x="50" y="236" class="bp-mono-dark">cmd: wmic diskdrive get status  →  OK</text>
+      <!-- Right Fix Cards -->
+      <rect x="434" y="46" width="176" height="94" rx="8" class="bp-inset ${hlClass(hl, 'service', sev)}" />
+      <text x="522" y="76" text-anchor="middle" class="bp-block-t">STOP SYSMAIN</text>
+      <text x="522" y="96" text-anchor="middle" class="bp-micro">services.msc → SysMain</text>
+      <text x="522" y="112" text-anchor="middle" class="bp-micro">Safe on HDDs &amp; SSDs</text>
+      <rect x="434" y="156" width="176" height="94" rx="8" class="bp-inset ${hlClass(hl, 'io', sev)}" />
+      <text x="522" y="186" text-anchor="middle" class="bp-block-t">HEALTH &amp; SPACE</text>
+      <text x="522" y="206" text-anchor="middle" class="bp-micro">Keep ≥15% free on C:</text>
+      <text x="522" y="222" text-anchor="middle" class="bp-micro">SMART Caution → Backup!</text>
+    `,
+
+    controller_gamepad: (hl, sev) => `
+      <text x="320" y="21" text-anchor="middle" class="bp-view-lbl">GAMEPAD TOP VIEW — USB DATA PORT &amp; STICK DRIFT CHECK</text>
+      <!-- Top-center USB-C Data Cable -->
+      <path d="M250 32 L250 66" class="bp-wire ${hlClass(hl, 'input', sev)}" stroke-width="3.5" />
+      <rect x="234" y="64" width="32" height="14" rx="3" class="bp-part ${hlClass(hl, 'input', sev)}" />
+      <text x="342" y="50" class="bp-micro">USB-C DATA CABLE (NOT CHARGE-ONLY!)</text>
+      <!-- Controller Shell (DualSense / Xbox hybrid orthographic silhouette) -->
+      <path d="M126 112 Q126 78 178 78 L322 78 Q374 78 374 112 L396 208 Q402 246 368 248 Q340 250 322 214 L304 196 L196 196 L178 214 Q160 250 132 248 Q98 246 104 208 Z" class="bp-body" />
+      <!-- D-Pad -->
+      <path d="M162 122 L176 122 L176 110 L190 110 L190 122 L204 122 L204 136 L190 136 L190 148 L176 148 L176 136 L162 136 Z" class="bp-inset" />
+      <!-- Center Touchpad / Xbox Logo -->
+      <rect x="218" y="88" width="64" height="36" rx="5" class="bp-inset" />
+      <!-- Face Buttons -->
+      <circle cx="322" cy="112" r="7" class="bp-inset" /><circle cx="338" cy="128" r="7" class="bp-inset" />
+      <circle cx="306" cy="128" r="7" class="bp-inset" /><circle cx="322" cy="144" r="7" class="bp-inset" />
+      <!-- Dual Analog Sticks (Right showing slight drift warning) -->
+      <circle cx="212" cy="172" r="21" class="bp-part ${hlClass(hl, 'input', sev)}" />
+      <circle cx="212" cy="172" r="10" class="bp-inset" />
+      <circle cx="288" cy="172" r="21" class="bp-part bp-hl-warn" />
+      <circle cx="294" cy="167" r="10" class="bp-inset" />
+      <!-- Right-side joy.cpl Drift Crosshair Box -->
+      <rect x="440" y="76" width="170" height="170" rx="10" class="bp-inset" />
+      <text x="525" y="98" text-anchor="middle" class="bp-block-t">JOY.CPL TEST</text>
+      <rect x="470" y="110" width="110" height="90" fill="#0f172a" stroke="#475569" stroke-width="1" />
+      <line x1="525" y1="110" x2="525" y2="200" stroke="#334155" stroke-width="1" stroke-dasharray="3 2" />
+      <line x1="470" y1="155" x2="580" y2="155" stroke="#334155" stroke-width="1" stroke-dasharray="3 2" />
+      <circle cx="525" cy="155" r="4" fill="#22c55e" />
+      <circle cx="548" cy="138" r="5" fill="#f59e0b" />
+      <text x="525" y="218" text-anchor="middle" class="bp-micro">Amber off-center = drift</text>
+      <text x="525" y="233" text-anchor="middle" class="bp-brand-tag">USE STEAM OR DS4WIN (NOT BOTH)</text>
+    `,
+
+    office_err_win: (hl, sev) => `
+      <text x="320" y="21" text-anchor="middle" class="bp-view-lbl">REAL MICROSOFT OFFICE WARNING BAR &amp; SAFE MODE REPAIR</text>
+      <!-- Word / Excel Window -->
+      <rect x="34" y="42" width="376" height="214" rx="8" class="bp-win-bg" />
+      <rect x="34" y="42" width="376" height="32" rx="8" fill="#1d4ed8" />
+      <text x="52" y="62" fill="#ffffff" font-size="11" font-weight="700" font-family="Segoe UI, sans-serif">Word / Excel  —  Document1  (Unlicensed Product)</text>
+      <!-- Signature Yellow Unlicensed Banner -->
+      <rect x="34" y="74" width="376" height="34" fill="#fef08a" stroke="#ca8a04" stroke-width="1" />
+      <text x="50" y="95" fill="#713f12" font-size="9.5" font-weight="800" font-family="Segoe UI, sans-serif">⚠ UNLICENSED PRODUCT — Most features are turned off</text>
+      <!-- Blank Page Lines -->
+      <rect x="74" y="124" width="296" height="114" fill="#ffffff" stroke="#cbd5e1" stroke-width="1" />
+      <line x1="94" y1="146" x2="290" y2="146" stroke="#cbd5e1" stroke-width="4" />
+      <line x1="94" y1="162" x2="340" y2="162" stroke="#e2e8f0" stroke-width="4" />
+      <line x1="94" y1="178" x2="320" y2="178" stroke="#e2e8f0" stroke-width="4" />
+      <text x="94" y="214" class="bp-mono-dark">Win+R → winword /safe  (or excel /safe)</text>
+      <!-- Right Fix Steps -->
+      <rect x="430" y="42" width="180" height="62" rx="7" class="bp-inset ${hlClass(hl, 'safemode', sev)}" />
+      <text x="520" y="69" text-anchor="middle" class="bp-block-t">1. SAFE MODE</text>
+      <text x="520" y="85" text-anchor="middle" class="bp-micro">Disable buggy add-ins</text>
+      <rect x="430" y="118" width="180" height="62" rx="7" class="bp-inset ${hlClass(hl, 'runtime', sev)}" />
+      <text x="520" y="145" text-anchor="middle" class="bp-block-t">2. FILE → ACCOUNT</text>
+      <text x="520" y="161" text-anchor="middle" class="bp-micro">Sign out &amp; back in</text>
+      <rect x="430" y="194" width="180" height="62" rx="7" class="bp-inset ${hlClass(hl, 'app', sev)}" />
+      <text x="520" y="221" text-anchor="middle" class="bp-block-t">3. ONLINE REPAIR</text>
+      <text x="520" y="237" text-anchor="middle" class="bp-micro">Docs stay 100% safe</text>
+    `,
+
+    zoom_meet_cam: (hl, sev) => `
+      <text x="320" y="21" text-anchor="middle" class="bp-view-lbl">WEBCAM PRIVACY SHUTTER &amp; ZOOM / TEAMS SELF-VIEW</text>
+      <!-- Top Bezel Webcam Shutter Close-Up -->
+      <rect x="52" y="42" width="256" height="90" rx="10" class="bp-body" />
+      <rect x="134" y="62" width="92" height="32" rx="16" class="bp-part ${hlClass(hl, 'io', sev)}" />
+      <circle cx="162" cy="78" r="10" fill="#0f172a" stroke="#64748b" stroke-width="1.5" />
+      <circle cx="162" cy="78" r="4" fill="#38bdf8" />
+      <rect x="176" y="65" width="44" height="26" rx="12" fill="#dc2626" opacity="0.85" />
+      <text x="180" y="116" text-anchor="middle" class="bp-micro">SLIDE PHYSICAL SHUTTER OPEN</text>
+      <!-- Fn Camera Mute Key -->
+      <rect x="52" y="152" width="256" height="96" rx="10" class="bp-inset ${hlClass(hl, 'service', sev)}" />
+      <rect x="92" y="176" width="54" height="44" rx="6" class="bp-body" />
+      <text x="119" y="203" text-anchor="middle" class="bp-block-t">Fn</text>
+      <text x="168" y="203" text-anchor="middle" class="bp-block-t">+</text>
+      <rect x="188" y="176" width="80" height="44" rx="6" class="bp-body" />
+      <text x="228" y="197" text-anchor="middle" class="bp-block-t">F6 / F8</text>
+      <text x="228" y="211" text-anchor="middle" class="bp-brand-tag">CAM KEY</text>
+      <text x="180" y="238" text-anchor="middle" class="bp-micro">Check side kill-switch too (HP/Lenovo)</text>
+      <!-- Right: Zoom / Teams Black Self-View Window -->
+      <rect x="336" y="42" width="268" height="206" rx="10" class="bp-win-dark" />
+      <text x="470" y="66" text-anchor="middle" class="bp-ui-dim">ZOOM / TEAMS / MEET SELF-VIEW</text>
+      <rect x="362" y="80" width="216" height="122" rx="6" fill="#090c12" stroke="#334155" stroke-width="1" />
+      <text x="470" y="138" text-anchor="middle" fill="#94a3b8" font-size="11" font-weight="700">CAMERA BLACK / OFF</text>
+      <text x="470" y="156" text-anchor="middle" fill="#64748b" font-size="8.5">Close OBS, Discord &amp; browser tabs</text>
+      <rect x="372" y="212" width="86" height="24" rx="4" fill="#1e293b" stroke="#22c55e" stroke-width="1" />
+      <text x="415" y="228" text-anchor="middle" fill="#86efac" font-size="8.5" font-weight="700">PRIVACY → ON</text>
+      <rect x="478" y="212" width="86" height="24" rx="4" fill="#1e293b" stroke="#38bdf8" stroke-width="1" />
+      <text x="521" y="228" text-anchor="middle" fill="#7dd3fc" font-size="8.5" font-weight="700">PICK MIC</text>
+    `,
+
     generic_device: (hl, sev) => `
       <text x="320" y="24" text-anchor="middle" class="bp-view-lbl">UNIVERSAL SAFE EXTERNAL INSPECTION FLOW</text>
       <rect x="48" y="96" width="110" height="84" rx="8" class="bp-part ${hlClass(hl, 'power', sev)}" />
@@ -523,110 +934,110 @@
   // ------------------------------------------------------------------
   const SPECS = {
     // --- WASHERS (21) ---
-    "OE": { tpl: "washer_front", fig: "FIG-WM-OE", title: "Drain Pump & Filter Assembly", hl: ["filter", "pump", "drainhose", "power"], pins: [
+    "OE": { tpl: "washer_front", fig: "FIG-WM-OE", brandLbl: "LG FRONT-LOAD", filterSide: "left", disp: "OE", title: "LG Drain Pump & Filter (Bottom-Left)", hl: ["filter", "pump", "drainhose", "power"], pins: [
       { x: 594, y: 202, lx: 612, ly: 170, label: "Unplug from wall outlet first" },
-      { x: 98, y: 235, lx: 46, ly: 218, label: "Bottom-left drain filter flap & coin trap" },
-      { x: 428, y: 232, lx: 348, ly: 246, label: "Check pump impeller spins freely" },
-      { x: 520, y: 232, lx: 500, ly: 274, label: "Straighten kinked rear drain hose" },
+      { x: 98, y: 234, lx: 42, ly: 218, label: "LG bottom-LEFT flap & drain tube" },
+      { x: 428, y: 230, lx: 348, ly: 246, label: "Check pump impeller spins freely" },
+      { x: 520, y: 230, lx: 500, ly: 274, label: "Straighten kinked rear drain hose" },
     ]},
-    "5E / 5C": { tpl: "washer_front", fig: "FIG-WM-5E", title: "Samsung Drain & Debris Trap", hl: ["filter", "pump", "drainhose"], pins: [
+    "5E / 5C": { tpl: "washer_front", fig: "FIG-WM-5E", brandLbl: "SAMSUNG FRONT-LOAD", filterSide: "right", disp: "5E", title: "Samsung Debris Filter (Bottom-Right)", hl: ["filter", "pump", "drainhose"], pins: [
       { x: 594, y: 202, lx: 612, ly: 170, label: "Power off & unplug washer" },
-      { x: 98, y: 235, lx: 46, ly: 218, label: "Open front debris filter & drain tube" },
-      { x: 428, y: 232, lx: 348, ly: 246, label: "Rinse lint/coins out of pump chamber" },
+      { x: 212, y: 234, lx: 294, ly: 234, label: "Samsung bottom-RIGHT filter door" },
+      { x: 428, y: 230, lx: 348, ly: 246, label: "Rinse lint/coins out of pump chamber" },
       { x: 572, y: 170, lx: 534, ly: 162, label: "Verify drain hose height & kinks" },
     ]},
-    "5C / 5E": { tpl: "washer_front", fig: "FIG-WM-5C", title: "Samsung Drain Line & Pump", hl: ["filter", "pump", "drainhose"], pins: [
-      { x: 98, y: 235, lx: 46, ly: 218, label: "Clean bottom-front debris filter" },
-      { x: 428, y: 232, lx: 348, ly: 246, label: "Clear impeller jam safely" },
+    "5C / 5E": { tpl: "washer_front", fig: "FIG-WM-5C", brandLbl: "SAMSUNG FRONT-LOAD", filterSide: "right", disp: "5C", title: "Samsung Drain Filter (Bottom-Right)", hl: ["filter", "pump", "drainhose"], pins: [
+      { x: 212, y: 234, lx: 294, ly: 234, label: "Clean bottom-RIGHT debris filter" },
+      { x: 428, y: 230, lx: 348, ly: 246, label: "Clear impeller jam safely" },
       { x: 572, y: 170, lx: 534, ly: 162, label: "Check standpipe & hose loop" },
     ]},
-    "E18 / F21 / F02": { tpl: "washer_front", fig: "FIG-WM-E18", title: "Bosch/Whirlpool Pump Filter", hl: ["filter", "pump", "drainhose"], pins: [
-      { x: 98, y: 235, lx: 46, ly: 218, label: "Lower service flap & drain water" },
-      { x: 428, y: 232, lx: 348, ly: 246, label: "Clear coins/lint at pump wheel" },
+    "E18 / F21 / F02": { tpl: "washer_front", fig: "FIG-WM-E18", brandLbl: "BOSCH / SIEMENS", filterSide: "right", disp: "E18", title: "Bosch/Siemens Pump Cap (Bottom-Right)", hl: ["filter", "pump", "drainhose"], pins: [
+      { x: 212, y: 234, lx: 294, ly: 234, label: "Lower-RIGHT flap & emergency hose" },
+      { x: 428, y: 230, lx: 348, ly: 246, label: "Clear coins/lint at pump wheel" },
       { x: 572, y: 170, lx: 534, ly: 162, label: "Check rear drain hose for kinks" },
     ]},
-    "IE": { tpl: "washer_front", fig: "FIG-WM-IE", title: "Water Supply & Inlet Mesh Screen", hl: ["inlet"], pins: [
-      { x: 588, y: 48, lx: 550, ly: 44, label: "Fully open cold/hot wall faucet" },
-      { x: 588, y: 76, lx: 616, ly: 96, label: "Check supply hose is not kinked" },
-      { x: 530, y: 76, lx: 465, ly: 52, label: "Rinse fine inlet mesh screen" },
+    "IE": { tpl: "washer_front", fig: "FIG-WM-IE", brandLbl: "LG FRONT-LOAD", filterSide: "left", disp: "IE", title: "LG Water Inlet & Mesh Screen", hl: ["inlet"], pins: [
+      { x: 588, y: 44, lx: 550, ly: 40, label: "Fully open cold/hot wall faucet" },
+      { x: 588, y: 72, lx: 616, ly: 96, label: "Check supply hose is not kinked" },
+      { x: 530, y: 72, lx: 465, ly: 48, label: "Rinse fine inlet mesh screen" },
     ]},
-    "4E / 4C": { tpl: "washer_front", fig: "FIG-WM-4E", title: "Samsung Water Inlet Valve", hl: ["inlet"], pins: [
-      { x: 588, y: 48, lx: 550, ly: 44, label: "Verify tap is turned fully ON" },
-      { x: 588, y: 76, lx: 616, ly: 96, label: "Inspect hose for bends/pinches" },
-      { x: 530, y: 76, lx: 465, ly: 52, label: "Clean sand from rear inlet filter" },
+    "4E / 4C": { tpl: "washer_front", fig: "FIG-WM-4E", brandLbl: "SAMSUNG FRONT-LOAD", filterSide: "right", disp: "4E", title: "Samsung Water Inlet Valve", hl: ["inlet"], pins: [
+      { x: 588, y: 44, lx: 550, ly: 40, label: "Verify tap is turned fully ON" },
+      { x: 588, y: 72, lx: 616, ly: 96, label: "Inspect hose for bends/pinches" },
+      { x: 530, y: 72, lx: 465, ly: 48, label: "Clean sand from rear inlet filter" },
     ]},
-    "4C / 4E": { tpl: "washer_front", fig: "FIG-WM-4C", title: "Water Supply Pressure Path", hl: ["inlet"], pins: [
-      { x: 588, y: 48, lx: 550, ly: 44, label: "Open water valve & test flow" },
-      { x: 530, y: 76, lx: 465, ly: 52, label: "Clean inlet screen gently" },
+    "4C / 4E": { tpl: "washer_front", fig: "FIG-WM-4C", brandLbl: "SAMSUNG FRONT-LOAD", filterSide: "right", disp: "4C", title: "Samsung Water Supply Pressure Path", hl: ["inlet"], pins: [
+      { x: 588, y: 44, lx: 550, ly: 40, label: "Open water valve & test flow" },
+      { x: 530, y: 72, lx: 465, ly: 48, label: "Clean inlet screen gently" },
     ]},
-    "E17 / FH / F01": { tpl: "washer_front", fig: "FIG-WM-E17", title: "Inlet Timeout & Hose Screen", hl: ["inlet"], pins: [
-      { x: 588, y: 48, lx: 550, ly: 44, label: "Check mains water pressure & tap" },
-      { x: 530, y: 76, lx: 465, ly: 52, label: "Clear blocked AquaStop mesh" },
+    "E17 / FH / F01": { tpl: "washer_front", fig: "FIG-WM-E17", brandLbl: "BOSCH / SIEMENS", filterSide: "right", disp: "E17", title: "Bosch Inlet Timeout & Hose Screen", hl: ["inlet"], pins: [
+      { x: 588, y: 44, lx: 550, ly: 40, label: "Check mains water pressure & tap" },
+      { x: 530, y: 72, lx: 465, ly: 48, label: "Clear blocked AquaStop mesh" },
     ]},
-    "UE / UB": { tpl: "washer_front", fig: "FIG-WM-UE", title: "Drum Load Balance & Leveling Feet", hl: ["drum", "feet"], pins: [
-      { x: 155, y: 152, lx: 38, ly: 146, label: "Redistribute single heavy items" },
+    "UE / UB": { tpl: "washer_front", fig: "FIG-WM-UE", brandLbl: "LG / SAMSUNG", filterSide: "left", disp: "UE", title: "Drum Load Balance & Leveling Feet", hl: ["drum", "feet"], pins: [
+      { x: 155, y: 148, lx: 38, ly: 146, label: "Redistribute single heavy items" },
       { x: 89, y: 267, lx: 42, ly: 274, label: "Adjust front leveling foot" },
       { x: 221, y: 267, lx: 272, ly: 274, label: "Check rear/right foot sits flat" },
     ]},
-    "LE": { tpl: "washer_front", fig: "FIG-WM-LE", title: "Direct-Drive Motor & Suds Overload", hl: ["motor", "drum", "power"], pins: [
+    "LE": { tpl: "washer_front", fig: "FIG-WM-LE", brandLbl: "LG FRONT-LOAD", filterSide: "left", disp: "LE", title: "LG Direct-Drive Motor Overload", hl: ["motor", "drum", "power"], pins: [
       { x: 594, y: 202, lx: 612, ly: 168, label: "Unplug 10–15 min to reset motor" },
-      { x: 155, y: 152, lx: 38, ly: 146, label: "Remove half of heavy wet load" },
-      { x: 492, y: 140, lx: 492, ly: 54, label: "Motor sensor cools — call tech if repeats" },
+      { x: 155, y: 148, lx: 38, ly: 146, label: "Remove half of heavy wet load" },
+      { x: 492, y: 136, lx: 492, ly: 54, label: "Motor sensor cools — call tech if repeats" },
     ]},
-    "3E / 3C": { tpl: "washer_front", fig: "FIG-WM-3E", title: "Motor Overload & Power Reset", hl: ["motor", "drum", "power"], pins: [
+    "3E / 3C": { tpl: "washer_front", fig: "FIG-WM-3E", brandLbl: "SAMSUNG FRONT-LOAD", filterSide: "right", disp: "3E", title: "Samsung Motor Overload & Reset", hl: ["motor", "drum", "power"], pins: [
       { x: 594, y: 202, lx: 612, ly: 168, label: "Unplug 10 min before retrying" },
-      { x: 155, y: 152, lx: 38, ly: 146, label: "Reduce laundry load weight" },
-      { x: 492, y: 140, lx: 492, ly: 54, label: "Technician check if drum stalls" },
+      { x: 155, y: 148, lx: 38, ly: 146, label: "Reduce laundry load weight" },
+      { x: 492, y: 136, lx: 492, ly: 54, label: "Technician check if drum stalls" },
     ]},
-    "dE / dE1 / dE2": { tpl: "washer_front", fig: "FIG-WM-dE", title: "Door Hook, Gasket & Latch Switch", hl: ["latch", "gasket"], pins: [
-      { x: 213, y: 152, lx: 294, ly: 144, label: "Push door firmly until latch clicks" },
-      { x: 155, y: 92, lx: 42, ly: 96, label: "Clear cloth caught in rubber seal" },
-      { x: 204, y: 56, lx: 280, ly: 56, label: "Power-cycle once if switch sticks" },
+    "dE / dE1 / dE2": { tpl: "washer_front", fig: "FIG-WM-dE", brandLbl: "LG FRONT-LOAD", filterSide: "left", disp: "dE", title: "LG Door Hook, Gasket & Latch", hl: ["latch", "gasket"], pins: [
+      { x: 211, y: 148, lx: 294, ly: 144, label: "Push door firmly until latch clicks" },
+      { x: 155, y: 88, lx: 42, ly: 96, label: "Clear cloth caught in rubber seal" },
+      { x: 205, y: 54, lx: 280, ly: 54, label: "Power-cycle once if switch sticks" },
     ]},
-    "dC / dE": { tpl: "washer_front", fig: "FIG-WM-dC", title: "Samsung Door Interlock Check", hl: ["latch", "gasket"], pins: [
-      { x: 213, y: 152, lx: 294, ly: 144, label: "Close door firmly till click" },
-      { x: 155, y: 92, lx: 42, ly: 96, label: "Check rim for pinched fabric" },
+    "dC / dE": { tpl: "washer_front", fig: "FIG-WM-dC", brandLbl: "SAMSUNG FRONT-LOAD", filterSide: "right", disp: "dC", title: "Samsung Door Interlock Check", hl: ["latch", "gasket"], pins: [
+      { x: 211, y: 148, lx: 294, ly: 144, label: "Close door firmly till click" },
+      { x: 155, y: 88, lx: 42, ly: 96, label: "Check rim for pinched fabric" },
     ]},
     "CL": { tpl: "washer_front", fig: "FIG-WM-CL", title: "Control Panel Child Lock (Not a Fault)", hl: ["panel", "child"], pins: [
       { x: 204, y: 56, lx: 296, ly: 56, label: "Hold the 2 Lock buttons 3–5 sec" },
       { x: 155, y: 56, lx: 44, ly: 42, label: "CL clears once unlocked" },
     ]},
-    "SUD / 5UD / SD": { tpl: "washer_front", fig: "FIG-WM-SUD", title: "Excess Detergent Foam Recovery", hl: ["foam", "drawer", "filter"], pins: [
-      { x: 155, y: 175, lx: 38, ly: 176, label: "Wait for foam to settle naturally" },
-      { x: 98, y: 56, lx: 42, ly: 56, label: "Use less HE detergent next load" },
-      { x: 98, y: 235, lx: 42, ly: 235, label: "Run Rinse+Spin & check drain filter" },
+    "SUD / 5UD / SD": { tpl: "washer_front", fig: "FIG-WM-SUD", brandLbl: "SAMSUNG / LG", filterSide: "right", disp: "SUD", title: "Excess Detergent Foam Recovery", hl: ["foam", "drawer", "filter"], pins: [
+      { x: 155, y: 170, lx: 38, ly: 174, label: "Wait for foam to settle naturally" },
+      { x: 96, y: 54, lx: 40, ly: 54, label: "Use less HE detergent next load" },
+      { x: 212, y: 234, lx: 294, ly: 234, label: "Run Rinse+Spin & check pump filter" },
     ]},
-    "FE": { tpl: "washer_front", fig: "FIG-WM-FE", title: "Overfill Safety Stop & Inlet Shutoff", hl: ["inlet", "power", "drum"], pins: [
-      { x: 588, y: 48, lx: 544, ly: 44, label: "SHUT OFF water faucet immediately" },
+    "FE": { tpl: "washer_front", fig: "FIG-WM-FE", brandLbl: "LG FRONT-LOAD", filterSide: "left", disp: "FE", title: "LG Overfill Safety Stop", hl: ["inlet", "power", "drum"], pins: [
+      { x: 588, y: 44, lx: 544, ly: 40, label: "SHUT OFF water faucet immediately" },
       { x: 594, y: 202, lx: 612, ly: 170, label: "Unplug power (dry hands)" },
-      { x: 530, y: 76, lx: 458, ly: 60, label: "Technician must inspect stuck valve" },
+      { x: 530, y: 72, lx: 458, ly: 56, label: "Technician must inspect stuck valve" },
     ]},
-    "AE": { tpl: "washer_front", fig: "FIG-WM-AE", title: "Internal Base Leak Pan (Safety Stop)", hl: ["leak", "inlet", "power"], pins: [
+    "AE": { tpl: "washer_front", fig: "FIG-WM-AE", brandLbl: "LG FRONT-LOAD", filterSide: "left", disp: "AE", title: "LG Base Leak Pan (Safety Stop)", hl: ["leak", "inlet", "power"], pins: [
       { x: 594, y: 202, lx: 612, ly: 170, label: "Unplug safely (dry hands)" },
-      { x: 588, y: 48, lx: 544, ly: 44, label: "Close wall water tap" },
+      { x: 588, y: 44, lx: 544, ly: 40, label: "Close wall water tap" },
       { x: 460, y: 254, lx: 356, ly: 266, label: "Base leak sensor tripped — call tech" },
     ]},
-    "LC / LC1": { tpl: "washer_front", fig: "FIG-WM-LC", title: "Samsung Leak Sensor & Base Pan", hl: ["leak", "inlet", "power"], pins: [
+    "LC / LC1": { tpl: "washer_front", fig: "FIG-WM-LC", brandLbl: "SAMSUNG FRONT-LOAD", filterSide: "right", disp: "LC", title: "Samsung Leak Sensor & Base Pan", hl: ["leak", "inlet", "power"], pins: [
       { x: 594, y: 202, lx: 612, ly: 170, label: "Unplug from wall outlet" },
-      { x: 588, y: 48, lx: 544, ly: 44, label: "Shut off water supply valve" },
+      { x: 588, y: 44, lx: 544, ly: 40, label: "Shut off water supply valve" },
       { x: 460, y: 254, lx: 356, ly: 266, label: "Inspect hoses externally & call tech" },
     ]},
-    "PE / 1E / 1C": { tpl: "washer_front", fig: "FIG-WM-PE", title: "Water Level Pressure Sensor", hl: ["sensor", "power"], pins: [
+    "PE / 1E / 1C": { tpl: "washer_front", fig: "FIG-WM-PE", brandLbl: "LG / SAMSUNG", filterSide: "left", disp: "PE", title: "Water Level Pressure Sensor", hl: ["sensor", "power"], pins: [
       { x: 594, y: 202, lx: 612, ly: 170, label: "Unplug 5 min to reset sensor" },
-      { x: 422, y: 68, lx: 422, ly: 44, label: "Internal air tube/sensor — tech if persists" },
+      { x: 422, y: 64, lx: 422, ly: 40, label: "Internal air tube/sensor — tech if persists" },
     ]},
-    "tE / tC / HE / HC": { tpl: "washer_front", fig: "FIG-WM-tE", title: "Heater Element & Thermistor Sensor", hl: ["heater", "power"], pins: [
+    "tE / tC / HE / HC": { tpl: "washer_front", fig: "FIG-WM-tE", brandLbl: "LG / SAMSUNG", filterSide: "left", disp: "tE", title: "Heater Element & Thermistor Sensor", hl: ["heater", "power"], pins: [
       { x: 594, y: 202, lx: 612, ly: 170, label: "Stop & unplug immediately" },
-      { x: 443, y: 174, lx: 352, ly: 174, label: "Internal heater fault — call technician" },
+      { x: 443, y: 170, lx: 352, ly: 170, label: "Internal heater fault — call technician" },
     ]},
-    "PF": { tpl: "washer_front", fig: "FIG-WM-PF", title: "Power Failure Recovery", hl: ["power", "panel"], pins: [
+    "PF": { tpl: "washer_front", fig: "FIG-WM-PF", brandLbl: "LG FRONT-LOAD", filterSide: "left", disp: "PF", title: "Power Failure Recovery", hl: ["power", "panel"], pins: [
       { x: 594, y: 202, lx: 612, ly: 170, label: "Check wall outlet & surge protector" },
-      { x: 155, y: 56, lx: 155, ly: 32, label: "Press Start/Pause to resume cycle" },
+      { x: 155, y: 54, lx: 155, ly: 32, label: "Press Start/Pause to resume cycle" },
     ]},
-    "WASHER-ODOR-MOLD": { tpl: "washer_front", fig: "FIG-WM-MOLD", title: "Gasket Biofilm, Drawer & Filter Clean", hl: ["gasket", "drawer", "filter"], pins: [
-      { x: 155, y: 92, lx: 40, ly: 96, label: "Wipe rubber gasket folds dry" },
-      { x: 98, y: 56, lx: 40, ly: 52, label: "Scrub detergent drawer (no bleach+vinegar!)" },
-      { x: 98, y: 235, lx: 40, ly: 232, label: "Clean pump filter & leave door ajar" },
+    "WASHER-ODOR-MOLD": { tpl: "washer_front", fig: "FIG-WM-MOLD", brandLbl: "FRONT-LOAD WASHER", filterSide: "left", disp: "TUB", title: "Gasket Biofilm, Drawer & Filter Clean", hl: ["gasket", "drawer", "filter"], pins: [
+      { x: 155, y: 88, lx: 40, ly: 96, label: "Wipe rubber gasket folds dry" },
+      { x: 96, y: 54, lx: 40, ly: 52, label: "Scrub detergent drawer (no bleach+vinegar!)" },
+      { x: 98, y: 234, lx: 40, ly: 232, label: "Clean pump filter & leave door ajar" },
     ]},
 
     // --- DISHWASHER / AC / FRIDGE (4) ---
@@ -641,12 +1052,12 @@
     ]},
     "CH05 / E5 / U4": { tpl: "ac_split", fig: "FIG-AC-CH05", title: "Indoor–Outdoor Communication Line", hl: ["breaker", "comm", "out_pcb"], pins: [
       { x: 128, y: 213, lx: 48, ly: 213, label: "Turn isolator/MCB OFF for 5 min" },
-      { x: 322, y: 148, lx: 322, ly: 198, label: "3-core signal wire (no DIY opening!)" },
-      { x: 555, y: 131, lx: 555, ly: 58, label: "Outdoor PCB check by AC technician" },
+      { x: 322, y: 148, lx: 322, ly: 224, label: "3-core signal wire (no DIY opening!)" },
+      { x: 555, y: 106, lx: 555, ly: 58, label: "Outdoor PCB check by AC technician" },
     ]},
     "Er FF / Er rF / 22E": { tpl: "fridge", fig: "FIG-FR-FF", title: "Freezer Evaporator Fan & Frost Path", hl: ["frost", "fan", "damper", "seal"], pins: [
-      { x: 290, y: 80, lx: 112, ly: 76, label: "Ice buildup blocks cold airflow" },
-      { x: 348, y: 78, lx: 472, ly: 76, label: "Evaporator fan behind rear panel" },
+      { x: 290, y: 80, lx: 168, ly: 34, label: "Ice buildup blocks cold airflow" },
+      { x: 348, y: 58, lx: 472, ly: 58, label: "Evaporator fan behind rear panel" },
       { x: 293, y: 145, lx: 472, ly: 146, label: "Keep food away from air vent" },
       { x: 191, y: 170, lx: 98, ly: 198, label: "Check door seal closes tightly" },
     ]},
@@ -657,10 +1068,10 @@
       { x: 498, y: 170, lx: 560, ly: 130, label: "Hold Power 40s unplugged (EC reset)" },
       { x: 320, y: 84, lx: 320, ly: 60, label: "Disable sleep power-saving in Device Mgr" },
     ]},
-    "ACER-BATT-PLUG": { tpl: "laptop_internal", fig: "FIG-LP-BATT", title: "Battery Pack, AC Brick & EC Reset", hl: ["battery", "charger", "powerbtn"], pins: [
-      { x: 56, y: 201, lx: 56, ly: 150, label: "Test original high-watt AC adapter" },
-      { x: 320, y: 232, lx: 320, ly: 278, label: "Run powercfg /batteryreport (<30% = dead)" },
-      { x: 498, y: 170, lx: 560, ly: 130, label: "30s Power Drain / pinhole reset" },
+    "ACER-BATT-PLUG": { tpl: "acer_pinhole", fig: "FIG-LP-BATT", title: "Acer Underside Reset Pinhole & Battery", hl: ["battery", "charger", "powerbtn"], pins: [
+      { x: 452, y: 106, lx: 536, ly: 106, label: "Paperclip pinhole reset (4 sec, unplugged)" },
+      { x: 320, y: 218, lx: 320, ly: 274, label: "Run powercfg /batteryreport (<30% = dead)" },
+      { x: 56, y: 150, lx: 56, ly: 108, label: "Test original high-watt Acer AC adapter" },
     ]},
     "BATT-STUCK-0": { tpl: "laptop_internal", fig: "FIG-LP-0PCT", title: "0% Plugged-In Charging Path", hl: ["battery", "charger", "powerbtn"], pins: [
       { x: 56, y: 201, lx: 56, ly: 150, label: "Plug original brick straight into wall" },
@@ -693,25 +1104,25 @@
     ]},
 
     // --- PC / OS / GPU ARCHITECTURE (16) ---
-    "BSOD": { tpl: "laptop_software_gpu", fig: "FIG-PC-BSOD", title: "Windows Kernel Crash & Recovery Path", hl: ["os", "driver", "update"], pins: [
-      { x: 213, y: 124, lx: 213, ly: 56, label: "Note exact stop code on blue screen" },
-      { x: 351, y: 124, lx: 351, ly: 56, label: "Undo recent driver/Windows update" },
-      { x: 134, y: 223, lx: 134, ly: 276, label: "Boot Safe Mode & run sfc /scannow" },
+    "BSOD": { tpl: "bsod_screen", fig: "FIG-PC-BSOD", stopCode: "CRITICAL_PROCESS_DIED", title: "Windows Blue Screen (BSOD) & Recovery", hl: ["os", "driver", "update"], pins: [
+      { x: 220, y: 236, lx: 220, ly: 274, label: "Photo/note the exact Stop Code line" },
+      { x: 520, y: 46, lx: 520, ly: 24, label: "Boot Safe Mode (Shift + Restart)" },
+      { x: 606, y: 145, lx: 622, ly: 145, label: "Undo recent driver or Windows patch" },
     ]},
-    "VIDEO_TDR_FAILURE / TDR": { tpl: "laptop_software_gpu", fig: "FIG-GPU-TDR", title: "Graphics Driver Timeout Reset", hl: ["driver", "hw", "reset"], pins: [
-      { x: 351, y: 124, lx: 351, ly: 56, label: "GPU driver stopped responding (>2s)" },
-      { x: 320, y: 223, lx: 320, ly: 276, label: "Press Win+Ctrl+Shift+B to reload GPU" },
-      { x: 487, y: 124, lx: 487, ly: 56, label: "Clean install GPU driver & check temps" },
+    "VIDEO_TDR_FAILURE / TDR": { tpl: "bsod_screen", fig: "FIG-GPU-TDR", stopCode: "VIDEO_TDR_FAILURE", title: "Windows GPU Timeout Blue Screen", hl: ["driver", "os"], pins: [
+      { x: 220, y: 236, lx: 220, ly: 274, label: "Press Win+Ctrl+Shift+B to reload GPU" },
+      { x: 606, y: 145, lx: 622, ly: 145, label: "Clean install GPU driver (NVIDIA/AMD)" },
+      { x: 520, y: 248, lx: 520, ly: 274, label: "Check laptop temps & SFC scan" },
     ]},
-    "NVLDDMKM": { tpl: "laptop_software_gpu", fig: "FIG-NV-CRSH", title: "NVIDIA Driver Crash & Clean Install", hl: ["driver", "hw", "reset"], pins: [
-      { x: 320, y: 223, lx: 320, ly: 276, label: "Reload driver: Win+Ctrl+Shift+B" },
-      { x: 351, y: 124, lx: 351, ly: 56, label: "Clean install NVIDIA Game Ready driver" },
-      { x: 506, y: 223, lx: 506, ly: 276, label: "Lower GPU overclock / check cooling" },
+    "NVLDDMKM": { tpl: "bsod_screen", fig: "FIG-NV-CRSH", stopCode: "nvlddmkm.sys (NVIDIA)", title: "NVIDIA nvlddmkm.sys Crash Screen", hl: ["driver", "os"], pins: [
+      { x: 220, y: 236, lx: 220, ly: 274, label: "Reload driver: Win+Ctrl+Shift+B" },
+      { x: 606, y: 145, lx: 622, ly: 145, label: "Clean install NVIDIA Game Ready driver" },
+      { x: 520, y: 248, lx: 520, ly: 274, label: "Remove GPU overclock & check temps" },
     ]},
-    "AMDKMDAG / AMDWDDMG": { tpl: "laptop_software_gpu", fig: "FIG-AMD-TDR", title: "AMD Radeon Driver Timeout Path", hl: ["driver", "reset", "temp"], pins: [
-      { x: 351, y: 124, lx: 351, ly: 56, label: "Clean install AMD Adrenalin WHQL" },
-      { x: 320, y: 223, lx: 320, ly: 276, label: "Reset shader cache & turn off MPO" },
-      { x: 506, y: 223, lx: 506, ly: 276, label: "Check GPU hotspot temperatures" },
+    "AMDKMDAG / AMDWDDMG": { tpl: "bsod_screen", fig: "FIG-AMD-TDR", stopCode: "amdkmdag.sys (AMD)", title: "AMD Radeon Timeout Blue Screen", hl: ["driver", "os"], pins: [
+      { x: 220, y: 236, lx: 220, ly: 274, label: "Clean install AMD Adrenalin WHQL" },
+      { x: 606, y: 145, lx: 622, ly: 145, label: "Reset shader cache & turn off MPO" },
+      { x: 520, y: 248, lx: 520, ly: 274, label: "Check GPU hotspot temperatures" },
     ]},
     "DXGI_ERROR_DEVICE_REMOVED / HUNG": { tpl: "laptop_software_gpu", fig: "FIG-DX-HUNG", title: "DirectX GPU Hang / Reset", hl: ["app", "driver", "reset"], pins: [
       { x: 79, y: 124, lx: 79, ly: 56, label: "Verify game files & try DX11 mode" },
@@ -727,18 +1138,17 @@
       { x: 351, y: 124, lx: 351, ly: 56, label: "Update/rollback device driver" },
       { x: 320, y: 223, lx: 320, ly: 276, label: "Restart + EC power drain" },
     ]},
-    "IRQL_NOT_LESS_OR_EQUAL": { tpl: "laptop_software_gpu", fig: "FIG-BSOD-IRQL", title: "Kernel Driver / Memory Fault", hl: ["os", "driver", "hw"], pins: [
-      { x: 351, y: 124, lx: 351, ly: 56, label: "Update/remove buggy driver or AV" },
-      { x: 487, y: 124, lx: 487, ly: 56, label: "Run Windows Memory Diagnostic" },
-      { x: 134, y: 223, lx: 134, ly: 276, label: "Run sfc /scannow in Safe Mode" },
+    "IRQL_NOT_LESS_OR_EQUAL": { tpl: "bsod_screen", fig: "FIG-BSOD-IRQL", stopCode: "IRQL_NOT_LESS_OR_EQUAL", title: "IRQL Kernel Driver / RAM Crash", hl: ["driver", "update"], pins: [
+      { x: 606, y: 145, lx: 622, ly: 145, label: "Update/remove buggy driver or AV" },
+      { x: 520, y: 248, lx: 520, ly: 274, label: "Run mdsched.exe & sfc /scannow" },
     ]},
-    "DPC_WATCHDOG_VIOLATION": { tpl: "laptop_software_gpu", fig: "FIG-BSOD-DPC", title: "Stalled Driver / SSD Firmware", hl: ["driver", "hw", "update"], pins: [
-      { x: 487, y: 124, lx: 487, ly: 56, label: "Update NVMe SSD & SATA drivers" },
-      { x: 351, y: 124, lx: 351, ly: 56, label: "Disable Fast Startup & update BIOS" },
+    "DPC_WATCHDOG_VIOLATION": { tpl: "bsod_screen", fig: "FIG-BSOD-DPC", stopCode: "DPC_WATCHDOG_VIOLATION", title: "DPC Watchdog Driver / SSD Crash", hl: ["driver", "update"], pins: [
+      { x: 606, y: 145, lx: 622, ly: 145, label: "Update NVMe SSD & SATA drivers" },
+      { x: 520, y: 46, lx: 520, ly: 24, label: "Disable Fast Startup & update BIOS" },
     ]},
-    "WHEA_UNCORRECTABLE_ERROR": { tpl: "laptop_software_gpu", fig: "FIG-BSOD-WHEA", title: "CPU / Thermal / Hardware Fault", hl: ["hw", "temp"], pins: [
-      { x: 506, y: 223, lx: 506, ly: 276, label: "Remove overclocks/undervolts immediately" },
-      { x: 487, y: 124, lx: 487, ly: 56, label: "Back up data & schedule tech check" },
+    "WHEA_UNCORRECTABLE_ERROR": { tpl: "bsod_screen", fig: "FIG-BSOD-WHEA", stopCode: "WHEA_UNCORRECTABLE_ERROR", title: "CPU / Hardware Fault Blue Screen", hl: ["os", "update"], pins: [
+      { x: 220, y: 236, lx: 220, ly: 274, label: "Remove overclocks/undervolts now" },
+      { x: 520, y: 248, lx: 520, ly: 274, label: "Back up data & schedule tech check" },
     ]},
     "0x80070005": { tpl: "laptop_software_gpu", fig: "FIG-WIN-0005", title: "Update Access Denied Permissions", hl: ["os", "update"], pins: [
       { x: 213, y: 124, lx: 213, ly: 56, label: "Run Windows Update Troubleshooter" },
@@ -753,17 +1163,18 @@
       { x: 351, y: 124, lx: 351, ly: 56, label: "Roll back audio driver in Device Mgr" },
       { x: 589, y: 124, lx: 560, ly: 56, label: "Check physical webcam kill-switch" },
     ]},
-    "DNS_PROBE_FINISHED_NXDOMAIN": { tpl: "laptop_software_gpu", fig: "FIG-NET-DNS", title: "DNS Domain Lookup Path", hl: ["driver", "reset"], pins: [
-      { x: 320, y: 223, lx: 320, ly: 276, label: "Run ipconfig /flushdns & reboot router" },
-      { x: 351, y: 124, lx: 351, ly: 56, label: "Switch DNS to 1.1.1.1 or 8.8.8.8" },
+    "DNS_PROBE_FINISHED_NXDOMAIN": { tpl: "chrome_aw_snap", fig: "FIG-NET-DNS", errCode: "DNS_PROBE_FINISHED_NXDOMAIN", title: "Browser DNS Lookup Error Page", hl: ["repair"], pins: [
+      { x: 231, y: 236, lx: 231, ly: 274, label: "Run ipconfig /flushdns & reboot router" },
+      { x: 527, y: 76, lx: 527, ly: 28, label: "Switch DNS to 1.1.1.1 or 8.8.8.8" },
     ]},
     "KERNEL PANIC": { tpl: "laptop_software_gpu", fig: "FIG-MAC-KP", title: "macOS Kernel Panic Recovery", hl: ["os", "driver", "hw"], pins: [
       { x: 213, y: 124, lx: 213, ly: 56, label: "Disconnect hubs & boot Safe Mode" },
       { x: 351, y: 124, lx: 351, ly: 56, label: "Update macOS & remove old kexts" },
     ]},
-    "FLASHING FOLDER (?)": { tpl: "laptop_software_gpu", fig: "FIG-MAC-FOLD", title: "macOS Startup Disk Not Found", hl: ["hw", "update"], pins: [
-      { x: 487, y: 124, lx: 487, ly: 56, label: "Open Recovery → Disk Utility First Aid" },
-      { x: 134, y: 223, lx: 134, ly: 276, label: "Re-select Startup Disk in Settings" },
+    "FLASHING FOLDER (?)": { tpl: "mac_folder_q", fig: "FIG-MAC-FOLD", title: "MacBook Flashing Question Mark Folder", hl: ["update", "hw"], pins: [
+      { x: 527, y: 50, lx: 527, ly: 28, label: "M1–M4: Hold Power → Options" },
+      { x: 527, y: 232, lx: 527, ly: 266, label: "Intel Mac: Hold Cmd + R → Disk Utility" },
+      { x: 255, y: 144, lx: 80, ly: 144, label: "Startup disk not found — run First Aid" },
     ]},
 
     // --- SMARTPHONES (10) ---
@@ -772,18 +1183,19 @@
       { x: 344, y: 120, lx: 394, ly: 140, label: "Force restart & update Finder/iTunes" },
       { x: 495, y: 200, lx: 580, ly: 200, label: "Plug direct into PC rear USB port" },
     ]},
-    "FASTBOOT": { tpl: "smartphone_external", fig: "FIG-PH-FAST", title: "Exit FASTBOOT Loop Safely", hl: ["keys", "screen"], pins: [
-      { x: 344, y: 142, lx: 396, ly: 158, label: "Hold Power 12–15 sec until vibration" },
-      { x: 344, y: 104, lx: 396, ly: 96, label: "Check Volume Down key isn't stuck" },
+    "FASTBOOT": { tpl: "xiaomi_fastboot", fig: "FIG-PH-FAST", title: "Xiaomi / Redmi FASTBOOT Bunny Screen", hl: ["keys", "vol"], pins: [
+      { x: 320, y: 168, lx: 274, ly: 184, label: "Hold POWER 12–15s until vibration" },
+      { x: 320, y: 122, lx: 274, ly: 102, label: "Make sure Volume Down isn't stuck" },
+      { x: 528, y: 212, lx: 528, ly: 258, label: "Photos & data stay completely safe" },
     ]},
     "BOOTLOOP / RECOVERY": { tpl: "smartphone_external", fig: "FIG-PH-BOOT", title: "Force Restart & Safe Mode Exit", hl: ["keys", "screen"], pins: [
       { x: 344, y: 142, lx: 396, ly: 158, label: "Hold Power + Vol Down 10–15 sec" },
       { x: 344, y: 104, lx: 396, ly: 96, label: "Verify buttons aren't jammed by case" },
       { x: 155, y: 140, lx: 46, ly: 140, label: "Choose Reboot (never Wipe unless backed up)" },
     ]},
-    "MOISTURE DETECTED": { tpl: "smartphone_external", fig: "FIG-PH-WET", title: "USB-C Port Dry-Out (NO RICE / HEAT!)", hl: ["usbc", "charger"], pins: [
-      { x: 495, y: 86, lx: 424, ly: 42, label: "Unplug cable — air dry upright 2–4 hrs" },
-      { x: 495, y: 200, lx: 580, ly: 200, label: "Use wireless charging while port dries" },
+    "MOISTURE DETECTED": { tpl: "samsung_moisture", fig: "FIG-PH-WET", title: "Galaxy Water Drop Warning & Dry-Out", hl: ["usbc"], pins: [
+      { x: 454, y: 101, lx: 584, ly: 101, label: "Air dry port-down 2–4 hrs (no heat!)" },
+      { x: 531, y: 244, lx: 531, ly: 274, label: "Wireless charge safely while drying" },
     ]},
     "NO SIM / EMERGENCY CALLS ONLY": { tpl: "smartphone_external", fig: "FIG-PH-SIM", title: "SIM Tray Re-Seat & Network Toggle", hl: ["sim", "screen"], pins: [
       { x: 306, y: 181, lx: 256, ly: 214, label: "Eject tray, wipe gold contacts dry" },
@@ -797,9 +1209,10 @@
       { x: 344, y: 142, lx: 396, ly: 158, label: "Force restart device cleanly" },
       { x: 155, y: 136, lx: 44, ly: 136, label: "Free >10% storage & update apps" },
     ]},
-    "OLED-GREEN-LINE": { tpl: "smartphone_external", fig: "FIG-PH-OLED", title: "OLED Display Panel & Flex Bond Fault", hl: ["oledline", "screen"], pins: [
-      { x: 168, y: 130, lx: 46, ly: 112, label: "Take screenshot — line absent = hardware" },
-      { x: 155, y: 230, lx: 48, ly: 238, label: "Failed OLED flex bond — panel replacement" },
+    "OLED-GREEN-LINE": { tpl: "oled_green_line", fig: "FIG-PH-OLED", title: "OLED Green Line vs Screenshot Test", hl: ["oledline"], pins: [
+      { x: 184, y: 138, lx: 64, ly: 138, label: "Line visible here = OLED flex fault" },
+      { x: 520, y: 148, lx: 582, ly: 148, label: "No line in screenshot = hardware!" },
+      { x: 172, y: 232, lx: 64, ly: 232, label: "Back up & visit service center" },
     ]},
     "PHONE-GHOST-TOUCH": { tpl: "smartphone_external", fig: "FIG-PH-TOUCH", title: "Digitizer, Charger Ripple & Swell Check", hl: ["touch", "charger", "battery"], pins: [
       { x: 495, y: 200, lx: 582, ly: 200, label: "Unplug cheap/noisy charger first" },
@@ -836,10 +1249,10 @@
       { x: 73, y: 76, lx: 73, ly: 48, label: "Never download single DLLs from web" },
       { x: 91, y: 246, lx: 91, ly: 274, label: "Run DirectX End-User Runtime Web Setup" },
     ]},
-    "VAN-9001": { tpl: "gaming_pipeline", fig: "FIG-GM-VAN", title: "Riot Vanguard TPM 2.0 & Secure Boot", hl: ["anticheat", "thermal", "launcher"], pins: [
-      { x: 204, y: 76, lx: 204, ly: 48, label: "Restart vgc service (Automatic) in Win" },
-      { x: 550, y: 246, lx: 550, ly: 274, label: "Enable TPM 2.0 + Secure Boot in BIOS" },
-      { x: 91, y: 246, lx: 91, ly: 274, label: "Back up BitLocker key before BIOS" },
+    "VAN-9001": { tpl: "valorant_van", fig: "FIG-GM-VAN", title: "Valorant VAN 9001 & BIOS/VGC Fix", hl: ["anticheat", "thermal", "launcher"], pins: [
+      { x: 508, y: 46, lx: 508, ly: 26, label: "services.msc → vgc → Auto → Start" },
+      { x: 508, y: 148, lx: 400, ly: 148, label: "Enable TPM 2.0 + Secure Boot (UEFI)" },
+      { x: 508, y: 248, lx: 508, ly: 274, label: "Back up BitLocker key before BIOS" },
     ]},
     "EAC-BE-ERR": { tpl: "gaming_pipeline", fig: "FIG-GM-EAC", title: "Easy Anti-Cheat / BattlEye Service Check", hl: ["anticheat", "launcher", "storage"], pins: [
       { x: 73, y: 76, lx: 73, ly: 48, label: "Verify game files in Steam / Epic / EA" },
@@ -847,10 +1260,10 @@
       { x: 91, y: 246, lx: 91, ly: 274, label: "Close RGB / Cheat Engine / VPN apps" },
       { x: 243, y: 246, lx: 243, ly: 274, label: "Delete EasyAntiCheat.sys for Error 30005" },
     ]},
-    "STEAM-DISK-ERR": { tpl: "gaming_pipeline", fig: "FIG-GM-STM", title: "Steam Library Storage & Write Lock", hl: ["launcher", "storage"], pins: [
-      { x: 73, y: 76, lx: 73, ly: 48, label: "Restart Steam as Administrator" },
-      { x: 91, y: 246, lx: 91, ly: 274, label: "Keep 15–20 GB free + Repair Library" },
-      { x: 243, y: 246, lx: 243, ly: 274, label: "Clear Download Cache (keeps games)" },
+    "STEAM-DISK-ERR": { tpl: "steam_disk_err", fig: "FIG-GM-STM", title: "Steam Disk Write Error & Library Fix", hl: ["launcher", "storage"], pins: [
+      { x: 509, y: 48, lx: 509, ly: 26, label: "Restart Steam as Administrator" },
+      { x: 509, y: 147, lx: 404, ly: 147, label: "Settings → Storage → Repair Folder" },
+      { x: 509, y: 244, lx: 509, ly: 274, label: "Clear Download Cache + ≥20 GB free" },
     ]},
     "FPS-STUTTER": { tpl: "gaming_pipeline", fig: "FIG-GM-FPS", title: "FPS, dGPU Selection & Thermal Path", hl: ["gpu", "thermal", "display"], pins: [
       { x: 550, y: 246, lx: 550, ly: 274, label: "Plug in AC charger & clear vents" },
@@ -867,10 +1280,10 @@
       { x: 91, y: 246, lx: 91, ly: 274, label: "Set System-managed Pagefile on SSD" },
       { x: 339, y: 76, lx: 339, ly: 48, label: "Reset GPU shader cache & recompile" },
     ]},
-    "CTRL-NO-INPUT": { tpl: "gaming_pipeline", fig: "FIG-GM-CTR", title: "Gamepad USB Data & Steam Input Map", hl: ["input", "launcher"], pins: [
-      { x: 397, y: 246, lx: 397, ly: 274, label: "Use USB DATA cable + test joy.cpl" },
-      { x: 73, y: 76, lx: 73, ly: 48, label: "Use Steam Input OR DS4Win (not both)" },
-      { x: 550, y: 246, lx: 550, ly: 274, label: "Update firmware / adjust deadzone" },
+    "CTRL-NO-INPUT": { tpl: "controller_gamepad", fig: "FIG-GM-CTR", title: "Gamepad USB-C Port & Drift Test", hl: ["input"], pins: [
+      { x: 250, y: 71, lx: 112, ly: 48, label: "Use USB DATA cable (not charge-only)" },
+      { x: 288, y: 172, lx: 356, ly: 266, label: "Check joy.cpl for off-center drift" },
+      { x: 610, y: 155, lx: 622, ly: 155, label: "Use Steam Input OR DS4Win (not both)" },
     ]},
     "GAME-NO-LAUNCH": { tpl: "gaming_pipeline", fig: "FIG-GM-LCH", title: "Game Launch, Display Mode & Config", hl: ["launcher", "display", "storage"], pins: [
       { x: 583, y: 76, lx: 583, ly: 48, label: "Press Alt+Enter on black screen w/ audio" },
@@ -879,15 +1292,15 @@
     ]},
 
     // --- v7.6 SOFTWARE & OS ERRORS (8) ---
-    "ERR-AW-SNAP": { tpl: "software_stack", fig: "FIG-SW-WEB", title: "Browser Crash, RAM & TLS Handshake", hl: ["app", "runtime", "repair"], pins: [
-      { x: 320, y: 246, lx: 320, ly: 274, label: "Set Date/Time Auto (fixes SSL errors)" },
-      { x: 92, y: 78, lx: 92, ly: 48, label: "Test Incognito & disable extensions" },
-      { x: 123, y: 246, lx: 123, ly: 274, label: "Memory Saver + GPU accel toggle" },
+    "ERR-AW-SNAP": { tpl: "chrome_aw_snap", fig: "FIG-SW-WEB", errCode: "OUT_OF_MEMORY", title: "Chrome 'Aw, Snap!' & SSL Fix", hl: ["app", "repair", "runtime"], pins: [
+      { x: 527, y: 46, lx: 527, ly: 26, label: "Set Date/Time Auto (fixes SSL)" },
+      { x: 527, y: 149, lx: 438, ly: 149, label: "Test Incognito & disable extensions" },
+      { x: 527, y: 252, lx: 527, ly: 274, label: "Memory Saver + Clear Cache (keep PW)" },
     ]},
-    "OFFICE-ERR": { tpl: "software_stack", fig: "FIG-SW-OFF", title: "Office Safe Mode, Repair & License Flow", hl: ["app", "runtime", "safemode"], pins: [
-      { x: 123, y: 246, lx: 123, ly: 274, label: "Run winword /safe (disables add-ins)" },
-      { x: 410, y: 78, lx: 410, ly: 48, label: "Sign out & back in under File → Account" },
-      { x: 92, y: 78, lx: 92, ly: 48, label: "Quick / Online Repair (keeps docs safe)" },
+    "OFFICE-ERR": { tpl: "office_err_win", fig: "FIG-SW-OFF", title: "Office 'Unlicensed Product' & Repair", hl: ["safemode", "runtime", "app"], pins: [
+      { x: 520, y: 42, lx: 520, ly: 22, label: "Run winword /safe (check add-ins)" },
+      { x: 520, y: 149, lx: 422, ly: 149, label: "Sign out & back in under File → Account" },
+      { x: 520, y: 256, lx: 520, ly: 276, label: "Quick / Online Repair (docs stay safe)" },
     ]},
     "WIN-UPD-0x8007": { tpl: "software_stack", fig: "FIG-SW-UPD", title: "Windows Update & Component Store Repair", hl: ["service", "repair", "io"], pins: [
       { x: 556, y: 78, lx: 556, ly: 48, label: "Keep ≥20–25 GB free on C: drive" },
@@ -904,20 +1317,20 @@
       { x: 252, y: 78, lx: 252, ly: 48, label: "Disable USB Selective Suspend in Power" },
       { x: 517, y: 246, lx: 517, ly: 274, label: "Uninstall Unknown USB & Scan Changes" },
     ]},
-    "DISK-100-PCT": { tpl: "software_stack", fig: "FIG-SW-DSK", title: "100% Disk Bottleneck & SMART Health", hl: ["io", "monitor", "service"], pins: [
-      { x: 517, y: 246, lx: 517, ly: 274, label: "Sort Task Manager by Disk column" },
-      { x: 252, y: 78, lx: 252, ly: 48, label: "Stop/disable SysMain on older HDDs" },
-      { x: 556, y: 78, lx: 556, ly: 48, label: "Check SMART health & keep ≥15% free" },
+    "DISK-100-PCT": { tpl: "taskmgr_disk_100", fig: "FIG-SW-DSK", title: "Task Manager 100% Disk Culprits", hl: ["service", "io"], pins: [
+      { x: 404, y: 66, lx: 422, ly: 32, label: "Click Disk header to sort highest" },
+      { x: 522, y: 46, lx: 522, ly: 24, label: "Stop/disable SysMain in services.msc" },
+      { x: 522, y: 250, lx: 522, ly: 274, label: "Check SMART health & keep ≥15% free" },
     ]},
     "PORT-IN-USE": { tpl: "software_stack", fig: "FIG-SW-PRT", title: "Port Binding (EADDRINUSE) & Permissions", hl: ["runtime", "monitor", "app"], pins: [
       { x: 517, y: 246, lx: 517, ly: 274, label: "netstat -ano (Win) / lsof -i (Mac/Linux)" },
       { x: 410, y: 78, lx: 410, ly: 48, label: "Kill ONLY stuck app PID (never PID 4)" },
       { x: 92, y: 78, lx: 92, ly: 48, label: "Avoid Program Files for dev projects" },
     ]},
-    "MEET-AV-ERR": { tpl: "software_stack", fig: "FIG-SW-CAM", title: "Video Call Camera/Mic Privacy Pipeline", hl: ["app", "service", "io"], pins: [
-      { x: 556, y: 78, lx: 556, ly: 48, label: "Check physical shutter / Fn camera key" },
-      { x: 252, y: 78, lx: 252, ly: 48, label: "Enable OS Privacy → Camera & Mic" },
-      { x: 92, y: 78, lx: 92, ly: 48, label: "Close OBS / Discord holding webcam" },
+    "MEET-AV-ERR": { tpl: "zoom_meet_cam", fig: "FIG-SW-CAM", title: "Webcam Shutter & Zoom/Teams Self-View", hl: ["io", "service"], pins: [
+      { x: 134, y: 78, lx: 28, ly: 78, label: "Slide physical webcam shutter open" },
+      { x: 52, y: 200, lx: 28, ly: 200, label: "Press Fn + F6/F8 or side cam switch" },
+      { x: 470, y: 224, lx: 470, ly: 272, label: "Enable OS Privacy & close OBS/Discord" },
     ]},
   };
 
@@ -939,11 +1352,24 @@
     const cat = String((data && data.category_id) || (data && data.category) || "").toLowerCase();
     const dev = String((data && data.device_name) || (data && data.brands) || "").toLowerCase();
     if (/washer|wash|laundry/.test(dev)) {
-      return { tpl: "washer_front", fig: "FIG-WM-GEN", title: "Front-Load Washer External Safety Zones", hl: ["filter", "inlet", "power"], pins: [
-        { x: 594, y: 202, lx: 612, ly: 170, label: "Unplug before checking parts" },
-        { x: 98, y: 235, lx: 46, ly: 218, label: "Bottom-front drain filter" },
-        { x: 530, y: 76, lx: 465, ly: 52, label: "Water inlet tap & screen" },
-      ]};
+      const isRightFilter = /samsung|bosch|siemens|ifb|whirlpool|bauknecht|miele/.test(dev);
+      const bLbl = /samsung/.test(dev) ? "SAMSUNG FRONT-LOAD" : (/bosch|siemens/.test(dev) ? "BOSCH / SIEMENS" : "FRONT-LOAD WASHER");
+      return {
+        tpl: "washer_front",
+        fig: "FIG-WM-GEN",
+        brandLbl: bLbl,
+        filterSide: isRightFilter ? "right" : "left",
+        disp: isRightFilter ? "5E" : "OE",
+        title: isRightFilter ? "Front-Load Washer Filter (Bottom-Right)" : "Front-Load Washer Filter (Bottom-Left)",
+        hl: ["filter", "inlet", "power"],
+        pins: [
+          { x: 594, y: 202, lx: 612, ly: 170, label: "Unplug before checking parts" },
+          isRightFilter
+            ? { x: 212, y: 234, lx: 294, ly: 234, label: "Bottom-RIGHT drain filter door" }
+            : { x: 98, y: 234, lx: 42, ly: 218, label: "Bottom-LEFT drain filter door" },
+          { x: 530, y: 72, lx: 465, ly: 48, label: "Water inlet tap & screen" },
+        ],
+      };
     }
     if (/dish/.test(dev)) {
       return SPECS["E24"];
@@ -1005,7 +1431,8 @@
     const spec = resolveSpec(data);
     const sev = (data && (data.status || data.severity)) || "answered";
     const normSev = sev === "escalate" ? "escalate" : (sev === "caution" ? "caution" : "ok");
-    const isSoftTpl = spec.tpl === "gaming_pipeline" || spec.tpl === "software_stack";
+    const SOFT_TPLS = new Set(["gaming_pipeline", "software_stack", "bsod_screen", "chrome_aw_snap", "valorant_van", "steam_disk_err", "taskmgr_disk_100", "controller_gamepad", "office_err_win", "zoom_meet_cam"]);
+    const isSoftTpl = SOFT_TPLS.has(spec.tpl);
     const sevLabel =
       normSev === "escalate"
         ? "TECHNICIAN / STOP"
@@ -1021,7 +1448,7 @@
           </pattern>
         </defs>
         <rect width="640" height="300" fill="url(#bpGrid)" />
-        ${tplFn(spec.hl || [], normSev)}
+        ${tplFn(spec.hl || [], normSev, spec)}
         ${drawPins(spec.pins, normSev)}
       </svg>`;
 
