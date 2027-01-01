@@ -19,6 +19,7 @@ from pydantic import BaseModel, Field
 from eval import run_evaluation
 from image_ocr import extract_text_from_image, tesseract_available
 from rag_engine import CeleronovaRAGEngine
+from tech_rundown import build_technician_notes
 from translator import LANGUAGES, prepare_query, translate_response
 
 BASE_DIR = Path(__file__).resolve().parent
@@ -34,8 +35,8 @@ from error_tutorials import ERROR_ALIASES, ERROR_TUTORIALS
 
 app = FastAPI(
     title="Celeronova — On-Demand Universal Device AI (RAG + Vision/OCR)",
-    description="SIC 2.0-17 AI Capstone v7.0: 62 tutorials incl. recent & niche bugs, proactive counter-questions, and smart Technician Handoff.",
-    version="7.0.0",
+    description="SIC 2.0-17 AI Capstone v8.0: Model-accurate external + internal teardown blueprints, Normal User & Technician modes, 80 tutorials, 31 languages.",
+    version="8.0.0",
 )
 
 
@@ -113,6 +114,7 @@ class ChatRequest(BaseModel):
     session_id: Optional[str] = Field(default=None, max_length=80)
     ocr_info: Optional[dict] = None
     language: Optional[str] = Field(default="auto", max_length=24)
+    audience: Optional[str] = Field(default="user", pattern="^(user|technician)$")
 
 
 class ResetSessionRequest(BaseModel):
@@ -132,7 +134,7 @@ class FeedbackRequest(BaseModel):
 def health():
     return {
         "status": "ok",
-        "version": "7.7.0",
+        "version": "8.0.0",
         "project": engine.kb["metadata"]["project"],
         "engine_mode": "live_gemini_rag" if engine.live_llm_ready else "offline_hybrid_rag",
         "live_llm_ready": engine.live_llm_ready,
@@ -212,6 +214,18 @@ def get_models():
     }
 
 
+def _attach_audience(resp: dict, audience: str, custom_device: Optional[str], category_id: Optional[str] = None) -> dict:
+    aud = "technician" if str(audience or "").lower() == "technician" else "user"
+    resp["audience"] = aud
+    if aud == "technician":
+        tut = resp.get("tutorial")
+        code = resp.get("detected_error_code") or (tut or {}).get("code") or ""
+        dev = custom_device or resp.get("device_name") or resp.get("model") or ""
+        cat = category_id or resp.get("category_id") or (tut or {}).get("category") or ""
+        resp["technician_notes"] = build_technician_notes(tut, device_name=dev, category_id=cat, error_code=code)
+    return resp
+
+
 @app.post("/api/chat")
 def chat(req: ChatRequest):
     lang_ctx = prepare_query(req.query, req.language or "auto")
@@ -224,6 +238,7 @@ def chat(req: ChatRequest):
         ocr_info=req.ocr_info,
         target_language_name=lang_ctx["target_info"]["label"],
     )
+    resp = _attach_audience(resp, req.audience or "user", req.custom_device, req.category_id)
     return translate_response(resp, lang_ctx)
 
 
@@ -234,6 +249,7 @@ async def chat_image(
     custom_device: str = Form(default=""),
     session_id: str = Form(default=""),
     language: str = Form(default="auto"),
+    audience: str = Form(default="user"),
 ):
     raw_bytes = await file.read()
     ocr = extract_text_from_image(
@@ -305,6 +321,7 @@ async def chat_image(
         ocr_info=ocr_meta,
         target_language_name=lang_ctx["target_info"]["label"],
     )
+    resp = _attach_audience(resp, audience or "user", custom_device.strip() or None)
     return translate_response(resp, lang_ctx)
 
 

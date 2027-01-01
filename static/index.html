@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Celeronova v7.7 — On-Demand Universal Device, Gaming &amp; Software Support AI</title>
-  <meta name="description" content="Ask Celeronova about any phone, laptop, gaming PC, DirectX/anti-cheat/Steam error, Chrome/Office/Windows software error, or appliance error code in 31 languages with 80 technical CAD diagrams, Written & Visual modes, Voice, and Camera/OCR." />
+  <title>Celeronova v8.0 — Model-Accurate Device Blueprints &amp; Dual User/Technician Support AI</title>
+  <meta name="description" content="Ask Celeronova about any phone, laptop, gaming PC, software, or appliance error in 31 languages with model-accurate external + internal teardown blueprints, Normal User & Technician modes, Voice, and Camera/OCR." />
   <meta name="theme-color" content="#1428a0" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -20,7 +20,7 @@
       } catch {}
     })();
   </script>
-  <link rel="stylesheet" href="/static/styles.css?v=7.7.0" />
+  <link rel="stylesheet" href="/static/styles.css?v=8.0.0" />
 </head>
 <body>
   <header class="topbar">
@@ -29,7 +29,7 @@
         <div class="brand-mark" aria-hidden="true">C</div>
         <div>
           <h1 class="brand-title">Celeronova <span class="brand-sub">On-Demand Device AI</span></h1>
-          <p class="brand-meta" id="engine-meta">SIC 2.0-17 v7.7 &middot; Loading engine status…</p>
+          <p class="brand-meta" id="engine-meta">SIC 2.0-17 v8.0 &middot; Loading engine status…</p>
         </div>
       </div>
 
@@ -96,6 +96,10 @@
               <datalist id="device-suggestions"></datalist>
             </div>
             <div class="toolbar-right-group">
+              <div class="audience-switch" id="audience-switch" role="group" aria-label="Explanation mode: Normal User or Technician">
+                <button type="button" class="aud-btn active" data-audience="user" title="Layman explanations &amp; safe external steps">&#128100; Normal User</button>
+                <button type="button" class="aud-btn" data-audience="technician" title="Full technical rundown, internal teardown FPCBs, test points &amp; CLI tools">&#128295; Technician</button>
+              </div>
               <label class="lang-picker" for="lang-select" title="Choose your language for questions and answers">
                 <span aria-hidden="true">&#127760;</span>
                 <select id="lang-select" aria-label="Language for questions and answers">
@@ -144,6 +148,7 @@
 
           <div class="quick-prompts demo-bar" id="demo-bar" aria-label="One-tap sample troubleshooting demos">
             <span class="qp-label">&#9889; Try:</span>
+            <button type="button" class="qp-btn demo-preset" data-device="Samsung Galaxy S24 Ultra" data-query="moisture detected warning in charging port">S24 Ultra Moisture</button>
             <button type="button" class="qp-btn demo-preset" data-device="ASUS TUF Gaming A15" data-query="my asus laptop keeps losing wifi after sleep">ASUS Wi-Fi drop</button>
             <button type="button" class="qp-btn demo-preset" data-device="Windows Gaming PC" data-query="Valorant VAN 9001 error">Valorant VAN 9001</button>
             <button type="button" class="qp-btn demo-preset" data-device="Windows PC" data-query="Chrome keeps crashing with Aw Snap out of memory">Chrome Aw Snap</button>
@@ -157,7 +162,7 @@
               <div class="msg-avatar">C</div>
               <div class="msg-body">
                 <p class="msg-intro">
-                  Hi, I'm <strong>Celeronova v7.7</strong>. Type or <strong>speak with the mic</strong> in <strong>any of 31 languages</strong>, tap a quick demo above, enter a <strong>device, gaming, or software error</strong>, or <strong>snap/upload a photo with Camera</strong>!
+                  Hi, I'm <strong>Celeronova v8.0</strong>. Switch between <strong>Normal User</strong> (simple layman steps) and <strong>Technician</strong> (full PCB/FPCB teardown rundown &amp; test points), pick any exact model (like <em>S24 Ultra</em>, <em>S24</em>, <em>A55</em>, <em>M35</em>, <em>iPhone 16 Pro Max</em>, <em>Huawei Pura 70</em>, <em>Xiaomi 14 Ultra</em>), or snap a photo!
                 </p>
                 <p class="disclaimer-inline">
                   Follow interactive <strong>step checklists</strong>, tap <strong>Listen</strong> to hear instructions aloud, share or copy fixes, ask follow-up <strong>counter-questions</strong>, and get an automatic <strong>Technician Handoff Card</strong> when needed.
@@ -299,6 +304,8 @@
         <div id="brand-chips" class="followup-chips" style="margin-top:4px;"></div>
       </div>
 
+      <div id="bp-gallery-root" class="bp-gallery-root"></div>
+
       <div class="kb-toolbar">
         <div class="kb-filters">
           <select id="tut-cat-filter" aria-label="Filter error tutorials by category">
@@ -330,7 +337,7 @@
       <div class="eval-header">
         <div>
           <h2>Full Tutorial, Counter-Q&amp;A &amp; Escalation Benchmark</h2>
-          <p class="muted">Verifies brand/chip detection, 62 error tutorials (incl. recent &amp; niche bugs), layman plain-English matching, safety stops, counter-question chips, and automatic technician handoff.</p>
+          <p class="muted">Verifies brand/chip detection, 80 error tutorials (incl. gaming, software &amp; niche bugs), layman plain-English matching, safety stops, counter-question chips, and automatic technician handoff.</p>
         </div>
         <button type="button" class="btn-primary" id="btn-run-eval">Re-run benchmark</button>
       </div>
@@ -365,7 +372,7 @@
   </main>
 
   <footer class="footer">
-    <span>Samsung Innovation Campus &middot; AI Capstone v7.7 (SIC 2.0-17)</span>
+    <span>Samsung Innovation Campus &middot; AI Capstone v8.0 (SIC 2.0-17)</span>
     <span>Student prototype — not an official endorsement of any listed brand.</span>
   </footer>
 
@@ -488,8 +495,9 @@
 
   <div id="app-toast" class="app-toast hidden" role="status" aria-live="polite"></div>
 
-  <script src="/static/diagrams.js?v=7.7.0"></script>
-  <script src="/static/app.js?v=7.6.0"></script>
+  <script src="/static/device_blueprints.js?v=8.0.0"></script>
+  <script src="/static/diagrams.js?v=8.0.0"></script>
+  <script src="/static/app.js?v=8.0.0"></script>
   <script type="module" src="/static/auth_history.js?v=7.3.0"></script>
 </body>
 </html>

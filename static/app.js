@@ -187,6 +187,75 @@
     b.addEventListener("click", () => setSolutionViewMode(b.dataset.mode));
   });
 
+  // v8.0: Persisted Normal User (Layman) vs Technician (Full Rundown & Internal Teardown) mode
+  let userAudience = "user";
+  let gallerySelectedModel = "samsung_s24_ultra";
+  let galleryViewMode = "both";
+  try {
+    const savedAud = localStorage.getItem("celeronova-audience");
+    if (savedAud === "user" || savedAud === "technician") userAudience = savedAud;
+  } catch {}
+
+  function renderBlueprintGallery() {
+    const root = $("#bp-gallery-root");
+    if (!root || !window.CeleronovaBlueprints) return;
+    root.innerHTML = window.CeleronovaBlueprints.renderGalleryHtml({
+      audience: userAudience,
+      view: galleryViewMode,
+      selectedId: gallerySelectedModel,
+    });
+    root.querySelectorAll(".bp-lineup-item").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        gallerySelectedModel = btn.dataset.modelId;
+        renderBlueprintGallery();
+      });
+    });
+    root.querySelectorAll("[data-gallery-view] .bp-vt").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        galleryViewMode = btn.dataset.view;
+        renderBlueprintGallery();
+      });
+    });
+  }
+
+  function setUserAudience(aud) {
+    if (aud !== "user" && aud !== "technician") return;
+    userAudience = aud;
+    try {
+      localStorage.setItem("celeronova-audience", aud);
+    } catch {}
+    $$("#audience-switch .aud-btn").forEach((b) => {
+      b.classList.toggle("active", b.dataset.audience === aud);
+    });
+    renderBlueprintGallery();
+    // Re-render any open model blueprint cards inside chat to flip labels immediately!
+    if (window.CeleronovaBlueprints) {
+      $$(".bp-model-card").forEach((card) => {
+        const view = aud === "technician" ? "internal" : card.dataset.bpView || "both";
+        card.dataset.bpView = view;
+        card.querySelectorAll(".bp-vt").forEach((b) => b.classList.toggle("active", b.dataset.view === view));
+        const canvas = card.querySelector(".bp-canvas");
+        if (!canvas) return;
+        if (card.dataset.bpKind === "phone") {
+          const m = window.CeleronovaBlueprints.PHONE_MODELS.find((x) => x.id === card.dataset.modelId) || window.CeleronovaBlueprints.PHONE_MODELS[0];
+          canvas.innerHTML = window.CeleronovaBlueprints.renderPhoneBlueprintSvg(m, { view, audience: aud });
+        } else {
+          const d = window.CeleronovaBlueprints.DEVICE_MODELS.find((x) => x.id === card.dataset.modelId) || window.CeleronovaBlueprints.DEVICE_MODELS[0];
+          canvas.innerHTML = window.CeleronovaBlueprints.renderLaptopDualSvg(d, { view, audience: aud });
+        }
+      });
+    }
+    if (typeof showAppToast === "function") {
+      showAppToast(aud === "technician" ? "🔧 Technician Mode: full rundown & internal teardown labels" : "👤 Normal User Mode: simple layman explanations");
+    }
+  }
+
+  $$("#audience-switch .aud-btn").forEach((b) => {
+    b.classList.toggle("active", b.dataset.audience === userAudience);
+    b.addEventListener("click", () => setUserAudience(b.dataset.audience));
+  });
+  renderBlueprintGallery();
+
   // Full-screen blueprint zoom lightbox
   const diagramModal = $("#diagram-modal");
   function openDiagramZoom(title, canvasHtml, legendHtml) {
@@ -820,6 +889,28 @@
     const diagramHtml = hasDiagram
       ? window.CeleronovaDiagrams.renderDiagramHtml(data, { compact: false })
       : "";
+    const devHint = (data.device_name || data.model || (customDeviceInput && customDeviceInput.value) || (data.tutorial && data.tutorial.brands) || "");
+    const modelBpHtml = window.CeleronovaBlueprints
+      ? window.CeleronovaBlueprints.renderModelBlueprintCard(devHint, { audience: data.audience || userAudience })
+      : "";
+    const tn = data.technician_notes;
+    const techCardHtml = tn
+      ? `<div class="tech-rundown-card">
+          <div class="tech-rundown-head">
+            <span>&#128295; TECHNICIAN ENGINEERING RUNDOWN</span>
+            <span>${esc(tn.code || "")}</span>
+          </div>
+          <div class="tech-rundown-body">
+            ${tn.model_info ? `<div class="tech-model-box"><strong>${esc(tn.model_info.model_label)}</strong> &middot; ${esc(tn.model_info.dimensions)}<br/><strong>Key Parts:</strong> ${esc(tn.model_info.key_parts)}${tn.model_info.bench_tip ? `<br/><strong>Bench Tip:</strong> ${esc(tn.model_info.bench_tip)}` : ""}</div>` : ""}
+            <div class="tech-row"><span class="tech-k">Subsystem</span><span>${esc(tn.subsystem || "")}</span></div>
+            ${tn.probable_faults && tn.probable_faults.length ? `<div class="tech-row"><span class="tech-k">Probable Faults</span><ul class="tech-list">${tn.probable_faults.map((f) => `<li>${inlineMd(f)}</li>`).join("")}</ul></div>` : ""}
+            ${tn.measurements && tn.measurements.length ? `<div class="tech-row"><span class="tech-k">Test Points / Rails</span><ul class="tech-list">${tn.measurements.map((m) => `<li>${inlineMd(m)}</li>`).join("")}</ul></div>` : ""}
+            ${tn.cli_tools && tn.cli_tools.length ? `<div class="tech-row"><span class="tech-k">Diagnostics / CLI</span><pre class="tech-cli">${esc(tn.cli_tools.join("\n"))}</pre></div>` : ""}
+            ${tn.bench_tip && !tn.model_info ? `<div class="tech-row"><span class="tech-k">Bench Tip</span><span>${inlineMd(tn.bench_tip)}</span></div>` : ""}
+            ${tn.esd_warning ? `<div class="tech-esd">&#9888;&#65039; <strong>ESD / Safety:</strong> ${esc(tn.esd_warning)}</div>` : ""}
+          </div>
+        </div>`
+      : "";
     const viewModeBarHtml = hasDiagram && stepsList.length
       ? `<div class="view-mode-bar" role="group" aria-label="Solution display mode">
           <button type="button" class="vm-btn${solutionViewMode === "both" ? " active" : ""}" data-mode="both">Both</button>
@@ -835,8 +926,10 @@
         ${langWarn}
         <div class="msg-prose">${fmtText(data.answer_intro)}</div>
         ${tutMetaHtml}
+        ${techCardHtml}
         ${viewModeBarHtml}
         <div class="sol-wrap" data-mode="${esc(solutionViewMode)}">
+          ${modelBpHtml}
           ${diagramHtml}
           ${stepsHtml}
         </div>
@@ -867,6 +960,9 @@
     });
     if (window.CeleronovaDiagrams) {
       window.CeleronovaDiagrams.wireDiagramInteractions(el, openDiagramZoom);
+    }
+    if (window.CeleronovaBlueprints) {
+      window.CeleronovaBlueprints.wireModelCardTabs(el, () => userAudience);
     }
 
     // Wire interactive step checklist progress bar
@@ -1348,12 +1444,13 @@
         fd.append("custom_device", customName || "");
         fd.append("session_id", sessionId);
         fd.append("language", "en");
+        fd.append("audience", userAudience);
         res = await fetch("/api/chat/image", { method: "POST", body: fd });
       } else {
         res = await fetch("/api/chat", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ query: queryForServer, custom_device: customName || null, session_id: sessionId, language: "en" }),
+          body: JSON.stringify({ query: queryForServer, custom_device: customName || null, session_id: sessionId, language: "en", audience: userAudience }),
         });
       }
       let data = await res.json();
@@ -1377,6 +1474,7 @@
                 session_id: sessionId,
                 ocr_info: clientOcr,
                 language: "en",
+                audience: userAudience,
               }),
             });
             const d2 = await r2.json();
