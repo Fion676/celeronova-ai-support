@@ -1506,6 +1506,161 @@
 
   $("#btn-run-eval").addEventListener("click", () => loadEval(true));
 
+  // How-to-Use Guide Modal & 6-Step Interactive Spotlight Tour (v7.4)
+  const guideModal = $("#guide-modal");
+  const tourOverlay = $("#tour-overlay");
+  const tourPopover = $("#tour-popover");
+  const tourStepMeta = $("#tour-step-meta");
+  const tourTitle = $("#tour-title");
+  const tourBody = $("#tour-body");
+  const btnTourPrev = $("#btn-tour-prev");
+  const btnTourNext = $("#btn-tour-next");
+  const btnTourSkip = $("#btn-tour-skip");
+
+  function openGuideModal() {
+    if (!guideModal) return;
+    stopTour();
+    guideModal.classList.remove("hidden");
+  }
+
+  function closeGuideModal() {
+    if (!guideModal) return;
+    guideModal.classList.add("hidden");
+  }
+
+  $("#btn-open-guide")?.addEventListener("click", openGuideModal);
+  $("#btn-guide-close")?.addEventListener("click", closeGuideModal);
+  $("#btn-guide-got-it")?.addEventListener("click", closeGuideModal);
+  guideModal?.addEventListener("click", (e) => {
+    if (e.target === guideModal) closeGuideModal();
+  });
+
+  $("#btn-guide-try-demo")?.addEventListener("click", () => {
+    closeGuideModal();
+    document.querySelector('[data-tab="chat"]')?.click();
+    const firstDemo = document.querySelector('.demo-preset[data-query="OE error"]');
+    if (firstDemo) firstDemo.click();
+  });
+
+  // Delegated click handler so welcome buttons work both on initial load & after "New chat"
+  chatFeed.addEventListener("click", (e) => {
+    if (e.target.closest("#btn-welcome-guide")) openGuideModal();
+    if (e.target.closest("#btn-welcome-tour")) startTour();
+  });
+
+  const TOUR_STEPS = [
+    {
+      selector: "#custom-device",
+      title: "1. Enter Your Device (Optional)",
+      body: "Type any phone, laptop, PC chip, or appliance (e.g. Samsung S23, ASUS TUF, LG Washer). Not sure? Skip it — Celeronova will ask if needed!",
+    },
+    {
+      selector: "#lang-select",
+      title: "2. Choose Your Language",
+      body: "Use Auto-detect or pick from 31 languages (Hindi, Marwari, Tamil, Telugu, Gujarati, Punjabi, Japanese, Chinese, French, German, Russian, Arabic & more).",
+    },
+    {
+      selector: "#demo-bar",
+      title: "3. One-Tap Example Problems",
+      body: "New here or showing judges? Tap any preset chip to see a full step-by-step fix, counter-questions, or safety warning instantly.",
+    },
+    {
+      selector: ".chat-composer",
+      title: "4. Ask by Typing, Mic, Camera, or Photo",
+      body: "Describe your issue in plain words, tap 🎤 to speak, 📷 Camera to snap an error screen, or 🖼️ Gallery to upload a photo!",
+    },
+    {
+      selector: "#btn-theme",
+      title: "5. Switch Light / Dark Theme",
+      body: "Tap anytime to switch between crisp Light mode and comfortable Dark mode — your choice is saved automatically.",
+    },
+    {
+      selector: "#auth-slot",
+      title: "6. Save History (100% Optional)",
+      body: "You never have to sign in to use Celeronova. Sign in with Google only if you want your chats saved privately in the History tab.",
+    },
+  ];
+
+  let tourIdx = -1;
+  let tourEl = null;
+
+  function clearTourHighlight() {
+    if (tourEl) {
+      tourEl.classList.remove("tour-highlight");
+      tourEl = null;
+    }
+  }
+
+  function positionTourPopover(target) {
+    if (!tourPopover || !target) return;
+    const rect = target.getBoundingClientRect();
+    const popW = Math.min(330, window.innerWidth - 24);
+    tourPopover.style.width = `${popW}px`;
+    const popH = tourPopover.offsetHeight || 165;
+    let top = rect.bottom + 12;
+    if (top + popH > window.innerHeight - 12) {
+      top = Math.max(12, rect.top - popH - 12);
+    }
+    let left = rect.left + rect.width / 2 - popW / 2;
+    left = Math.max(12, Math.min(left, window.innerWidth - popW - 12));
+    tourPopover.style.top = `${Math.round(top)}px`;
+    tourPopover.style.left = `${Math.round(left)}px`;
+  }
+
+  function showTourStep(idx) {
+    clearTourHighlight();
+    if (idx < 0 || idx >= TOUR_STEPS.length) {
+      stopTour();
+      return;
+    }
+    tourIdx = idx;
+    const step = TOUR_STEPS[idx];
+    const target = document.querySelector(step.selector);
+    if (!target || target.offsetParent === null) {
+      showTourStep(idx + 1);
+      return;
+    }
+    target.scrollIntoView({ behavior: "smooth", block: "center" });
+    tourEl = target;
+    target.classList.add("tour-highlight");
+    if (tourStepMeta) tourStepMeta.textContent = `Step ${idx + 1} of ${TOUR_STEPS.length}`;
+    if (tourTitle) tourTitle.textContent = step.title;
+    if (tourBody) tourBody.textContent = step.body;
+    if (btnTourPrev) btnTourPrev.disabled = idx === 0;
+    if (btnTourNext) btnTourNext.textContent = idx === TOUR_STEPS.length - 1 ? "Finish" : "Next →";
+    tourOverlay?.classList.remove("hidden");
+    tourPopover?.classList.remove("hidden");
+    setTimeout(() => positionTourPopover(target), 80);
+  }
+
+  function startTour() {
+    closeGuideModal();
+    document.querySelector('[data-tab="chat"]')?.click();
+    showTourStep(0);
+  }
+
+  function stopTour() {
+    clearTourHighlight();
+    tourIdx = -1;
+    tourOverlay?.classList.add("hidden");
+    tourPopover?.classList.add("hidden");
+  }
+
+  $("#btn-guide-start-tour")?.addEventListener("click", startTour);
+  btnTourPrev?.addEventListener("click", () => showTourStep(tourIdx - 1));
+  btnTourNext?.addEventListener("click", () => showTourStep(tourIdx + 1));
+  btnTourSkip?.addEventListener("click", stopTour);
+  tourOverlay?.addEventListener("click", stopTour);
+  window.addEventListener("resize", () => {
+    if (tourEl && tourIdx >= 0) positionTourPopover(tourEl);
+  });
+  window.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") {
+      if (guideModal && !guideModal.classList.contains("hidden")) closeGuideModal();
+      if (tourIdx >= 0) stopTour();
+    }
+  });
+
   loadHealth();
   loadBrands();
 })();

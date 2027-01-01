@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Celeronova v7.3 — On-Demand Universal Device Support AI</title>
+  <title>Celeronova v7.4 — On-Demand Universal Device Support AI</title>
   <meta name="description" content="Ask Celeronova about any phone, laptop, gaming PC, AMD/NVIDIA/Intel chip, Windows/macOS issue, recent/niche bugs, or appliance error code in 31 languages with Voice, Camera/OCR, and guided checklists." />
   <meta name="theme-color" content="#1428a0" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -20,7 +20,7 @@
       } catch {}
     })();
   </script>
-  <link rel="stylesheet" href="/static/styles.css?v=7.3.1" />
+  <link rel="stylesheet" href="/static/styles.css?v=7.4.1" />
 </head>
 <body>
   <header class="topbar">
@@ -29,7 +29,7 @@
         <div class="brand-mark" aria-hidden="true">C</div>
         <div>
           <h1 class="brand-title">Celeronova <span class="brand-sub">On-Demand Device AI</span></h1>
-          <p class="brand-meta" id="engine-meta">SIC 2.0-17 v7.3 &middot; Loading engine status…</p>
+          <p class="brand-meta" id="engine-meta">SIC 2.0-17 v7.4 &middot; Loading engine status…</p>
         </div>
       </div>
 
@@ -43,6 +43,10 @@
 
         <div class="topbar-actions">
           <button type="button" class="topbar-pill hidden" id="btn-install-pwa" title="Install Celeronova on your home screen">&#128242; Install</button>
+          <button type="button" class="topbar-pill guide-pill" id="btn-open-guide" aria-haspopup="dialog" title="How to use Celeronova & what it can help with">
+            <span aria-hidden="true">&#10067;</span>
+            <span>Guide</span>
+          </button>
           <button type="button" class="topbar-pill" id="btn-theme" aria-label="Switch color theme" title="Toggle light / dark theme">
             <span id="theme-icon" aria-hidden="true">&#127769;</span>
             <span id="theme-label">Dark</span>
@@ -152,11 +156,15 @@
               <div class="msg-avatar">C</div>
               <div class="msg-body">
                 <p class="msg-intro">
-                  Hi, I'm <strong>Celeronova v7.3</strong>. Type or <strong>speak with the mic</strong> in <strong>any of 31 languages</strong>, tap a quick demo above, enter an <strong>error code</strong>, or <strong>snap/upload a photo with Camera</strong>!
+                  Hi, I'm <strong>Celeronova v7.4</strong>. Type or <strong>speak with the mic</strong> in <strong>any of 31 languages</strong>, tap a quick demo above, enter an <strong>error code</strong>, or <strong>snap/upload a photo with Camera</strong>!
                 </p>
                 <p class="disclaimer-inline">
                   Follow interactive <strong>step checklists</strong>, tap <strong>Listen</strong> to hear instructions aloud, share or copy fixes, ask follow-up <strong>counter-questions</strong>, and get an automatic <strong>Technician Handoff Card</strong> when needed.
                 </p>
+                <div class="welcome-guide-row">
+                  <button type="button" class="btn-welcome-guide" id="btn-welcome-guide">&#128216; How to Use Guide</button>
+                  <button type="button" class="btn-welcome-guide btn-welcome-tour" id="btn-welcome-tour">&#10024; Take a 30-sec Tour</button>
+                </div>
               </div>
             </div>
           </div>
@@ -347,9 +355,105 @@
   </main>
 
   <footer class="footer">
-    <span>Samsung Innovation Campus &middot; AI Capstone v7.0 (SIC 2.0-17)</span>
+    <span>Samsung Innovation Campus &middot; AI Capstone v7.4 (SIC 2.0-17)</span>
     <span>Student prototype — not an official endorsement of any listed brand.</span>
   </footer>
+
+  <!-- Layman-Friendly How-to-Use Guide Modal (v7.4) -->
+  <div id="guide-modal" class="guide-modal hidden" role="dialog" aria-modal="true" aria-labelledby="guide-modal-title">
+    <div class="guide-dialog">
+      <div class="guide-head">
+        <div>
+          <h2 id="guide-modal-title">&#128216; How to Use Celeronova</h2>
+          <p>Simple guide to what this assistant can fix, how to ask, and when to visit a technician.</p>
+        </div>
+        <button type="button" id="btn-guide-close" class="btn-ghost" aria-label="Close guide">&times;</button>
+      </div>
+
+      <div class="guide-scroll">
+        <div>
+          <h3 class="guide-section-title">What Can Celeronova Help With?</h3>
+          <div class="guide-scope-grid">
+            <div class="guide-scope-card">
+              <h3>&#128241; Phones &amp; Tablets</h3>
+              <p>Samsung, Apple iPhone, Xiaomi/Redmi, Honor, Huawei, Nothing, Fairphone, RedMagic &amp; more — battery drain, charging, ghost touch, green lines, storage.</p>
+            </div>
+            <div class="guide-scope-card">
+              <h3>&#128187; Laptops, Gaming PCs &amp; Chips</h3>
+              <p>ASUS TUF/ROG, Acer, Dell, Alienware, Lenovo, MSI, HP, MacBook, AMD, NVIDIA, Intel &amp; Windows 11 — Wi-Fi drops, plugged-in only, black screens, audio.</p>
+            </div>
+            <div class="guide-scope-card">
+              <h3>&#129530; Appliances, TVs &amp; Audio</h3>
+              <p>LG, Samsung &amp; Bosch washing machines (<code>OE</code>, <code>4E</code>, <code>5E</code>, <code>UE</code>, <code>CL</code>), odors, Smart TVs/HDMI &amp; muffled Bluetooth headphones.</p>
+            </div>
+            <div class="guide-scope-card guide-scope-safe">
+              <h3>&#128737;&#65039; Safe &amp; Honest Escalation</h3>
+              <p>When something is risky (swollen battery, spills, gas/sparks, cracked hinge), Celeronova stops DIY steps and builds a <strong>Technician Summary Card</strong> to share.</p>
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <h3 class="guide-section-title">How to Get Help in 5 Easy Steps</h3>
+          <div class="guide-steps-list">
+            <div class="guide-step-row"><span class="guide-step-num">1</span><div><strong>Pick your device (optional).</strong> Type any phone, laptop, chip, or appliance in the top box — or leave it blank and Celeronova will ask.</div></div>
+            <div class="guide-step-row"><span class="guide-step-num">2</span><div><strong>Pick your language.</strong> Leave it on <em>Auto-detect</em> or choose from <strong>31 languages</strong> (Hindi, Marwari, Tamil, Telugu, Gujarati, Punjabi, Japanese, Chinese, French, German, Russian, Arabic &amp; more).</div></div>
+            <div class="guide-step-row"><span class="guide-step-num">3</span><div><strong>Ask any way you prefer.</strong> Type in plain words, tap <strong>&#127908; Mic</strong> to speak, <strong>&#128247; Camera</strong> to snap an error screen, or <strong>&#128444;&#65039; Gallery</strong> to upload a photo.</div></div>
+            <div class="guide-step-row"><span class="guide-step-num">4</span><div><strong>Follow the checklist.</strong> Tick off each step to track progress, tap <strong>&#128266; Listen</strong> to hear instructions aloud, or click <strong>Copy fix / Share</strong>.</div></div>
+            <div class="guide-step-row"><span class="guide-step-num">5</span><div><strong>Ask follow-ups or escalate.</strong> Tap any suggested counter-question chip, or tap <strong>Didn't fix it?</strong> to get the next step or a ready-to-share repair summary.</div></div>
+          </div>
+        </div>
+
+        <div class="guide-tip-box">
+          <strong>&#128161; You don't need to know error codes!</strong> Just describe what happened in everyday words — like <em>"my washer won't drain water"</em> or <em>"my laptop only works plugged in"</em>. Signing in with Google is <strong>100% optional</strong> (only needed if you want past chats saved in History).
+        </div>
+
+        <div class="guide-limits-grid">
+          <div class="guide-limit-box can">
+            <h4>&#9989; Great For</h4>
+            <ul>
+              <li>Step-by-step safe external checks</li>
+              <li>Decoding error codes &amp; screen photos</li>
+              <li>Answering follow-up "what if / will I lose data?" questions</li>
+              <li>Preparing a clear note for a repair shop</li>
+            </ul>
+          </div>
+          <div class="guide-limit-box cant">
+            <h4>&#128683; Will Never Do</h4>
+            <ul>
+              <li>Tell you to open high-voltage or sealed batteries</li>
+              <li>Suggest dangerous tricks (rice, superglue on hinges, bleach + vinegar)</li>
+              <li>Guess official repair prices or phone numbers</li>
+              <li>Force you to create an account or sign in</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <div class="guide-foot">
+        <button type="button" class="btn-ghost" id="btn-guide-got-it">Close</button>
+        <div class="guide-foot-right">
+          <button type="button" class="btn-ghost" id="btn-guide-try-demo">Try a Live Example</button>
+          <button type="button" class="btn-primary" id="btn-guide-start-tour">&#10024; Start 30-sec Button Tour</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Spotlight Button Tour Overlay & Popover -->
+  <div id="tour-overlay" class="tour-overlay hidden" aria-hidden="true"></div>
+  <div id="tour-popover" class="tour-popover hidden" role="dialog" aria-modal="false" aria-labelledby="tour-title">
+    <div class="tour-step-meta" id="tour-step-meta">Step 1 of 6</div>
+    <h4 id="tour-title">Title</h4>
+    <p id="tour-body">Description</p>
+    <div class="tour-actions">
+      <button type="button" class="btn-ghost" id="btn-tour-skip">Skip</button>
+      <div class="tour-nav-btns">
+        <button type="button" class="btn-ghost" id="btn-tour-prev">Back</button>
+        <button type="button" class="btn-primary" id="btn-tour-next">Next &rarr;</button>
+      </div>
+    </div>
+  </div>
 
   <!-- Auth banner toast for sign-in / popup errors when user clicks header button from Chat tab -->
   <div id="auth-toast" class="auth-toast hidden" role="status" aria-live="polite">
@@ -360,7 +464,7 @@
 
   <div id="app-toast" class="app-toast hidden" role="status" aria-live="polite"></div>
 
-  <script src="/static/app.js?v=7.3.1"></script>
+  <script src="/static/app.js?v=7.4.0"></script>
   <script type="module" src="/static/auth_history.js?v=7.3.0"></script>
 </body>
 </html>
