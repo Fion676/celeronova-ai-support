@@ -894,6 +894,17 @@
       ? window.CeleronovaBlueprints.renderModelBlueprintCard(devHint, { audience: data.audience || userAudience })
       : "";
     const tn = data.technician_notes;
+    const cp = tn && tn.compatible_parts ? tn.compatible_parts : null;
+    const hasCompat = cp && ((cp.batteries && cp.batteries.length) || (cp.sockets_boards && cp.sockets_boards.length) || (cp.upgrades_alts && cp.upgrades_alts.length) || cp.fault_cause_chain);
+    const compatHtml = hasCompat
+      ? `<div class="tech-parts-box">
+          <div class="tech-parts-lbl">&#128268; Compatible / Alternative Parts, Sockets &amp; Cause Chain</div>
+          ${cp.fault_cause_chain ? `<div class="tech-chain"><strong>Cause Chain:</strong> ${esc(cp.fault_cause_chain)}</div>` : ""}
+          ${cp.batteries && cp.batteries.length ? `<div class="tech-row"><span class="tech-k">Batteries / Alts</span><ul class="tech-list">${cp.batteries.map((b) => `<li>${esc(b)}</li>`).join("")}</ul></div>` : ""}
+          ${cp.sockets_boards && cp.sockets_boards.length ? `<div class="tech-row"><span class="tech-k">Sockets / Boards</span><ul class="tech-list">${cp.sockets_boards.map((s) => `<li>${esc(s)}</li>`).join("")}</ul></div>` : ""}
+          ${cp.upgrades_alts && cp.upgrades_alts.length ? `<div class="tech-row"><span class="tech-k">Upgrades / Notes</span><ul class="tech-list">${cp.upgrades_alts.map((u) => `<li>${esc(u)}</li>`).join("")}</ul></div>` : ""}
+        </div>`
+      : "";
     const techCardHtml = tn
       ? `<div class="tech-rundown-card">
           <div class="tech-rundown-head">
@@ -905,9 +916,11 @@
             <div class="tech-row"><span class="tech-k">Subsystem</span><span>${esc(tn.subsystem || "")}</span></div>
             ${tn.probable_faults && tn.probable_faults.length ? `<div class="tech-row"><span class="tech-k">Probable Faults</span><ul class="tech-list">${tn.probable_faults.map((f) => `<li>${inlineMd(f)}</li>`).join("")}</ul></div>` : ""}
             ${tn.measurements && tn.measurements.length ? `<div class="tech-row"><span class="tech-k">Test Points / Rails</span><ul class="tech-list">${tn.measurements.map((m) => `<li>${inlineMd(m)}</li>`).join("")}</ul></div>` : ""}
+            ${compatHtml}
             ${tn.cli_tools && tn.cli_tools.length ? `<div class="tech-row"><span class="tech-k">Diagnostics / CLI</span><pre class="tech-cli">${esc(tn.cli_tools.join("\n"))}</pre></div>` : ""}
             ${tn.bench_tip && !tn.model_info ? `<div class="tech-row"><span class="tech-k">Bench Tip</span><span>${inlineMd(tn.bench_tip)}</span></div>` : ""}
             ${tn.esd_warning ? `<div class="tech-esd">&#9888;&#65039; <strong>ESD / Safety:</strong> ${esc(tn.esd_warning)}</div>` : ""}
+            ${tn.accuracy_disclaimer ? `<div class="tech-disclaimer">&#9432; ${esc(tn.accuracy_disclaimer)}</div>` : ""}
           </div>
         </div>`
       : "";

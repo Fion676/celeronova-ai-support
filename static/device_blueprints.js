@@ -23,8 +23,8 @@
       brand: "Samsung",
       name: "Galaxy S24 Ultra",
       sku: "SM-S928",
-      match: /s24\s*ultra|s23\s*ultra|s25\s*ultra|s928|note\s*20\s*ultra/i,
-      h: 162.3, w: 79.0, t: 8.6, wt: 232, batt: "5000 mAh",
+      match: /s24\s*ultra|s928/i,
+      h: 162.3, w: 79.0, t: 8.6, wt: 232, batt: "5000 mAh · EB-BS928ABY",
       r: 3, finish: "#8c877f", finishDark: "#6a655e", frame: "#a8a298",
       cam: "s_ultra", spen: true, hasGlyph: false,
       chip: "Snapdragon 8 Gen 3",
@@ -59,8 +59,8 @@
       brand: "Samsung",
       name: "Galaxy S24+",
       sku: "SM-S926",
-      match: /s24\s*\+|s24\s*plus|s23\s*\+|s926/i,
-      h: 158.5, w: 75.9, t: 7.7, wt: 196, batt: "4900 mAh",
+      match: /s24\s*\+|s24\s*plus|s926/i,
+      h: 158.5, w: 75.9, t: 7.7, wt: 196, batt: "4900 mAh · EB-BS926ABY",
       r: 16, finish: "#3b4252", finishDark: "#242933", frame: "#64748b",
       cam: "s_triple", spen: false, chip: "Exynos 2400 / SD8G3",
       internalStyle: "samsung_dual_ctc",
@@ -70,8 +70,8 @@
       brand: "Samsung",
       name: "Galaxy S24",
       sku: "SM-S921",
-      match: /\bs24\b|\bs23\b|\bs25\b|s921/i,
-      h: 147.0, w: 70.6, t: 7.6, wt: 167, batt: "4000 mAh",
+      match: /\bs24\b|s921/i,
+      h: 147.0, w: 70.6, t: 7.6, wt: 167, batt: "4000 mAh · EB-BS921ABY",
       r: 16, finish: "#525866", finishDark: "#313642", frame: "#7b8496",
       cam: "s_triple", spen: false, chip: "Exynos 2400 / SD8G3",
       internalStyle: "samsung_compact",
@@ -81,8 +81,8 @@
       brand: "Samsung",
       name: "Galaxy A55 5G",
       sku: "SM-A556",
-      match: /\ba5[3456]\b|\ba3[456]\b|\ba2[456]\b|\ba\s*series|galaxy\s*a/i,
-      h: 161.1, w: 77.4, t: 8.2, wt: 213, batt: "5000 mAh",
+      match: /\ba55\b|a556|\ba54\b|\ba35\b|\ba34\b|\ba25\b|\ba\s*series|galaxy\s*a/i,
+      h: 161.1, w: 77.4, t: 8.2, wt: 213, batt: "5000 mAh · EB-BA546ABY",
       r: 17, finish: "#7c93b2", finishDark: "#536988", frame: "#a2b5ce",
       cam: "s_a_triple", keyIsland: true, chip: "Exynos 1480",
       internalStyle: "android_standard",
@@ -92,8 +92,8 @@
       brand: "Samsung",
       name: "Galaxy M35 5G",
       sku: "SM-M356",
-      match: /\bm[135][456]\b|\bm\s*series|galaxy\s*m|\bf[135][456]\b/i,
-      h: 162.3, w: 78.6, t: 9.1, wt: 222, batt: "6000 mAh",
+      match: /\bm35\b|\bm15\b|\bf15\b|\bm\s*series|galaxy\s*m/i,
+      h: 162.3, w: 78.6, t: 9.1, wt: 222, batt: "6000 mAh · EB-BM156ABY",
       r: 15, finish: "#2f4160", finishDark: "#1c283d", frame: "#4c6288",
       cam: "s_m_triple", thickBatt: true, sideFp: true, chip: "Exynos 1380",
       internalStyle: "android_bigbatt",
@@ -102,8 +102,8 @@
       id: "iphone_16_pro_max",
       brand: "Apple",
       name: "iPhone 16 Pro Max",
-      sku: "A3296",
-      match: /iphone\s*1[34567]\s*pro|pro\s*max/i,
+      sku: "A3084 / A3296",
+      match: /iphone\s*16\s*pro\s*max|iphone\s*1[56]\s*pro/i,
       h: 163.0, w: 77.6, t: 8.25, wt: 227, batt: "4685 mAh",
       r: 20, finish: "#6b5f56", finishDark: "#4a4038", frame: "#8f8278",
       cam: "iphone_pro", actionBtn: true, chip: "Apple A18 Pro",
@@ -211,10 +211,10 @@
     {
       id: "oneplus_12",
       brand: "OnePlus",
-      name: "OnePlus 12 / 13",
-      sku: "CPH2581",
-      match: /oneplus|one\s*plus/i,
-      h: 164.3, w: 75.8, t: 9.2, wt: 220, batt: "5400 mAh",
+      name: "OnePlus 12",
+      sku: "CPH2581 / PJD110",
+      match: /oneplus\s*12|oneplus|one\s*plus/i,
+      h: 164.3, w: 75.8, t: 9.2, wt: 220, batt: "5400 mAh · BLPA25",
       r: 19, finish: "#1e4b3a", finishDark: "#122e24", frame: "#6b8f7e",
       cam: "oneplus_dial", chip: "Snapdragon 8 Gen 3",
       internalStyle: "android_dualcell",
@@ -258,7 +258,7 @@
       name: "Fairphone 5",
       sku: "FP5",
       match: /fairphone/i,
-      h: 161.6, w: 75.8, t: 9.6, wt: 212, batt: "4200 mAh",
+      h: 161.6, w: 75.8, t: 9.6, wt: 212, batt: "4200 mAh · F5BATT-1ZW-WW1",
       r: 16, finish: "#475569", finishDark: "#334155", frame: "#94a3b8",
       cam: "fairphone_tri", chip: "QCM6490 Modular",
       internalStyle: "fairphone_modular",
@@ -485,7 +485,7 @@
         ? `<path d="M${battX} ${battTop} L${battX + battW * 0.65} ${battTop} L${battX + battW * 0.65} ${battTop + 18} L${battX + battW} ${battTop + 18} L${battX + battW} ${battTop + battH} L${battX} ${battTop + battH} Z" fill="#1f2937" stroke="#64748b" stroke-width="1" />`
         : `<rect x="${battX}" y="${battTop}" width="${battW}" height="${battH}" rx="4" fill="#d4d8de" stroke="#64748b" stroke-width="1" />`
       }
-      <text x="${x + w * 0.44}" y="${battTop + battH * 0.44}" text-anchor="middle" fill="${isL ? "#f8fafc" : "#1e293b"}" font-size="6.1" font-weight="800">${esc(m.batt)}</text>
+      <text x="${x + w * 0.44}" y="${battTop + battH * 0.44}" text-anchor="middle" fill="${isL ? "#f8fafc" : "#1e293b"}" font-size="6.1" font-weight="800">${esc(String(m.batt).split(" · ")[0])}</text>
       <text x="${x + w * 0.44}" y="${battTop + battH * 0.55}" text-anchor="middle" fill="${isL ? "#94a3b8" : "#475569"}" font-size="4.4" font-weight="700">${isL ? "L-CELL" : "3.88V Li-Ion"}</text>
       ${m.hasGlyph || m.internalStyle === "iphone_l_batt"
         ? `<circle cx="${battX + battW / 2}" cy="${battTop + battH * 0.48}" r="22" fill="none" stroke="#94a3b8" stroke-width="2" stroke-dasharray="6 3" opacity="0.55" />`
@@ -532,7 +532,10 @@
     for (const m of PHONE_MODELS) {
       if (m.match.test(t)) return m;
     }
-    return PHONE_MODELS[0]; // Default iconic S24 Ultra
+    // Check older Samsung Ultra/S series so we return a clear flagship silhouette
+    if (/ultra/i.test(t)) return PHONE_MODELS[0];
+    if (/\bs2[0-6]\b/i.test(t)) return PHONE_MODELS[2];
+    return PHONE_MODELS[0];
   }
 
   function resolveDevice(deviceText) {
@@ -718,6 +721,7 @@
             <span class="bp-sev ${audience === "technician" ? "caution" : "ok"}">${audience === "technician" ? "TECH SCHEMATIC" : "LAYMAN VIEW"}</span>
           </div>
           <div class="bp-canvas">${renderPhoneBlueprintSvg(model, { view, audience })}</div>
+          <div class="bp-disclaimer">&#9432; Illustrative functional schematic based on published specs — not a manufacturer CAD drawing. Always verify exact regional SKU &amp; OEM part label (<code>Settings &rarr; About</code> / service manual) before ordering spare parts.</div>
         </div>
       </div>`;
   }
@@ -746,6 +750,7 @@
             </div>
           </div>
           <div class="bp-canvas">${renderPhoneBlueprintSvg(m, { view, audience })}</div>
+          <div class="bp-disclaimer">&#9432; Representative ${esc(m.name)} layout — verify exact regional SKU &amp; OEM part label before ordering replacements.</div>
         </figure>`;
     }
 
@@ -763,6 +768,7 @@
           </div>
         </div>
         <div class="bp-canvas">${renderLaptopDualSvg(dev, { view, audience })}</div>
+        <div class="bp-disclaimer">&#9432; Representative ${esc(dev.name)} layout — exact battery/board/pinout varies by year &amp; sub-model. Check bottom sticker SKU before ordering parts.</div>
       </figure>`;
   }
 
