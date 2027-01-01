@@ -1,4 +1,4 @@
-# Celeronova v7.3 — Universal Device Support AI Assistant (RAG + Camera/OCR + 31 Languages)
+# Celeronova v7.5 — Universal Device Support AI Assistant (RAG + CAD Diagrams + OCR + 31 Languages)
 
 **Samsung Innovation Campus (SIC 2.0-17) · AI Capstone Project**
 
@@ -27,7 +27,9 @@ Customers struggle to troubleshoot phones, laptops, PCs, and home appliances bec
 
 **Celeronova** solves this with a grounded **Retrieval-Augmented Generation (RAG)** support assistant that works for **both laymen and tech-savvy users**:
 - Describe an issue in **plain everyday words** or **speak with the mic** in **31 languages** (incl. English, Hindi, Marwari, Tamil, Telugu, Gujarati, Punjabi, Japanese, Chinese, French, German, Russian, Arabic RTL & more) — **or** enter an **exact error code** (`OE`, `4E`, `5E`, `BSOD`, `nvlddmkm`, `amdkmdag`, `Code 43`, `FASTBOOT`, etc.) **or** snap/upload a photo via **Camera / Gallery**.
+- Switch every chat reply and tutorial card between **`Both` / `Visual` / `Written`** view modes with **62 technical CAD/service-manual SVG schematics** (not AI-generated art) across **10 orthographic templates**, interactive pins (`①`–`④`), and a full-screen zoom modal.
 - Follow an **interactive step-by-step checklist** with live progress bar (Tools needed, Estimated time, Data risk, numbered checkboxes, **Listen** read-aloud TTS, Verify fix, When to stop).
+- Learn the app in 30 seconds via the always-visible **`❓ Guide` modal** (scope cards, 5 easy steps, what it will never do) and **6-step interactive spotlight tour**.
 - Ask and click **proactive issue-specific counter-questions** or tap **one-tap Quick Demo presets** during live presentations.
 - **Dark & Light theme toggle**, **optional Google Sign-In** with private saved **Chat History** (zero login wall!), **Native Share** (`WhatsApp / Email / Notes`) + **Copy Summary**, and **Installable PWA** support (Add to Home Screen on Android/Chrome!).
 - Receive an automatic **Technician Handoff Card** whenever an error is severe, unsafe, or persists after **2 failed troubleshooting attempts**.
@@ -59,6 +61,15 @@ Customers struggle to troubleshoot phones, laptops, PCs, and home appliances bec
 - `STORAGE-OTHER-BLOAT` — Bloated `Other` / `System data` storage (incl. HyperOS / Telegram / WhatsApp)
 - `MAC-STUCK-1PCT` — MacBook stuck at `1%` / *Battery Is Not Charging*
 - `WASHER-ODOR-MOLD` — Musty smell / black mold on front-load gasket *(no bleach + vinegar warning)*
+
+---
+
+## Technical CAD Diagrams, View Modes & Beginner Guide (v7.5)
+- **All 62/62 tutorials + unlisted machine fallbacks** include crisp, zero-dependency orthographic SVG schematics styled like real service manuals (zero AI-generated images).
+- **10 hardware & architecture templates:** `washer_front`, `dishwasher`, `ac_split`, `fridge`, `laptop_internal`, `laptop_software_gpu`, `smartphone_external`, `tv_hdmi`, `bluetooth_audio`, and `generic_device`.
+- **Interactive pins & zoom:** Clickable callout pins (`①`–`④`) highlight the matching legend row and checklist step, light/dark blueprint themes adapt automatically, and **`⤢ Zoom`** opens a full-screen lightbox (`Esc` to close).
+- **`Both` / `Visual` / `Written` switch:** Available in every chat reply and in the **Tutorials & Brands** tab (global `#kb-mode-bar` + per-card toggle), saved in `localStorage('celeronova-view-mode')`.
+- **Always-visible `❓ Guide` & 30-sec Tour (v7.4):** Plain-English modal explaining scope, 5 easy steps, and hard safety limits, plus a 6-step interactive spotlight tour of live controls.
 
 ---
 
@@ -135,15 +146,19 @@ celeronova-ai-support/
 ├── rag_engine.py                          # Hybrid BM25 + TF-IDF RAG, multi-turn Q&A, Technician Handoff
 ├── error_tutorials.py                     # 62 tutorials, 131 error aliases, 42 plain-English symptom rules
 ├── brand_knowledge.py                     # 27 brand/chip/OS profiles & typo normalization
+├── translator.py                          # 31-language translation layer (backend + browser CORS fallback)
 ├── image_ocr.py                           # EXIF-aware Pillow + Tesseract OCR preprocessing
 ├── knowledge_base.json                    # 7 device categories, 15 profiles, 37 curated guides
 ├── eval.py & eval_results.json            # 102-case automated benchmark
-├── static/                                # Responsive mobile-first UI (Camera, Gallery, OCR, Handoff Card)
-├── Celeronova_RAG_Assistant_SIC_Capstone.pptx    # 14-slide SIC Capstone Presentation
-├── build_deck.py                          # Reproducible PPTX deck generator
+├── static/                                # Responsive PWA UI (Camera, Gallery, OCR, Theme, Auth, Guide/Tour)
+│   └── diagrams.js                        # 62 orthographic CAD SVG schematics (10 templates + Zoom + Pins)
+├── Celeronova_RAG_Assistant_SIC_Capstone.pptx    # 14-slide editable SIC Capstone PPTX
+├── Celeronova_RAG_Assistant_SIC_Capstone.pdf     # 14-slide PDF readable in GitHub & mobile
+├── PRESENTATION.md & slides/              # GitHub-native image gallery of all 14 slides
+├── build_deck.py & render_deck_pdf.py     # Reproducible PPTX + PDF/PNG deck generators
 ├── requirements.txt                       # Python dependencies
 ├── Procfile & .gcloudignore               # Google Cloud Run deployment config
-├── firestore.rules & firebase-blueprint.json  # Server-only Firestore Enterprise rules (audited 5/5)
+├── firestore.rules & firebase-blueprint.json  # Strict Firestore Enterprise rules (audited 4/5)
 └── README.md
 ```
 

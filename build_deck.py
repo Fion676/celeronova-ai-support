@@ -332,7 +332,7 @@ def make_cover_slide() -> str:
         '<p:txBody><a:bodyPr/><a:lstStyle/>'
         '<a:p><a:r><a:rPr lang="en-US" dirty="0"/><a:t>Celeronova</a:t></a:r>'
         '<a:br><a:rPr lang="en-US" dirty="0"/></a:br>'
-        '<a:r><a:rPr lang="en-US" sz="2800" dirty="0"/><a:t>Universal RAG Support AI (v7.3)</a:t></a:r></a:p>'
+        '<a:r><a:rPr lang="en-US" sz="2800" dirty="0"/><a:t>Universal RAG Support AI (v7.5)</a:t></a:r></a:p>'
         '</p:txBody></p:sp>'
         '<p:sp><p:nvSpPr><p:cNvPr id="9" name="Tagline"/><p:cNvSpPr/><p:nvPr/></p:nvSpPr>'
         f'<p:spPr><a:xfrm><a:off x="{emu(0.79)}" y="{emu(4.22)}"/><a:ext cx="{emu(7.6)}" cy="{emu(0.55)}"/></a:xfrm>'
@@ -340,7 +340,7 @@ def make_cover_slide() -> str:
         '<p:txBody><a:bodyPr wrap="square" lIns="0" tIns="0" rIns="0" bIns="0"/><a:lstStyle/>'
         f'<a:p><a:r><a:rPr lang="en-US" sz="1300" dirty="0"><a:solidFill><a:srgbClr val="{MUTED}"/></a:solidFill>'
         f'<a:latin typeface="{FONT_BODY}"/></a:rPr>'
-        '<a:t>Plain-English &amp; error-code troubleshooting + Camera/OCR + Technician Handoff — live on Cloud Run.</a:t></a:r></a:p>'
+        '<a:t>62 CAD schematics (Both/Visual/Written) + Camera/OCR + Guide/Tour — live on Cloud Run.</a:t></a:r></a:p>'
         '</p:txBody></p:sp>'
         '</p:spTree></p:cSld>'
         '<p:clrMapOvr><a:masterClrMapping/></p:clrMapOvr></p:sld>'
@@ -350,18 +350,18 @@ def make_cover_slide() -> str:
 def make_toc_slide() -> str:
     sb = ShapeBuilder(20)
     sb.textbox(0.65, 1.38, 8.5, 0.50, "Table of Contents", size_pt=24, color=BLUE_DEEP, bold=True, font=FONT_HEAD)
-    sb.textbox(0.65, 1.88, 9.2, 0.34, "From problem statement to a live, evaluated Universal RAG + Camera/OCR capstone.", size_pt=11.5, color=MUTED)
+    sb.textbox(0.65, 1.88, 9.2, 0.34, "From problem statement to a live, evaluated Universal RAG + CAD Diagrams capstone.", size_pt=11.5, color=MUTED)
 
     units = [
         ("01", "Unit 1. The Problem & The Idea", [
             "1.1   The Problem — Why troubleshooting breaks today",
-            "1.2   The Idea — Meet Celeronova (RAG + tutorials vs. generic chat)",
+            "1.2   The Idea — Meet Celeronova (RAG + CAD tutorials vs. generic chat)",
             "1.3   Target Users & Universal Device Scope (27 profiles)",
         ]),
         ("02", "Unit 2. How Celeronova Works", [
-            "2.1   User Journey & Core Features (Layman + Pro + Camera/OCR)",
+            "2.1   User Journey, CAD Diagrams & Guide (Layman + Pro + OCR)",
             "2.2   Where is the AI? Inside Celeronova's Hybrid RAG Pipeline",
-            "2.3   Technical Architecture (v7.3 + Cloud Run + Firestore)",
+            "2.3   Technical Architecture (v7.5 + Cloud Run + Firestore)",
         ]),
         ("03", "Unit 3. Safety, Proof & Team Plan", [
             "3.1   Trust, Safety Guardrails & Technician Handoff",
@@ -462,11 +462,11 @@ def build_content_slides(eval_data: dict) -> list[str]:
     )
     sb.card(
         5.62, 2.68, 4.72, 2.65,
-        "Celeronova v7.3 (Universal RAG + OCR)",
+        "Celeronova v7.5 (Universal RAG + CAD)",
         [
-            "Accepts plain English, exact error codes, or Camera/Gallery photos.",
-            "Resolves 27 brand/chip profiles + 62 step-by-step fix tutorials.",
-            "Answers counter-questions and suggests what to ask next.",
+            "Accepts plain words, error codes, Voice (31 langs), or Camera photos.",
+            "62 tutorials + 62 CAD SVG schematics (Both / Visual / Written).",
+            "Always-visible ❓ Guide & 30-sec interactive spotlight tour.",
             "Cites doc ID, section & page with honest confidence gating.",
             "Auto-generates a Technician Handoff Card when out of hand.",
         ],
@@ -475,7 +475,7 @@ def build_content_slides(eval_data: dict) -> list[str]:
     sb.banner(
         0.49, 5.62, 9.85, 1.02,
         "Core idea in one sentence",
-        "Customers struggle to troubleshoot their devices and manuals are hard to search. Celeronova takes a problem in plain words, an error code, or a camera photo, retrieves the relevant guide, and walks users safely to a fix — or hands off to a technician.",
+        "Customers struggle to troubleshoot their devices and manuals are hard to search. Celeronova takes a problem in plain words, an error code, or a camera photo, retrieves the relevant guide, and walks users safely to a written or visual CAD fix — or hands off to a technician.",
         fill=BLUE_SOFT, border=BLUE_BORDER, label_color=BLUE,
     )
     slides.append(make_content_slide("01", "1.2", "The Idea: Meet Celeronova", "Source-Backed Fixes for Any Device", sb))
@@ -491,7 +491,7 @@ def build_content_slides(eval_data: dict) -> list[str]:
     for i, (t, b) in enumerate(users):
         sb.card(0.49 + i * 3.36, 2.66, 3.13, 1.56, t, b, fill=CARD_BG, border=BORDER, accent_top=BLUE, kicker=f"User group 0{i+1}", body_size=9.8)
 
-    sb.textbox(0.49, 4.44, 9.8, 0.30, "Universal Scope: 7 Device Categories · 15 Profiles · 37 Guides (incl. 5 Shared Safety Protocols)", size_pt=11.6, color=BLUE_DEEP, bold=True)
+    sb.textbox(0.49, 4.44, 9.8, 0.30, "Universal Coverage: 27 Brand/Chip Profiles · 62 Tutorials · 62 CAD Diagrams · 131 Codes · 37 Guides", size_pt=11.2, color=BLUE_DEEP, bold=True)
     cats = [
         ("Smartphones", "S24U · A55 · Flip6 + Any Brand", "Android & iOS battery, Wi-Fi, camera, charging, S Pen, microSD, FlexWindow."),
         ("Laptops / PCs", "Book4 Pro · MacBook + Any PC", "Windows/macOS boot, black screen, slow fan, Wi-Fi drops, keyboard & HDMI."),
@@ -508,13 +508,13 @@ def build_content_slides(eval_data: dict) -> list[str]:
 
     # 6 — 2.1 User Journey & Core Features
     sb = ShapeBuilder()
-    sb.textbox(0.49, 2.15, 9.8, 0.34, "A five-step universal journey — with reliability and honest grounding built in before extra features.", size_pt=12, color=MUTED)
+    sb.textbox(0.49, 2.15, 9.8, 0.34, "A five-step universal journey — with CAD schematics, dual view modes, and a beginner Guide built in.", size_pt=12, color=MUTED)
     steps = [
-        ("01", "Ask in Plain Words", "Any device, any symptom"),
+        ("01", "Ask or Snap", "Words, code, Voice, or photo"),
         ("02", "Safety Triage", "Battery, liquid, elec, gas, DIY"),
         ("03", "3-Level Resolver", "Exact → Custom → Ask"),
-        ("04", "Scoped RAG", "Model first, then category"),
-        ("05", "Cited Answer", "Scope badge + source excerpt"),
+        ("04", "CAD + Steps", "Both / Visual / Written"),
+        ("05", "Verify & Handoff", "Counter-Q + Technician Card"),
     ]
     for i, (num, st, desc) in enumerate(steps):
         x = 0.49 + i * 2.00
@@ -530,14 +530,14 @@ def build_content_slides(eval_data: dict) -> list[str]:
         if i < 4:
             sb.textbox(x + 1.82, 3.08, 0.18, 0.40, "→", size_pt=15, color=BLUE, bold=True, align="ctr", valign="ctr")
 
-    sb.textbox(0.49, 4.18, 9.8, 0.30, "Core Features Built in Reliability-First Order", size_pt=12, color=BLUE_DEEP, bold=True)
+    sb.textbox(0.49, 4.18, 9.8, 0.30, "Key Capabilities Built in Celeronova v7.5", size_pt=12, color=BLUE_DEEP, bold=True)
     feats = [
-        ("1. Universal Device Resolver", "Detects exact model, custom brand (Dell XPS, iPhone 15), or category."),
-        ("2. Honest Grounding Badge", "Labels Exact-Model vs. Category-General so users never get misled."),
-        ("3. Universal Safety Blocks", "Stops hazards: fire, battery, liquid, gas, electrical, and internal DIY."),
-        ("4. Confidence Gate (0.30)", "Abstains cleanly when no verified passage matches strongly."),
-        ("5. Transparent RAG Trace", "Live panel exposes tokens, BM25, TF-IDF, scope & boost scores."),
-        ("6. Feedback & 32-Case Eval", "SQLite ratings + automated cross-device benchmark suite."),
+        ("1. Dual-Mode Input", "Plain English (42 rules), 131 error codes, or Voice across 31 languages."),
+        ("2. 62 CAD Schematics", "Orthographic SVG diagrams (10 templates), pins ①–④ & full-screen Zoom."),
+        ("3. Both / Visual / Written", "Switch any chat reply or tutorial card between diagram, steps, or both."),
+        ("4. Guide & 30-sec Tour", "Always-visible ❓ Guide modal + 6-step spotlight tour for laymen."),
+        ("5. Camera & Gallery OCR", "Native S25 Camera/Gallery, dual-pass Tesseract + browser Tesseract.js."),
+        ("6. Safety & Auto Handoff", "Counter-Q&A, confidence gate (0.30) & Technician Handoff Card."),
     ]
     for i, (ft, fb) in enumerate(feats):
         col = i % 3
@@ -573,12 +573,12 @@ def build_content_slides(eval_data: dict) -> list[str]:
     sb = ShapeBuilder()
     sb.textbox(0.49, 2.15, 9.8, 0.34, "A lightweight Python + web stack running live on Google Cloud Run AND 100% offline on any laptop.", size_pt=12, color=MUTED)
     arch_rows = [
-        ("Frontend UI & Camera", "static/index.html · styles.css · app.js", "Freeform chat, 38-brand autocomplete, native phone Camera & Gallery, Technician Handoff Card & RAG Trace."),
-        ("API Backend", "app.py (FastAPI v7.3 + Cloud Run)", "REST endpoints: /api/chat, /api/chat/image, /api/brands, /api/tutorials, /api/feedback, /api/eval."),
+        ("Frontend UI, CAD & Camera", "static/index.html · app.js · diagrams.js", "Chat, 62 CAD SVG schematics (10 templates), Both/Visual/Written, Guide/Tour & Camera/Gallery."),
+        ("API Backend", "app.py (FastAPI v7.5 + Cloud Run)", "REST endpoints: /api/chat, /api/chat/image, /api/languages, /api/brands, /api/tutorials, /api/eval."),
         ("RAG & Counter-Q Engine", "rag_engine.py (Python stdlib)", "Safety triage, 3-level resolver, BM25 + TF-IDF hybrid ranker, issue-specific counter-Q&A & auto handoff."),
         ("Knowledge & Tutorials", "62 tutorials · 27 brand profiles · 37 guides", "error_tutorials.py (131 codes, 42 plain-English rules), brand_knowledge.py & knowledge_base.json."),
         ("Dual-Engine OCR / Vision", "image_ocr.py + Tesseract.js + Gemini", "Pillow EXIF fix + Tesseract locally; automatic browser Tesseract.js on Cloud Run; optional Gemini 2.0 Vision."),
-        ("Data & Testing", "Firestore (tom-support-db) + eval.py", "Server-only Firestore rules (5/5 audited) + offline SQLite fallback + 102/102 benchmark (eval_results.json)."),
+        ("Data & Testing", "Firestore (tom-support-db) + eval.py", "Strict Firestore rules (4/5 audited) + offline SQLite fallback + 102/102 benchmark (eval_results.json)."),
     ]
     for i, (layer, file_lbl, desc) in enumerate(arch_rows):
         col = i // 3
@@ -587,10 +587,10 @@ def build_content_slides(eval_data: dict) -> list[str]:
     sb.banner(
         0.49, 6.22, 9.85, 0.48,
         "Built to scale cleanly",
-        "Add a new brand, device, or niche error tutorial directly in Python/JSON — zero retraining required.",
+        "Add a new brand, device, niche tutorial, or CAD schematic directly in Python/JSON/JS — zero retraining required.",
         fill=BLUE_SOFT, border=BLUE_BORDER, label_color=BLUE,
     )
-    slides.append(make_content_slide("02", "2.3", "Architecture", "Implemented Technical Architecture (v7.3)", sb))
+    slides.append(make_content_slide("02", "2.3", "Architecture", "Implemented Technical Architecture (v7.5)", sb))
 
     # 9 — 3.1 Trust & Safety Guardrails
     sb = ShapeBuilder()
@@ -677,9 +677,9 @@ def build_content_slides(eval_data: dict) -> list[str]:
         ["Safety Stops", f"{cats['Safety']['passed']}/{cats['Safety']['total']} ({cats['Safety']['accuracy_pct']}%)", "Swollen battery, coffee spill, gas/spark outlet, TV solder (auto handoff card!)"],
         ["Multi-Turn & Q&A", f"{cats['Multi-Turn']['passed']+cats['Counter-Q & Handoff']['passed']}/{cats['Multi-Turn']['total']+cats['Counter-Q & Handoff']['total']} ({mt}%)", "Proactive chips, sleep Wi-Fi, superglue/bleach warnings, 2-fail auto Technician Handoff + Copy Summary"],
     ]
-    sb.table(0.49, 4.00, 9.85, 2.46, ["Category", "Pass Rate", "What It Proves (v7.3 + OCR/Vision + Counter-Q + Handoff)"], tbl_rows, [0.18, 0.19, 0.63], font_pt=8.3)
-    sb.textbox(0.49, 6.50, 9.85, 0.25, "Verified live: 0 dead counter-question chips across 13 new tutorials · OCR reads BSOD & dark LED displays · Playwright 0 JS errors.", size_pt=8.2, color=MUTED)
-    slides.append(make_content_slide("03", "3.2", "Evaluation", "Proof It Works: 102-Case v7.3 Benchmark", sb))
+    sb.table(0.49, 4.00, 9.85, 2.46, ["Category", "Pass Rate", "What It Proves (v7.5 + CAD + OCR + Counter-Q + Handoff)"], tbl_rows, [0.18, 0.19, 0.63], font_pt=8.3)
+    sb.textbox(0.49, 6.50, 9.85, 0.25, "Verified live: 62/62 CAD diagrams rendered · 0 dead counter-question chips · OCR reads BSOD & LED displays · Playwright 0 JS errors.", size_pt=8.2, color=MUTED)
+    slides.append(make_content_slide("03", "3.2", "Evaluation", "Proof It Works: 102-Case v7.5 Benchmark", sb))
 
     # 11 — 3.3 Live Demo Story
     sb = ShapeBuilder()
@@ -737,7 +737,7 @@ def build_content_slides(eval_data: dict) -> list[str]:
         ["Overpromising / hazards", "Explicit student prototype — blocks unsafe DIY & auto-generates Technician Handoff Card."],
     ]
     sb.table(0.49, 2.68, 9.85, 3.60, ["Risk", "How Celeronova Controls It"], risks, [0.30, 0.70], font_pt=10.2)
-    sb.textbox(0.49, 6.40, 9.85, 0.30, "Already shipped in v7.3: 31 languages, Voice + Read Aloud, interactive checklist, Dark/Light theme, optional Google history & PWA. Future: PDF auto-ingestion & dense embeddings (FAISS).", size_pt=9.1, color=MUTED)
+    sb.textbox(0.49, 6.40, 9.85, 0.30, "Already shipped in v7.5: 62 CAD schematics (Both/Visual/Written), Guide & 30-sec Tour, 31 langs, Voice/TTS, Dark/Light, Google history & PWA. Future: PDF auto-ingestion & FAISS.", size_pt=8.7, color=MUTED)
     slides.append(make_content_slide("03", "3.4", "Risks & Roadmap", "Main Risks — And How We Control Them", sb))
 
     # 13 — 3.5 Team Roles & 4-Week Plan
@@ -780,7 +780,7 @@ def build_content_slides(eval_data: dict) -> list[str]:
     weeks = [
         ("Week 1", "Scope & Knowledge", "Define universal device scope, 27 brand profiles, safety protocols & initial RAG guides."),
         ("Week 2", "RAG & Tutorial Core", "Build hybrid BM25 + TF-IDF ranker, 62 tutorials, plain-English rules & counter-Q&A."),
-        ("Week 3", "UI, Voice, 31 Langs & Cloud", "Camera/Gallery OCR, Voice/TTS, Dark/Light theme, optional Google History, PWA & Cloud Run."),
+        ("Week 3", "CAD, Guide, Voice & Cloud", "62 CAD diagrams, Both/Visual/Written, Guide/Tour, OCR, 31 langs, PWA & Cloud Run."),
         ("Week 4", "Test & Present", "Pass 102/102 eval.py, push repo + README + PPTX to GitHub & rehearse live S25 demo."),
     ]
     for i, (wk, wt, wd) in enumerate(weeks):
