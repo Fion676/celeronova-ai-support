@@ -1,4 +1,4 @@
-# Tom v7.0 — Universal Device Support AI Assistant (RAG + Camera/OCR)
+# Celeronova v7.0 — Universal Device Support AI Assistant (RAG + Camera/OCR)
 
 **Samsung Innovation Campus (SIC 2.0-17) · AI Capstone Project**
 
@@ -9,8 +9,8 @@
 ## Live Demo, Presentation & Team
 - **Live Web App (Open in Chrome / Samsung Internet):** https://tom-ai-support-698413946984.asia-southeast1.run.app
 - **View Slides Directly in GitHub (Mobile & Desktop):** [`PRESENTATION.md`](./PRESENTATION.md) *(all 14 official SIC-template slides as crisp images!)*
-- **Presentation PDF (GitHub / Phone / Print):** [`Tom_RAG_Assistant_SIC_Capstone.pdf`](./Tom_RAG_Assistant_SIC_Capstone.pdf)
-- **Editable PowerPoint (PPTX):** [`Tom_RAG_Assistant_SIC_Capstone.pptx`](./Tom_RAG_Assistant_SIC_Capstone.pptx) *(download and open in PowerPoint / Google Slides / WPS Office)*
+- **Presentation PDF (GitHub / Phone / Print):** [`Celeronova_RAG_Assistant_SIC_Capstone.pdf`](./Celeronova_RAG_Assistant_SIC_Capstone.pdf)
+- **Editable PowerPoint (PPTX):** [`Celeronova_RAG_Assistant_SIC_Capstone.pptx`](./Celeronova_RAG_Assistant_SIC_Capstone.pptx) *(download and open in PowerPoint / Google Slides / WPS Office)*
 - **Automated Benchmark Results:** [`eval_results.json`](./eval_results.json) (**102 / 102 passed — 100.0%**, avg `6.77 ms` offline RAG)
 
 ### Team Members & Roles
@@ -25,7 +25,7 @@
 ## The Problem & The Idea
 Customers struggle to troubleshoot phones, laptops, PCs, and home appliances because manuals are buried, generic web advice misses device-specific steps, and everyday users don't know cryptic error codes.
 
-**Tom** solves this with a grounded **Retrieval-Augmented Generation (RAG)** support assistant that works for **both laymen and tech-savvy users**:
+**Celeronova** solves this with a grounded **Retrieval-Augmented Generation (RAG)** support assistant that works for **both laymen and tech-savvy users**:
 - Describe an issue in **plain everyday English** (*"my ASUS laptop keeps losing Wi-Fi"*, *"my washing machine won't drain"*, *"Acer only works plugged in"*) **or** enter an **exact error code** (`OE`, `4E`, `5E`, `BSOD`, `nvlddmkm`, `amdkmdag`, `Code 43`, `FASTBOOT`, etc.) **or** snap/upload a photo via **Camera / Gallery**.
 - Get a structured **step-by-step fix tutorial** (Tools needed, Estimated time, Data risk, numbered steps, Verify fix, When to stop).
 - Ask and click **proactive issue-specific counter-questions** (*why it happens, will I lose data, battery health report, superglue/bleach safety warnings*).
@@ -104,10 +104,10 @@ Find your laptop's IP (`ipconfig` on Windows, `ifconfig` / `ip a` on macOS/Linux
 ### Optional: Enable Live Gemini 2.0 Flash (Text + Vision)
 ```bash
 export GEMINI_API_KEY="your-api-key"     # Windows PowerShell: $env:GEMINI_API_KEY="your-api-key"
-export TOM_USE_LLM=1
+export CELERONOVA_USE_LLM=1
 uvicorn app:app --reload --port 8000
 ```
-*(By default, Tom runs fully offline with local SQLite feedback storage — no Google Cloud credentials needed on your laptop!)*
+*(By default, Celeronova runs fully offline with local SQLite feedback storage — no Google Cloud credentials needed on your laptop!)*
 
 ---
 
@@ -138,7 +138,7 @@ tom-ai-support/
 ├── knowledge_base.json                    # 7 device categories, 15 profiles, 37 curated guides
 ├── eval.py & eval_results.json            # 102-case automated benchmark
 ├── static/                                # Responsive mobile-first UI (Camera, Gallery, OCR, Handoff Card)
-├── Tom_RAG_Assistant_SIC_Capstone.pptx    # 14-slide SIC Capstone Presentation
+├── Celeronova_RAG_Assistant_SIC_Capstone.pptx    # 14-slide SIC Capstone Presentation
 ├── build_deck.py                          # Reproducible PPTX deck generator
 ├── requirements.txt                       # Python dependencies
 ├── Procfile & .gcloudignore               # Google Cloud Run deployment config

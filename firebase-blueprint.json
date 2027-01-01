@@ -2,7 +2,7 @@
   "entities": {
     "FeedbackEntry": {
       "title": "Troubleshooting Feedback Entry",
-      "description": "Anonymous helpful/unhelpful rating submitted on a Tom troubleshooting answer, stored server-side via the FastAPI backend.",
+      "description": "Anonymous helpful/unhelpful rating submitted on a Celeronova troubleshooting answer, stored server-side via the FastAPI backend.",
       "type": "object",
       "properties": {
         "created_at": {

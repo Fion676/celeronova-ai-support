@@ -1,9 +1,9 @@
-# Tom v7.0 — Capstone Presentation (SIC 2.0-17)
+# Celeronova v7.0 — Capstone Presentation (SIC 2.0-17)
 
 **Open in any format:**
 - **Inside GitHub (Mobile & Desktop):** Scroll right below — every slide is rendered as a crisp image using the official Samsung Innovation Campus template!
-- **PDF (GitHub Web, Phone, WhatsApp, Print):** [`Tom_RAG_Assistant_SIC_Capstone.pdf`](./Tom_RAG_Assistant_SIC_Capstone.pdf)
-- **Editable PowerPoint (PowerPoint / Google Slides / WPS):** [`Tom_RAG_Assistant_SIC_Capstone.pptx`](./Tom_RAG_Assistant_SIC_Capstone.pptx)
+- **PDF (GitHub Web, Phone, WhatsApp, Print):** [`Celeronova_RAG_Assistant_SIC_Capstone.pdf`](./Celeronova_RAG_Assistant_SIC_Capstone.pdf)
+- **Editable PowerPoint (PowerPoint / Google Slides / WPS):** [`Celeronova_RAG_Assistant_SIC_Capstone.pptx`](./Celeronova_RAG_Assistant_SIC_Capstone.pptx)
 
 ## Team Members & Roles
 | # | Name | Role | Responsibilities |
@@ -34,7 +34,7 @@
 ### Slide 06 — 2.1 User Journey & Features
 ![Slide 06 — User Journey & Features](./slides/slide_06.png)
 
-### Slide 07 — 2.2 Inside Tom's Hybrid RAG Pipeline
+### Slide 07 — 2.2 Inside Celeronova's Hybrid RAG Pipeline
 ![Slide 07 — Hybrid RAG Pipeline](./slides/slide_07.png)
 
 ### Slide 08 — 2.3 Implemented Technical Architecture (v7.0)

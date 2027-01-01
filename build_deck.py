@@ -1,5 +1,5 @@
 """
-Generates Tom_RAG_Assistant_SIC_Capstone.pptx directly on top of the official
+Generates Celeronova_RAG_Assistant_SIC_Capstone.pptx directly on top of the official
 Samsung Innovation Campus (SIC) AI Capstone Presentation Slide Template.
 
 Preserves:
@@ -23,7 +23,7 @@ TEMPLATE_PPTX = Path(
     "SIC_AI_Capstone_Project_Presentation_Slide_Template-kreqdp.pptx"
 )
 BASE_DIR = Path(__file__).resolve().parent
-OUT_PPTX = BASE_DIR / "Tom_RAG_Assistant_SIC_Capstone.pptx"
+OUT_PPTX = BASE_DIR / "Celeronova_RAG_Assistant_SIC_Capstone.pptx"
 EVAL_JSON = BASE_DIR / "eval_results.json"
 
 # Samsung Innovation Campus Palette
@@ -330,9 +330,9 @@ def make_cover_slide() -> str:
         '<p:nvPr><p:ph type="title"/></p:nvPr></p:nvSpPr>'
         '<p:spPr><a:xfrm><a:off x="720000" y="1550000"/><a:ext cx="7600000" cy="1850000"/></a:xfrm></p:spPr>'
         '<p:txBody><a:bodyPr/><a:lstStyle/>'
-        '<a:p><a:r><a:rPr lang="en-US" dirty="0"/><a:t>Tom v7.0</a:t></a:r>'
+        '<a:p><a:r><a:rPr lang="en-US" dirty="0"/><a:t>Celeronova</a:t></a:r>'
         '<a:br><a:rPr lang="en-US" dirty="0"/></a:br>'
-        '<a:r><a:rPr lang="en-US" sz="3200" dirty="0"/><a:t>Universal RAG Support AI</a:t></a:r></a:p>'
+        '<a:r><a:rPr lang="en-US" sz="2800" dirty="0"/><a:t>Universal RAG Support AI (v7.0)</a:t></a:r></a:p>'
         '</p:txBody></p:sp>'
         '<p:sp><p:nvSpPr><p:cNvPr id="9" name="Tagline"/><p:cNvSpPr/><p:nvPr/></p:nvSpPr>'
         f'<p:spPr><a:xfrm><a:off x="{emu(0.79)}" y="{emu(4.22)}"/><a:ext cx="{emu(7.6)}" cy="{emu(0.55)}"/></a:xfrm>'
@@ -355,12 +355,12 @@ def make_toc_slide() -> str:
     units = [
         ("01", "Unit 1. The Problem & The Idea", [
             "1.1   The Problem — Why troubleshooting breaks today",
-            "1.2   The Idea — Meet Tom (RAG + tutorials vs. generic chat)",
+            "1.2   The Idea — Meet Celeronova (RAG + tutorials vs. generic chat)",
             "1.3   Target Users & Universal Device Scope (27 profiles)",
         ]),
-        ("02", "Unit 2. How Tom Works", [
+        ("02", "Unit 2. How Celeronova Works", [
             "2.1   User Journey & Core Features (Layman + Pro + Camera/OCR)",
-            "2.2   Where is the AI? Inside Tom's Hybrid RAG Pipeline",
+            "2.2   Where is the AI? Inside Celeronova's Hybrid RAG Pipeline",
             "2.3   Technical Architecture (v7.0 + Cloud Run + Firestore)",
         ]),
         ("03", "Unit 3. Safety, Proof & Team Plan", [
@@ -400,7 +400,7 @@ def make_toc_slide() -> str:
 def make_closing_slide() -> str:
     sb = ShapeBuilder(20)
     sb.textbox(0.65, 1.45, 9.5, 0.55, "ONE PROBLEM. ONE GROUNDED AI. ZERO GUESSWORK.", size_pt=18, color=AMBER, bold=True, font=FONT_HEAD, align="ctr")
-    sb.textbox(0.65, 2.02, 9.5, 0.40, "Tom — RAG Device Support Assistant   |   SIC 2.0-17 AI Capstone", size_pt=13, color=WHITE, bold=False, align="ctr")
+    sb.textbox(0.65, 2.02, 9.5, 0.40, "Celeronova — RAG Device Support Assistant   |   SIC 2.0-17 AI Capstone", size_pt=13, color=WHITE, bold=False, align="ctr")
     sb.textbox(0.65, 4.78, 9.5, 0.42, "Thank you  •  Questions & Live Demo", size_pt=15, color=WHITE, bold=True, font=FONT_BOLD, align="ctr")
     sb.textbox(
         0.65, 5.20, 9.5, 0.36,
@@ -445,9 +445,9 @@ def build_content_slides(eval_data: dict) -> list[str]:
     )
     slides.append(make_content_slide("01", "1.1", "The Problem", "Why Troubleshooting Breaks Today", sb))
 
-    # 4 — 1.2 The Idea: Meet Tom
+    # 4 — 1.2 The Idea: Meet Celeronova
     sb = ShapeBuilder()
-    sb.textbox(0.49, 2.15, 9.8, 0.34, "Tom turns plain-language complaints, error codes, and photos into verified fixes using RAG.", size_pt=12, color=MUTED)
+    sb.textbox(0.49, 2.15, 9.8, 0.34, "Celeronova turns plain-language complaints, error codes, and photos into verified fixes using RAG.", size_pt=12, color=MUTED)
     sb.card(
         0.49, 2.68, 4.72, 2.65,
         "Generic Chatbot (Memory Only)",
@@ -462,7 +462,7 @@ def build_content_slides(eval_data: dict) -> list[str]:
     )
     sb.card(
         5.62, 2.68, 4.72, 2.65,
-        "Tom v7.0 (Universal RAG + OCR)",
+        "Celeronova v7.0 (Universal RAG + OCR)",
         [
             "Accepts plain English, exact error codes, or Camera/Gallery photos.",
             "Resolves 27 brand/chip profiles + 62 step-by-step fix tutorials.",
@@ -470,15 +470,15 @@ def build_content_slides(eval_data: dict) -> list[str]:
             "Cites doc ID, section & page with honest confidence gating.",
             "Auto-generates a Technician Handoff Card when out of hand.",
         ],
-        fill=OK_BG, border="A7F3D0", accent_top=OK_FG, title_color=OK_FG, kicker="With Tom", body_size=10.0,
+        fill=OK_BG, border="A7F3D0", accent_top=OK_FG, title_color=OK_FG, kicker="With Celeronova", body_size=10.0,
     )
     sb.banner(
         0.49, 5.62, 9.85, 1.02,
         "Core idea in one sentence",
-        "Customers struggle to troubleshoot their devices and manuals are hard to search. Tom takes a problem in plain words, an error code, or a camera photo, retrieves the relevant guide, and walks users safely to a fix — or hands off to a technician.",
+        "Customers struggle to troubleshoot their devices and manuals are hard to search. Celeronova takes a problem in plain words, an error code, or a camera photo, retrieves the relevant guide, and walks users safely to a fix — or hands off to a technician.",
         fill=BLUE_SOFT, border=BLUE_BORDER, label_color=BLUE,
     )
-    slides.append(make_content_slide("01", "1.2", "The Idea: Meet Tom", "Source-Backed Fixes for Any Device", sb))
+    slides.append(make_content_slide("01", "1.2", "The Idea: Meet Celeronova", "Source-Backed Fixes for Any Device", sb))
 
     # 5 — 1.3 Target Users & Universal Scope
     sb = ShapeBuilder()
@@ -543,7 +543,7 @@ def build_content_slides(eval_data: dict) -> list[str]:
         col = i % 3
         row = i // 3
         sb.card(0.49 + col * 3.36, 4.56 + row * 1.06, 3.13, 0.94, ft, fb, fill=CARD_BG, border=BORDER, title_size=10.5, body_size=9.1)
-    slides.append(make_content_slide("02", "2.1", "User Journey & Features", "How Tom Helps Across Any Device", sb))
+    slides.append(make_content_slide("02", "2.1", "User Journey & Features", "How Celeronova Helps Across Any Device", sb))
 
     # 7 — 2.2 Inside RAG
     sb = ShapeBuilder()
@@ -563,8 +563,8 @@ def build_content_slides(eval_data: dict) -> list[str]:
 
     sb.banner(
         0.49, 5.30, 9.85, 1.28,
-        "How Tom handles unknown brands honestly",
-        "Example — User enters \"Dell XPS 15\" + \"Black screen on boot, plugged in not charging\":  Tom resolves Dell XPS 15 → [laptop] general-laptop → GEN-LAP-PWR (p.20, 90% match, BM25 1.00 · TF-IDF 0.35 · boost +0.35). It explicitly states it is using the verified Laptop/PC General Guide rather than pretending to have read a proprietary Dell PDF.",
+        "How Celeronova handles unknown brands honestly",
+        "Example — User enters \"Dell XPS 15\" + \"Black screen on boot, plugged in not charging\":  Celeronova resolves Dell XPS 15 → [laptop] general-laptop → GEN-LAP-PWR (p.20, 90% match, BM25 1.00 · TF-IDF 0.35 · boost +0.35). It explicitly states it is using the verified Laptop/PC General Guide rather than pretending to have read a proprietary Dell PDF.",
         fill=CARD_BG, border=BORDER, label_color=BLUE_DEEP,
     )
     slides.append(make_content_slide("02", "2.2", "Inside RAG", "Where Is the AI? Universal RAG Pipeline", sb))
@@ -634,7 +634,7 @@ def build_content_slides(eval_data: dict) -> list[str]:
     sb.banner(
         0.49, 5.68, 9.85, 0.90,
         "Verified source & disclaimer rule",
-        "Tom never invents support phone numbers, warranty promises, or service addresses. Hazardous appliance/electrical cases advise isolating power safely and calling a licensed professional or emergency services.",
+        "Celeronova never invents support phone numbers, warranty promises, or service addresses. Hazardous appliance/electrical cases advise isolating power safely and calling a licensed professional or emergency services.",
         fill=BLUE_SOFT, border=BLUE_BORDER, label_color=BLUE,
     )
     slides.append(make_content_slide("03", "3.1", "Trust & Safety", "Universal Safety Guardrails Built Into Code", sb))
@@ -736,7 +736,7 @@ def build_content_slides(eval_data: dict) -> list[str]:
         ["API cost or Wi-Fi outage", "100% offline hybrid RAG (<7 ms avg) + browser Tesseract.js OCR; Gemini API is optional."],
         ["Overpromising / hazards", "Explicit student prototype — blocks unsafe DIY & auto-generates Technician Handoff Card."],
     ]
-    sb.table(0.49, 2.68, 9.85, 3.60, ["Risk", "How Tom Controls It"], risks, [0.30, 0.70], font_pt=10.2)
+    sb.table(0.49, 2.68, 9.85, 3.60, ["Risk", "How Celeronova Controls It"], risks, [0.30, 0.70], font_pt=10.2)
     sb.textbox(0.49, 6.40, 9.85, 0.30, "Future scope: multilingual Hindi support, PDF auto-ingestion pipeline, dense vector embeddings (FAISS/Chroma), and real user testing.", size_pt=9.6, color=MUTED)
     slides.append(make_content_slide("03", "3.4", "Risks & Roadmap", "Main Risks — And How We Control Them", sb))
 
@@ -793,10 +793,10 @@ def main() -> None:
         core_xml = zin.read("docProps/core.xml").decode("utf-8")
 
         # Update footer project name inside slideLayout4
-        layout4_xml = layout4_xml.replace(">Project Name<", ">Tom — RAG Support Assistant<")
+        layout4_xml = layout4_xml.replace(">Project Name<", ">Celeronova — RAG Support Assistant<")
 
         # Update document title in core.xml
-        core_xml = re.sub(r"<dc:title>.*?</dc:title>", "<dc:title>Tom — RAG Device Support Assistant (SIC 2.0-17)</dc:title>", core_xml)
+        core_xml = re.sub(r"<dc:title>.*?</dc:title>", "<dc:title>Celeronova — RAG Device Support Assistant (SIC 2.0-17)</dc:title>", core_xml)
 
         # Strip old slide entries from presentation.xml.rels
         pres_rels = re.sub(

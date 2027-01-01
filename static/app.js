@@ -409,7 +409,7 @@
     const topDoc = data.detected_error_code || (data.citations && data.citations[0] ? data.citations[0].doc_id : "");
 
     el.innerHTML = `
-      <div class="msg-avatar">T</div>
+      <div class="msg-avatar">C</div>
       <div class="msg-body status-${esc(data.status)}">
         <span class="status-tag tag-${esc(data.status)}">${esc(badgeText(data))}</span>
         <div class="msg-prose">${fmtText(data.answer_intro)}</div>
@@ -453,7 +453,7 @@
     });
 
     el.querySelectorAll(".followup-chip").forEach((chip) => {
-      chip.addEventListener("click", () => askTom(chip.dataset.fu, ""));
+      chip.addEventListener("click", () => askCeleronova(chip.dataset.fu, ""));
     });
 
     el.querySelectorAll(".fb-btn").forEach((btn) => {
@@ -616,7 +616,7 @@
     };
   }
 
-  async function askTom(query, explicitCustom) {
+  async function askCeleronova(query, explicitCustom) {
     const customName = explicitCustom !== undefined ? explicitCustom : customDeviceInput.value.trim();
     const fileToSend = pendingFile;
     const urlToShow = pendingDataUrl;
@@ -651,7 +651,7 @@
       if (fileToSend && urlToShow && data.ocr_info && (data.ocr_info.status === "unavailable" || data.ocr_info.status === "empty")) {
         statusNote = document.createElement("div");
         statusNote.className = "msg msg-assistant";
-        statusNote.innerHTML = `<div class="msg-avatar">T</div><div class="msg-body"><p class="msg-intro">Reading text from your photo right on your device… (first scan takes a couple seconds)</p></div>`;
+        statusNote.innerHTML = `<div class="msg-avatar">C</div><div class="msg-body"><p class="msg-intro">Reading text from your photo right on your device… (first scan takes a couple seconds)</p></div>`;
         chatFeed.appendChild(statusNote);
         scrollFeed();
         try {
@@ -693,7 +693,7 @@
     e.preventDefault();
     const q = chatInput.value.trim();
     if (!q && !pendingFile) return;
-    askTom(q);
+    askCeleronova(q);
   });
 
   btnClear.addEventListener("click", async () => {
@@ -709,7 +709,7 @@
     clearAttachment();
     chatFeed.innerHTML = `
       <div class="msg msg-assistant">
-        <div class="msg-avatar">T</div>
+        <div class="msg-avatar">C</div>
         <div class="msg-body">
           <p class="msg-intro">New chat started. Describe your problem in plain words, enter an error code, or attach/paste a screenshot of the error!</p>
         </div>

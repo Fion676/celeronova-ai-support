@@ -1,5 +1,5 @@
 """
-Tom v6.0 — Offline Image OCR & Preprocessing Module
+Celeronova v6.0 — Offline Image OCR & Preprocessing Module
 Reads screenshots, phone/laptop error screens, BSODs, and glowing appliance LED displays
 using Pillow preprocessing + Tesseract 5 OCR (100% offline, zero API cost).
 Also prepares base64 payloads for live Gemini 2.0 Flash Vision when GEMINI_API_KEY is set.

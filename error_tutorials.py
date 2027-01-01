@@ -1,5 +1,5 @@
 """
-Tom v5.0 — Comprehensive Error-Code & Issue Tutorial Library (50+ Real Errors)
+Celeronova v5.0 — Comprehensive Error-Code & Issue Tutorial Library (50+ Real Errors)
 Covers:
   - Washing Machines & Dishwashers (LG, Samsung, Bosch/Siemens, Whirlpool/IFB/Haier)
   - Air Conditioners & Refrigerators (Daikin, LG, Samsung, Voltas, Blue Star)

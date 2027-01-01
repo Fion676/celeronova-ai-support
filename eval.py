@@ -1,5 +1,5 @@
 """
-Tom v5.0 — Comprehensive 70-Case Evaluation Suite
+Celeronova v5.0 — Comprehensive 70-Case Evaluation Suite
 Tests all phone brands/typos, gaming laptops, AMD/NVIDIA/Intel chips, Windows/macOS,
 42 structured error-code tutorials (60+ aliases across appliances, PCs, Mac, phones, TV, web),
 multi-turn tutorial counter-questions (tools, time, verify, data safety, explain, didn't work),
@@ -12,7 +12,7 @@ import json
 from pathlib import Path
 from typing import Any, Dict, List
 
-from rag_engine import TomRAGEngine
+from rag_engine import CeleronovaRAGEngine
 
 
 TESTS: List[Dict[str, Any]] = [
@@ -124,7 +124,7 @@ TESTS: List[Dict[str, Any]] = [
 
 
 def run_evaluation(save_json: bool = True) -> Dict[str, Any]:
-    engine = TomRAGEngine()
+    engine = CeleronovaRAGEngine()
     rows = []
     latencies = []
 
@@ -247,7 +247,7 @@ def run_evaluation(save_json: bool = True) -> Dict[str, Any]:
 
 if __name__ == "__main__":
     r = run_evaluation(save_json=True)
-    print(f"Tom v7.0 Niche + Counter-Q + Technician Handoff Eval: {r['total_passed']}/{r['total_cases']} passed ({r['overall_accuracy_pct']}%) | avg {r['avg_latency_ms']} ms")
+    print(f"Celeronova v7.0 Niche + Counter-Q + Technician Handoff Eval: {r['total_passed']}/{r['total_cases']} passed ({r['overall_accuracy_pct']}%) | avg {r['avg_latency_ms']} ms")
     for c, s in r["categories"].items():
         print(f"  - {c:20s}: {s['passed']}/{s['total']} ({s['accuracy_pct']}%)")
     for f in [x for x in r["cases"] if not x["passed"]]:

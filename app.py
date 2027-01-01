@@ -1,5 +1,5 @@
 """
-Tom — FastAPI Backend & SQLite Feedback Store (v2.0 Universal Multi-Device)
+Celeronova — FastAPI Backend & SQLite Feedback Store (v2.0 Universal Multi-Device)
 SIC 2.0-17 AI Product Support Assistant Prototype
 """
 
@@ -18,7 +18,7 @@ from pydantic import BaseModel, Field
 
 from eval import run_evaluation
 from image_ocr import extract_text_from_image, tesseract_available
-from rag_engine import TomRAGEngine
+from rag_engine import CeleronovaRAGEngine
 
 BASE_DIR = Path(__file__).resolve().parent
 DATA_DIR = BASE_DIR / "data"
@@ -32,12 +32,12 @@ from brand_knowledge import BRAND_PROFILES
 from error_tutorials import ERROR_ALIASES, ERROR_TUTORIALS
 
 app = FastAPI(
-    title="Tom — On-Demand Universal Device AI (RAG + Vision/OCR)",
+    title="Celeronova — On-Demand Universal Device AI (RAG + Vision/OCR)",
     description="SIC 2.0-17 AI Capstone v7.0: 62 tutorials incl. recent & niche bugs, proactive counter-questions, and smart Technician Handoff.",
     version="7.0.0",
 )
 
-engine = TomRAGEngine()
+engine = CeleronovaRAGEngine()
 
 _fs_client = None
 _fs_db_id = "tom-support-db"

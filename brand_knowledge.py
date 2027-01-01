@@ -1,5 +1,5 @@
 """
-Tom v4.0 — Universal Brand, Chip, OS, Appliance & Error-Code Profiles
+Celeronova v4.0 — Universal Brand, Chip, OS, Appliance & Error-Code Profiles
 Used by the hybrid RAG engine to tailor answers for ANY device brand,
 gaming laptop, GPU/CPU chip, OS, phone, or washing machine — even offline!
 """

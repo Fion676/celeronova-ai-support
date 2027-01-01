@@ -1,5 +1,5 @@
 """
-Tom v4.0 — True On-Demand Universal Device AI + Hybrid RAG Engine
+Celeronova v4.0 — True On-Demand Universal Device AI + Hybrid RAG Engine
 SIC 2.0-17 AI Product Support Assistant
 
 Architecture:
@@ -229,7 +229,7 @@ class ConversationSession:
         }
 
 
-class TomRAGEngine:
+class CeleronovaRAGEngine:
     def __init__(self, kb_path: Optional[str] = None):
         base_dir = Path(__file__).resolve().parent
         self.kb_path = Path(kb_path) if kb_path else base_dir / "knowledge_base.json"
@@ -248,7 +248,7 @@ class TomRAGEngine:
 
     @property
     def live_llm_ready(self) -> bool:
-        return bool(os.getenv("GEMINI_API_KEY") and os.getenv("TOM_USE_LLM", "1") != "0")
+        return bool(os.getenv("GEMINI_API_KEY") and os.getenv("CELERONOVA_USE_LLM", "1") != "0")
 
     def get_or_create_session(self, session_id: Optional[str]) -> ConversationSession:
         sid = (session_id or "").strip() or f"s-{uuid.uuid4().hex[:10]}"
@@ -841,7 +841,7 @@ class TomRAGEngine:
             "device": dev,
             "issue": issue_label,
             "steps_tried": tried_count,
-            "what_to_tell_tech": f"Visit an authorized {brand_hint} service center (check their official regional site — Tom never invents prices or phone numbers) and share this summary.",
+            "what_to_tell_tech": f"Visit an authorized {brand_hint} service center (check their official regional site — Celeronova never invents prices or phone numbers) and share this summary.",
             "copy_summary": "\n".join(summary_lines),
         }
 
@@ -913,7 +913,7 @@ class TomRAGEngine:
             recent = "\n".join(f"{m['role'].upper()}: {m['text']}" for m in history[-8:])
 
             prompt = (
-                "You are Tom, an expert, friendly, Gemini-style AI troubleshooting assistant for ANY device on earth. "
+                "You are Celeronova, an expert, friendly, Gemini-style AI troubleshooting assistant for ANY device on earth. "
                 "Whether the user knows the error code or describes the issue in plain everyday English (or attaches a photo/screenshot), "
                 "give a practical step-by-step fix tutorial with tools, time, data risk, clear numbered steps, how to verify, and when to stop.\n"
                 "Never give hazardous DIY instructions (no prying sealed batteries, internal wiring, gas/refrigerant, high-voltage TV repairs, rice/hair dryers for spills). "
@@ -1151,7 +1151,7 @@ class TomRAGEngine:
                 [],
                 ["How do I back up my files before taking it in?", "How much does repair cost?"] if high_urg else ["Didn't work — next step", "How do I back up my files before taking it in?", "That fixed it!"],
                 escalate=True,
-                esc_note="Tom never fabricates prices, warranty promises, or phone numbers.",
+                esc_note="Celeronova never fabricates prices, warranty promises, or phone numbers.",
                 technician_handoff=handoff,
             )
 
@@ -1232,7 +1232,7 @@ class TomRAGEngine:
                 ],
                 ["How do I back up my files before taking it in?", "Will I lose my data?", "Didn't work — next step"],
                 escalate=True,
-                esc_note="Tom never fabricates prices, warranty terms, or phone numbers.",
+                esc_note="Celeronova never fabricates prices, warranty terms, or phone numbers.",
                 technician_handoff=handoff,
             )
 
@@ -1460,7 +1460,7 @@ class TomRAGEngine:
                 "detected_brands": [b["name"] for b in brands],
                 "answer_intro": "That question looks outside device troubleshooting! I'm built specifically to help with phones, laptops, gaming PCs, chips/OS (AMD, NVIDIA, Windows, macOS), audio, TVs, and home appliances — what device issue can I help you fix?",
                 "steps": [],
-                "tip": "Staying scoped to device support keeps Tom accurate and honest.",
+                "tip": "Staying scoped to device support keeps Celeronova accurate and honest.",
                 "citations": [],
                 "suggested_followups": [],
                 "escalate": False,

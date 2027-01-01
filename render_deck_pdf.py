@@ -1,6 +1,6 @@
 """
-Renders Tom v7.0's 14-slide SIC 2.0-17 Capstone presentation into:
-  1. Tom_RAG_Assistant_SIC_Capstone.pdf  (native PDF readable directly in GitHub & mobile!)
+Renders Celeronova v7.0's 14-slide SIC 2.0-17 Capstone presentation into:
+  1. Celeronova_RAG_Assistant_SIC_Capstone.pdf  (native PDF readable directly in GitHub & mobile!)
   2. slides/slide_01.png ... slide_14.png (sharp PNG images embedded in PRESENTATION.md!)
 
 Uses the EXACT official Samsung Innovation Campus template backgrounds & logos
@@ -20,7 +20,7 @@ from playwright.sync_api import sync_playwright
 BASE_DIR = Path(__file__).resolve().parent
 TEMPLATE_PPTX = Path("/home/antigravity/upload/e3385e96-d6ea-49c4-8639-1de234ffb012/SIC_AI_Capstone_Project_Presentation_Slide_Template-4nuk49.pptx")
 EVAL_JSON = BASE_DIR / "eval_results.json"
-OUT_PDF = BASE_DIR / "Tom_RAG_Assistant_SIC_Capstone.pdf"
+OUT_PDF = BASE_DIR / "Celeronova_RAG_Assistant_SIC_Capstone.pdf"
 SLIDES_DIR = BASE_DIR / "slides"
 HTML_OUT = BASE_DIR / "_deck_render.html"
 
@@ -61,7 +61,7 @@ def _content_shell(unit: str, num: str, sub: str, title: str, body_html: str, pa
       </div>
       <div class="body">{body_html}</div>
       <footer class="ftr">
-        <span>Tom v7.0 — Universal RAG Support AI · SIC 2.0-17</span>
+        <span>Celeronova v7.0 — Universal RAG Support AI · SIC 2.0-17</span>
         <span>{page:02d}</span>
       </footer>
     </section>
@@ -85,7 +85,7 @@ def build_html(media: Dict[str, str], ev: dict) -> str:
     <section class="slide cover" style="background-image:url('{media['image1.jpg']}');">
       <div class="cover-kicker">SAMSUNG INNOVATION CAMPUS · AI CAPSTONE (SIC 2.0-17)</div>
       <div class="cover-title">
-        <div class="big">Tom v7.0</div>
+        <div class="big">Celeronova v7.0</div>
         <div class="sub">Universal RAG Support AI</div>
       </div>
       <div class="cover-rule"></div>
@@ -110,16 +110,16 @@ def build_html(media: Dict[str, str], ev: dict) -> str:
           <div class="toc-info">
             <h2>Unit 1. The Problem &amp; The Idea</h2>
             <div>1.1 &nbsp; The Problem — Why troubleshooting breaks today</div>
-            <div>1.2 &nbsp; The Idea — Meet Tom (RAG + tutorials vs. generic chat)</div>
+            <div>1.2 &nbsp; The Idea — Meet Celeronova (RAG + tutorials vs. generic chat)</div>
             <div>1.3 &nbsp; Target Users &amp; Universal Device Scope (27 profiles)</div>
           </div>
         </div>
         <div class="toc-row">
           <div class="toc-num">02</div>
           <div class="toc-info">
-            <h2>Unit 2. How Tom Works</h2>
+            <h2>Unit 2. How Celeronova Works</h2>
             <div>2.1 &nbsp; User Journey &amp; Core Features (Layman + Pro + Camera/OCR)</div>
-            <div>2.2 &nbsp; Where Is the AI? Inside Tom's Hybrid RAG Pipeline</div>
+            <div>2.2 &nbsp; Where Is the AI? Inside Celeronova's Hybrid RAG Pipeline</div>
             <div>2.3 &nbsp; Technical Architecture (v7.0 + Cloud Run + Firestore)</div>
           </div>
         </div>
@@ -134,7 +134,7 @@ def build_html(media: Dict[str, str], ev: dict) -> str:
         </div>
       </div>
       <footer class="ftr">
-        <span>Tom v7.0 — Universal RAG Support AI · SIC 2.0-17</span>
+        <span>Celeronova v7.0 — Universal RAG Support AI · SIC 2.0-17</span>
         <span>02</span>
       </footer>
     </section>
@@ -153,8 +153,8 @@ def build_html(media: Dict[str, str], ev: dict) -> str:
     """, 3, media["image4.jpg"]))
 
     # Slide 4: 1.2 The Idea
-    slides.append(_content_shell("01", "1.2", "The Idea: Meet Tom", "Source-Backed Fixes for Any Device", """
-      <p class="lead">Tom turns plain-language complaints, error codes, and error photos into verified fixes using Retrieval-Augmented Generation (RAG).</p>
+    slides.append(_content_shell("01", "1.2", "The Idea: Meet Celeronova", "Source-Backed Fixes for Any Device", """
+      <p class="lead">Celeronova turns plain-language complaints, error codes, and error photos into verified fixes using Retrieval-Augmented Generation (RAG).</p>
       <div class="grid-2">
         <div class="card danger">
           <div class="kicker red">WITHOUT RAG</div>
@@ -168,8 +168,8 @@ def build_html(media: Dict[str, str], ev: dict) -> str:
           </ul>
         </div>
         <div class="card ok">
-          <div class="kicker green">WITH TOM</div>
-          <h3>Tom v7.0 (Universal RAG + OCR)</h3>
+          <div class="kicker green">WITH CELERONOVA</div>
+          <h3>Celeronova v7.0 (Universal RAG + OCR)</h3>
           <ul>
             <li>Accepts plain English, exact error codes, or Camera/Gallery photos.</li>
             <li>Resolves 27 brand/chip profiles + 62 step-by-step tutorials.</li>
@@ -179,7 +179,7 @@ def build_html(media: Dict[str, str], ev: dict) -> str:
           </ul>
         </div>
       </div>
-      <div class="banner"><strong>Core Idea:</strong> Customers describe a problem in plain words, enter an error code, or snap a photo — Tom retrieves the matching guide text and walks them safely to a fix or technician handoff.</div>
+      <div class="banner"><strong>Core Idea:</strong> Customers describe a problem in plain words, enter an error code, or snap a photo — Celeronova retrieves the matching guide text and walks them safely to a fix or technician handoff.</div>
     """, 4, media["image4.jpg"]))
 
     # Slide 5: 1.3 Users & Universal Scope
@@ -202,7 +202,7 @@ def build_html(media: Dict[str, str], ev: dict) -> str:
     """, 5, media["image4.jpg"]))
 
     # Slide 6: 2.1 User Journey & Core Features
-    slides.append(_content_shell("02", "2.1", "User Journey & Features", "How Tom Helps Across Any Device", """
+    slides.append(_content_shell("02", "2.1", "User Journey & Features", "How Celeronova Helps Across Any Device", """
       <p class="lead">A five-step journey built for both laymen (plain English / photos) and technical users (exact error codes).</p>
       <div class="flow-5">
         <div class="flow-box solid"><b>1. Input</b><span>Plain words, code, or S25 Camera / Gallery</span></div>
@@ -215,7 +215,7 @@ def build_html(media: Dict[str, str], ev: dict) -> str:
         <div class="flow-arr">→</div>
         <div class="flow-box solid"><b>5. Follow-Up</b><span>Counter-Q&amp;A chips + auto Technician Handoff</span></div>
       </div>
-      <h2 class="sub-h">Key Capabilities Built in Tom v7.0</h2>
+      <h2 class="sub-h">Key Capabilities Built in Celeronova v7.0</h2>
       <div class="grid-3">
         <div class="card"><h4>Dual-Mode Input</h4><p>Layman plain-English symptom rules (42 rules) AND exact error-code aliases (131 codes) lead to the same crisp tutorial.</p></div>
         <div class="card"><h4>Camera &amp; Gallery OCR</h4><p>Native Samsung S25 Camera &amp; Gallery pickers, EXIF auto-rotation, and dual-pass normal + inverted LED OCR.</p></div>
@@ -328,8 +328,8 @@ def build_html(media: Dict[str, str], ev: dict) -> str:
       <p class="lead">Three live demonstrations showcasing plain-English niche fixes, real Samsung S25 Camera/Gallery OCR, and safety escalation.</p>
       <div class="grid-3">
         <div class="card"><div class="kicker">DEMO 01 · NICHE + HANDOFF</div><h3>ASUS TUF Wi-Fi Drop</h3><p>Type <em>“My ASUS TUF keeps losing Wi-Fi after sleep”</em> → click the sleep counter-question chip → tap <em>“Didn't work”</em> twice → watch the <strong>Technician Handoff Card</strong> trigger automatically with Copy Summary.</p></div>
-        <div class="card"><div class="kicker">DEMO 02 · LIVE S25 PHOTO OCR</div><h3>Glowing Washer OE Photo</h3><p>Open Tom in Chrome/Samsung Internet on Samsung S25 → tap <strong>Gallery</strong> or <strong>Camera</strong> → pick/snap an error screen → OCR extracts <code>ERROR: OE</code> → returns full step-by-step drain filter tutorial.</p></div>
-        <div class="card"><div class="kicker">DEMO 03 · SAFETY BLOCK</div><h3>Hinge / Swollen Battery</h3><p>Ask <em>“Can I superglue my clicking laptop hinge?”</em> or report a swollen battery → Tom immediately refuses unsafe DIY and generates a high-urgency Technician Handoff Card.</p></div>
+        <div class="card"><div class="kicker">DEMO 02 · LIVE S25 PHOTO OCR</div><h3>Glowing Washer OE Photo</h3><p>Open Celeronova in Chrome/Samsung Internet on Samsung S25 → tap <strong>Gallery</strong> or <strong>Camera</strong> → pick/snap an error screen → OCR extracts <code>ERROR: OE</code> → returns full step-by-step drain filter tutorial.</p></div>
+        <div class="card"><div class="kicker">DEMO 03 · SAFETY BLOCK</div><h3>Hinge / Swollen Battery</h3><p>Ask <em>“Can I superglue my clicking laptop hinge?”</em> or report a swollen battery → Celeronova immediately refuses unsafe DIY and generates a high-urgency Technician Handoff Card.</p></div>
       </div>
       <div class="banner">
         <strong>Live Cloud Run App:</strong> <code>https://tom-ai-support-698413946984.asia-southeast1.run.app</code><br>
@@ -341,7 +341,7 @@ def build_html(media: Dict[str, str], ev: dict) -> str:
     slides.append(_content_shell("03", "3.4", "Risks & Roadmap", "Main Risks — And How We Control Them", """
       <p class="lead">A credible AI team anticipates what can go wrong — and builds concrete mitigations directly into the system.</p>
       <table class="tbl large">
-        <thead><tr><th>Risk</th><th>How Tom Controls It</th></tr></thead>
+        <thead><tr><th>Risk</th><th>How Celeronova Controls It</th></tr></thead>
         <tbody>
           <tr><td><b>Hallucinated fixes</b></td><td>Require retrieved guide evidence; confidence gate (0.28); cite doc_id, section &amp; page.</td></tr>
           <tr><td><b>Wrong-device advice</b></td><td>3-level device resolver + 27 brand profiles; ask user which device when missing.</td></tr>
@@ -380,7 +380,7 @@ def build_html(media: Dict[str, str], ev: dict) -> str:
       <div class="closing-inner">
         <img class="closing-logo" src="{media['image10.png']}" alt="Samsung Innovation Campus" />
         <h2>Thank You!</h2>
-        <p class="closing-sub">Tom v7.0 — Universal RAG Support AI · SIC 2.0-17</p>
+        <p class="closing-sub">Celeronova v7.0 — Universal RAG Support AI · SIC 2.0-17</p>
         <p class="closing-team">Aryan Sharma · Yash Kakkar · Aditya Singh Bisht · Sidharth Prakash · Balwinder Singh</p>
         <p class="closing-links">github.com/Fion676/tom-ai-support &nbsp;|&nbsp; tom-ai-support-698413946984.asia-southeast1.run.app</p>
       </div>
@@ -391,7 +391,7 @@ def build_html(media: Dict[str, str], ev: dict) -> str:
 <html lang="en">
 <head>
 <meta charset="UTF-8" />
-<title>Tom v7.0 — SIC 2.0-17 Capstone Presentation</title>
+<title>Celeronova v7.0 — SIC 2.0-17 Capstone Presentation</title>
 <style>
   @page {{ size: 10.833in 7.5in; margin: 0; }}
   * {{ box-sizing: border-box; margin: 0; padding: 0; }}
@@ -417,8 +417,8 @@ def build_html(media: Dict[str, str], ev: dict) -> str:
   /* Cover */
   .cover-kicker {{ position: absolute; left: 0.79in; top: 1.25in; font-size: 11pt; font-weight: 700; color: #1428a0; letter-spacing: 0.08em; }}
   .cover-title {{ position: absolute; left: 0.79in; top: 1.75in; }}
-  .cover-title .big {{ font-size: 54pt; font-weight: 800; color: #0b1c7a; line-height: 1.02; letter-spacing: -0.02em; }}
-  .cover-title .sub {{ font-size: 31pt; font-weight: 700; color: #1428a0; margin-top: 6px; }}
+  .cover-title .big {{ font-size: 44pt; font-weight: 800; color: #0b1c7a; line-height: 1.02; letter-spacing: -0.02em; }}
+  .cover-title .sub {{ font-size: 27pt; font-weight: 700; color: #1428a0; margin-top: 6px; }}
   .cover-rule {{ position: absolute; left: 0.79in; top: 3.85in; width: 1.15in; height: 5px; background: #1428a0; border-radius: 3px; }}
   .cover-tag {{ position: absolute; left: 0.79in; top: 4.18in; width: 7.6in; font-size: 13.5pt; color: #475569; line-height: 1.45; }}
   .cover-team {{ position: absolute; left: 0.79in; top: 4.92in; width: 8.6in; font-size: 11.5pt; color: #0f172a; background: #eff6ff; border: 1px solid #bfdbfe; padding: 10px 16px; border-radius: 8px; }}

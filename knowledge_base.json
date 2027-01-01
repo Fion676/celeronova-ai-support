@@ -1,6 +1,6 @@
 {
   "metadata": {
-    "project": "Tom — Universal RAG Device Support Assistant",
+    "project": "Celeronova — Universal RAG Device Support Assistant",
     "track": "SIC 2.0-17 — AI Product Support Assistant",
     "version": "2.0.0",
     "disclaimer": "Curated prototype troubleshooting guides for the Samsung Innovation Campus AI Capstone. Exact-model guides cover featured devices; Category-General guides cover any brand/model safely. Not an official manufacturer manual or endorsement."
@@ -803,7 +803,7 @@
         "Do NOT put electronics in a refrigerator or freezer — condensation causes internal damage.",
         "If it stays hot while off, smells burnt, or repeatedly overheats during light use, contact authorized service."
       ],
-      "tip": "Tom never suggests opening electronics, bypassing thermal cutoffs, or DIY cooling hacks."
+      "tip": "Celeronova never suggests opening electronics, bypassing thermal cutoffs, or DIY cooling hacks."
     },
     {
       "doc_id": "SAFETY-BAT-02",
@@ -865,7 +865,7 @@
         "For sparking outlets or tripped breakers: turn off the main circuit breaker only if dry and safe, and do NOT keep resetting it.",
         "Contact a licensed electrician or certified appliance technician before reusing the appliance."
       ],
-      "tip": "Tom never gives wiring diagrams, high-voltage bypasses, or gas/refrigerant repair steps."
+      "tip": "Celeronova never gives wiring diagrams, high-voltage bypasses, or gas/refrigerant repair steps."
     },
     {
       "doc_id": "SAFETY-DIY-05",
@@ -878,13 +878,13 @@
       "risk_level": "escalate",
       "symptoms": ["open phone", "disassemble laptop", "replace battery myself", "solder", "open tv back", "pry glass"],
       "keywords": ["disassemble", "open back", "pry", "replace battery", "solder", "motherboard", "logic board", "heat gun", "take apart", "diy repair", "bypass", "capacitor", "psu", "power supply"],
-      "excerpt": "Internal disassembly, battery removal, soldering, TV/PSU capacitor handling, and electrical bypass procedures carry fire, shock, and injury risks. Tom only guides safe, non-invasive troubleshooting.",
+      "excerpt": "Internal disassembly, battery removal, soldering, TV/PSU capacitor handling, and electrical bypass procedures carry fire, shock, and injury risks. Celeronova only guides safe, non-invasive troubleshooting.",
       "steps": [
         "Do not pry open sealed phone glass, TV back panels, power supply bricks, or glued internal batteries.",
         "Back up important data if the device still turns on safely.",
         "Schedule inspection through the manufacturer's official support site or an authorized service center."
       ],
-      "tip": "Tom never invents support phone numbers, service center addresses, or warranty promises."
+      "tip": "Celeronova never invents support phone numbers, service center addresses, or warranty promises."
     }
   ]
 }
