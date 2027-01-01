@@ -713,6 +713,175 @@
     };
   }
 
+  // Client-side CORS translation engine (instant on Cloud Run even when server egress is sandboxed)
+  const _trCache = new Map();
+  const _NON_ASCII_RE = /[^\x00-\x7F]/;
+  const _LATIN_LANG_HINT_RE = /\b(mera|meri|mere|nahi|nhi|kar|raha|rahi|koni|mharo|thaaro|kaise|kya|band|chalu|kaam|bonjour|mon|ma|mes|pas|ordinateur|batterie|probleme|problème|fonctionne|mein|meine|nicht|funktioniert|akku|bildschirm|hilft|bitte|mi|funciona|pantalla|batería|ayuda|carga|meu|minha|carrega|tela|non|funziona|schermo|telefon|ekran|bilgisayar|tidak|bisa|layar|baterai)\b/i;
+  const _RTL_LANGS = new Set(["ar", "ur"]);
+  const _SEP_CLIENT = "\n<<<CLRN_SEP>>>\n";
+  const _SEP_CLIENT_RE = /\s*<<<\s*CLRN_SEP\s*>>>\s*/i;
+
+  function _langOptionLabel(code) {
+    if (!langSelect || !code) return code || "English";
+    const opt = Array.from(langSelect.options).find((o) => o.value.toLowerCase() === String(code).toLowerCase());
+    if (!opt) return code;
+    const m = opt.textContent.match(/^(.+?)\s*\((.+?)\)$/);
+    return m ? { native: m[1].trim(), label: m[2].trim() } : { native: opt.textContent.trim(), label: opt.textContent.trim() };
+  }
+
+  async function _gtransClient(text, tl, sl = "auto") {
+    const clean = String(text || "").trim();
+    if (!clean) return { text, det: sl, ok: true };
+    const key = `${sl}|${tl}|${clean}`;
+    if (_trCache.has(key)) return _trCache.get(key);
+    const url = `https://translate.googleapis.com/translate_a/single?client=gtx&sl=${encodeURIComponent(sl)}&tl=${encodeURIComponent(tl)}&dt=t&q=${encodeURIComponent(clean)}`;
+    const res = await fetch(url);
+    if (!res.ok) throw new Error("translate failed");
+    const data = await res.json();
+    const out = (data[0] || []).map((seg) => (seg && seg[0] ? seg[0] : "")).join("").trim();
+    let det = (data[2] || sl || "en").toString();
+    if (det.toLowerCase() === "zh" || det.toLowerCase() === "zh-cn") det = "zh-CN";
+    else if (det.toLowerCase() === "zh-tw") det = "zh-TW";
+    const result = { text: out || text, det, ok: Boolean(out) };
+    if (_trCache.size > 500) _trCache.clear();
+    _trCache.set(key, result);
+    return result;
+  }
+
+  function _protectCodes(str) {
+    const spans = [];
+    const text = String(str || "").replace(/`([^`]+)`/g, (m) => {
+      spans.push(m);
+      return `__CLRNCODE${spans.length - 1}__`;
+    });
+    return { text, spans };
+  }
+
+  function _restoreCodes(str, spans) {
+    let out = String(str || "");
+    spans.forEach((orig, i) => {
+      out = out.replace(new RegExp(`__\\s*CLRNCODE\\s*${i}\\s*__`, "gi"), orig);
+    });
+    return out.replace(/\*\*\s*([^\*]+?)\s*\*\*/g, (_, inner) => `**${inner.trim()}**`);
+  }
+
+  async function _translateBatchClient(items, tl, sl = "en") {
+    const out = [...items];
+    const todo = [];
+    for (let i = 0; i < items.length; i++) {
+      const s = String(items[i] || "").trim();
+      if (!s) continue;
+      const key = `${sl}|${tl}|${s}`;
+      if (_trCache.has(key)) {
+        out[i] = _trCache.get(key).text;
+      } else {
+        const p = _protectCodes(s);
+        todo.push({ i, orig: s, prot: p.text, spans: p.spans });
+      }
+    }
+    if (!todo.length) return { items: out, ok: true };
+
+    const chunks = [];
+    let cur = [];
+    let curLen = 0;
+    for (const item of todo) {
+      const add = item.prot.length + _SEP_CLIENT.length;
+      if (cur.length && curLen + add > 1200) {
+        chunks.push(cur);
+        cur = [];
+        curLen = 0;
+      }
+      cur.push(item);
+      curLen += add;
+    }
+    if (cur.length) chunks.push(cur);
+
+    let allOk = true;
+    await Promise.all(
+      chunks.map(async (chunk) => {
+        try {
+          const r = await _gtransClient(chunk.map((c) => c.prot).join(_SEP_CLIENT), tl, sl);
+          const parts = r.text.split(_SEP_CLIENT_RE);
+          if (parts.length === chunk.length) {
+            chunk.forEach((c, idx) => {
+              const finalText = _restoreCodes(parts[idx].trim(), c.spans);
+              out[c.i] = finalText;
+              _trCache.set(`${sl}|${tl}|${c.orig}`, { text: finalText, det: sl, ok: true });
+            });
+          } else {
+            await Promise.all(
+              chunk.map(async (c) => {
+                try {
+                  const r1 = await _gtransClient(c.prot, tl, sl);
+                  const finalText = _restoreCodes(r1.text.trim(), c.spans);
+                  out[c.i] = finalText;
+                  _trCache.set(`${sl}|${tl}|${c.orig}`, { text: finalText, det: sl, ok: true });
+                } catch {
+                  allOk = false;
+                }
+              })
+            );
+          }
+        } catch {
+          allOk = false;
+        }
+      })
+    );
+    return { items: out, ok: allOk };
+  }
+
+  async function _translatePayloadClient(data, targetLang, detectedLang, translatedQuery) {
+    const metaNames = _langOptionLabel(targetLang);
+    const detNames = _langOptionLabel(detectedLang || targetLang);
+    const langMeta = {
+      detected_language: detectedLang || targetLang,
+      detected_language_name: detNames.native,
+      response_language: targetLang,
+      response_language_name: metaNames.native,
+      response_language_label: metaNames.label,
+      rtl: _RTL_LANGS.has(targetLang),
+      translated_query: translatedQuery || null,
+    };
+    Object.assign(data, langMeta);
+    if (data.trace) data.trace.language = langMeta;
+    if (!targetLang || targetLang === "en") return data;
+
+    const slots = [];
+    const strings = [];
+    const push = (key, val) => {
+      if (typeof val === "string" && val.trim()) {
+        slots.push({ key, idx: strings.length });
+        strings.push(val);
+      }
+    };
+    push("answer_intro", data.answer_intro);
+    push("tip", data.tip);
+    push("escalation_note", data.escalation_note);
+    (data.steps || []).forEach((s, i) => push(`step:${i}`, s));
+    (data.suggested_followups || []).forEach((f, i) => push(`fu:${i}`, f));
+    if (data.tutorial && typeof data.tutorial === "object") {
+      ["title", "what_it_means", "tools_needed", "estimated_time", "data_risk", "verify_fix", "when_to_stop"].forEach((k) => push(`tut:${k}`, data.tutorial[k]));
+    }
+    if (data.technician_handoff && data.technician_handoff.recommended) {
+      ["title", "reason", "what_to_tell_tech", "copy_summary"].forEach((k) => push(`ho:${k}`, data.technician_handoff[k]));
+    }
+    if (!strings.length) return data;
+    const tr = await _translateBatchClient(strings, targetLang, "en");
+    if (!tr.ok) return data;
+    delete data.translation_warning;
+    slots.forEach(({ key, idx }) => {
+      const val = tr.items[idx];
+      if (key === "answer_intro") data.answer_intro = val;
+      else if (key === "tip") data.tip = val;
+      else if (key === "escalation_note") data.escalation_note = val;
+      else if (key.startsWith("step:")) data.steps[Number(key.split(":")[1])] = val;
+      else if (key.startsWith("fu:")) data.suggested_followups[Number(key.split(":")[1])] = val;
+      else if (key.startsWith("tut:")) data.tutorial[key.split(":")[1]] = val;
+      else if (key.startsWith("ho:")) data.technician_handoff[key.split(":")[1]] = val;
+    });
+    return data;
+  }
+
   async function askCeleronova(query, explicitCustom) {
     const customName = explicitCustom !== undefined ? explicitCustom : customDeviceInput.value.trim();
     const fileToSend = pendingFile;
@@ -727,19 +896,46 @@
     try {
       let res;
       const activeLang = currentLanguage();
+      let queryForServer = query;
+      let detectedLang = activeLang === "auto" ? "en" : activeLang;
+      let targetLang = activeLang === "auto" ? "en" : activeLang;
+      let translatedQuery = null;
+
+      // Translate non-English user input right in the browser when needed (fast & works reliably on Cloud Run!)
+      const shouldDetect =
+        query &&
+        activeLang !== "en" &&
+        (activeLang !== "auto" || _NON_ASCII_RE.test(query) || _LATIN_LANG_HINT_RE.test(query));
+      if (shouldDetect) {
+        try {
+          const sl = activeLang === "auto" ? "auto" : (_NON_ASCII_RE.test(query) ? activeLang : "auto");
+          const inp = await _gtransClient(query, "en", sl);
+          if (inp.ok && inp.text) {
+            detectedLang = inp.det || detectedLang;
+            if (activeLang === "auto") targetLang = detectedLang === "auto" ? "en" : detectedLang;
+            if (detectedLang !== "en") {
+              queryForServer = inp.text;
+              translatedQuery = inp.text;
+            }
+          }
+        } catch {
+          // Fall back to sending original query straight to server
+        }
+      }
+
       if (fileToSend) {
         const fd = new FormData();
         fd.append("file", fileToSend);
-        fd.append("query", query);
+        fd.append("query", queryForServer);
         fd.append("custom_device", customName || "");
         fd.append("session_id", sessionId);
-        fd.append("language", activeLang);
+        fd.append("language", "en");
         res = await fetch("/api/chat/image", { method: "POST", body: fd });
       } else {
         res = await fetch("/api/chat", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ query, custom_device: customName || null, session_id: sessionId, language: activeLang }),
+          body: JSON.stringify({ query: queryForServer, custom_device: customName || null, session_id: sessionId, language: "en" }),
         });
       }
       let data = await res.json();
@@ -756,7 +952,7 @@
         try {
           const clientOcr = await runClientOcr(urlToShow, fileToSend.name);
           if (clientOcr.text) {
-            const combined = [query, clientOcr.text].filter(Boolean).join(" ").trim();
+            const combined = [queryForServer, clientOcr.text].filter(Boolean).join(" ").trim();
             const r2 = await fetch("/api/chat", {
               method: "POST",
               headers: { "Content-Type": "application/json" },
@@ -765,7 +961,7 @@
                 custom_device: customName || null,
                 session_id: sessionId,
                 ocr_info: clientOcr,
-                language: activeLang,
+                language: "en",
               }),
             });
             const d2 = await r2.json();
@@ -775,6 +971,15 @@
           // Gracefully fall back to the server's caption prompt if CDN/OCR fails
         } finally {
           if (statusNote) { statusNote.remove(); statusNote = null; }
+        }
+      }
+
+      // Translate final response into user's selected (or auto-detected) language right in the browser!
+      if (targetLang && targetLang !== "en") {
+        try {
+          data = await _translatePayloadClient(data, targetLang, detectedLang, translatedQuery);
+        } catch {
+          // Show clean English reply if browser cannot reach translation service
         }
       }
 
