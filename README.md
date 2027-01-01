@@ -7,7 +7,7 @@
 ---
 
 ## Live Demo, Presentation & Team
-- **Live Web App (Open in Chrome / Samsung Internet):** https://tom-ai-support-698413946984.asia-southeast1.run.app
+- **Live Web App (Open in Chrome / Samsung Internet):** https://celeronova-app.cloud.run
 - **View Slides Directly in GitHub (Mobile & Desktop):** [`PRESENTATION.md`](./PRESENTATION.md) *(all 14 official SIC-template slides as crisp images!)*
 - **Presentation PDF (GitHub / Phone / Print):** [`Celeronova_RAG_Assistant_SIC_Capstone.pdf`](./Celeronova_RAG_Assistant_SIC_Capstone.pdf)
 - **Editable PowerPoint (PPTX):** [`Celeronova_RAG_Assistant_SIC_Capstone.pptx`](./Celeronova_RAG_Assistant_SIC_Capstone.pptx) *(download and open in PowerPoint / Google Slides / WPS Office)*
