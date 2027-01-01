@@ -1178,6 +1178,423 @@ ERROR_TUTORIALS: Dict[str, Dict[str, Any]] = {
             "Why does my front-loader smell even when empty?"
         ]
     },
+    # =========================================================================
+    # v7.6 — GAMING ERRORS (10 tutorials)
+    # =========================================================================
+    "directx_d3d": {
+        "code": "DIRECTX-D3D", "category": "gaming", "severity": "caution",
+        "brands": "Windows PC / Gaming Laptops (NVIDIA, AMD, Intel, Steam, Epic)",
+        "title": "DirectX / D3D11 / D3D12 Error (0x887A0005 / Not Supported)",
+        "what_it_means": "The game's graphics API (DirectX 11/12) crashed, couldn't talk to your GPU, or hit a missing feature level — commonly triggered by outdated drivers, corrupted shader cache, overlays, or a game launching on the weak integrated GPU.",
+        "tools_needed": "Windows PC, internet connection",
+        "estimated_time": "10–20 minutes",
+        "data_risk": "None (game saves stay safe)",
+        "steps": [
+            "**Update or clean-install your GPU driver** from the official NVIDIA, AMD, or Intel website (choose *Clean Install* / *Factory Reset* option so old shader configs clear out).",
+            "**Force DirectX 11 launch flag as a quick test:** In Steam, right-click the game → **Properties → Launch Options** → type **`-dx11`** (Epic: Settings → Manage Game → Additional Command Line Arguments).",
+            "**Verify Windows has the right GPU selected:** Settings → **System → Display → Graphics** → select the game → Options → **High performance** (NVIDIA/AMD dGPU).",
+            "**Turn off in-game overlays** (Discord, GeForce Experience, MSI Afterburner / RivaTuner, Xbox Game Bar) and verify the game files via Steam/Epic.",
+            "**Run System File Check** in Command Prompt (Admin): **`sfc /scannow`**, then reboot and launch the game."
+        ],
+        "verify_fix": "The game loads past the title screen into gameplay with zero DirectX / 0x887A0005 popup.",
+        "when_to_stop": "If you get D3D12 errors across *every* game even after a clean driver install (DDU in Safe Mode) and Windows reports your GPU with **Code 43**, your GPU may have a hardware/VRAM fault — consult a technician.",
+        "counter_questions": [
+            "What does `-dx11` do — will it hurt my graphics?",
+            "Why did DirectX 12 crash right after a game update?",
+            "Should I download missing DirectX DLLs from the web?"
+        ]
+    },
+    "vcruntime_dll": {
+        "code": "DLL-VCRUNTIME", "category": "gaming", "severity": "safe",
+        "brands": "Windows 10 / 11 PC Games & Desktop Software",
+        "title": "Missing VCRUNTIME140.dll / MSVCP140.dll / d3dx9_43.dll",
+        "what_it_means": "Windows is missing the official Microsoft Visual C++ or legacy DirectX runtime libraries that games and apps need to start — **never** download single `.dll` files from random websites (malware risk!).",
+        "tools_needed": "Official Microsoft installer, internet connection",
+        "estimated_time": "5–10 minutes",
+        "data_risk": "None",
+        "steps": [
+            "**Do NOT download individual `.dll` files** from third-party DLL sites — they are often outdated or bundled with malware.",
+            "**Install Microsoft Visual C++ Redistributable (Latest 2015–2022):** Download **BOTH** `vc_redist.x64.exe` **AND** `vc_redist.x86.exe` from Microsoft's official site (`aka.ms/vs/17/release/vc_redist.x64.exe`) — even on 64-bit Windows, many games need the x86 version!",
+            "If you already see it installed, click **Repair** inside the installer instead of Uninstall.",
+            "**For `d3dx9_43.dll` / `XINPUT1_3.dll` errors**, download Microsoft's official **DirectX End-User Runtime Web Installer**.",
+            "**Restart Windows** and re-launch the game or app."
+        ],
+        "verify_fix": "The game or app opens cleanly with zero 'DLL was not found' popups.",
+        "when_to_stop": "If installing the official redistributable fails with `0x80070666` or permission errors, run `sfc /scannow` or temporarily pause third-party antivirus during Microsoft's signed install.",
+        "counter_questions": [
+            "Why do I need both x64 and x86 Visual C++ installers?",
+            "Why shouldn't I download DLL files directly?",
+            "Is repairing Visual C++ safe for my other apps?"
+        ]
+    },
+    "anticheat_vanguard": {
+        "code": "VAN-9001", "category": "gaming", "severity": "caution",
+        "brands": "Valorant / League of Legends / Riot Vanguard (Windows 11/10)",
+        "title": "Riot Vanguard Error (VAN 9001 / VAN 9003 / VAN 1067 / VAN -81)",
+        "what_it_means": "Riot's kernel-level anti-cheat (**Vanguard / `vgc`**) requires Windows 11 security features (**TPM 2.0** + **Secure Boot**) to be enabled in BIOS, or the `vgc` background service was stopped.",
+        "tools_needed": "Admin access (BIOS access for TPM/Secure Boot)",
+        "estimated_time": "10–15 minutes",
+        "data_risk": "None (do NOT disable BitLocker without backing up your recovery key before touching BIOS!)",
+        "steps": [
+            "**Check TPM 2.0 & Secure Boot status first:** Press **Win + R**, type **`msinfo32`** → check **Secure Boot State** (*On* vs *Off*). Then press **Win + R** → **`tpm.msc`** → confirm **TPM 2.0 Ready**.",
+            "**If VAN 1067 or VAN -81 (service stopped):** Press **Win + R** → **`services.msc`** → find **`vgc`** → double-click → set **Startup type: Automatic** → click **Start** → reboot.",
+            "**If Secure Boot / TPM is Off (VAN 9001 / 9003):** Restart into BIOS (tap `Del` / `F2` / `F10` at boot), enable **Intel PTT / AMD fTPM** and set **Secure Boot → Enabled (Standard Mode)** — make sure boot mode is **UEFI** (not Legacy/CSM). *Back up any BitLocker key first!*",
+            "**Reinstall Vanguard if still broken:** Open Settings → Apps → uninstall **Riot Vanguard**, then launch the Riot Client so it cleanly downloads a fresh copy and reboot."
+        ],
+        "verify_fix": "The Riot Vanguard icon sits calmly in your taskbar tray and Valorant reaches the lobby without VAN popups.",
+        "when_to_stop": "If your motherboard is very old (no TPM 2.0 / Legacy MBR disk), **don't force CSM off without converting MBR→GPT safely** — ask a technician or stay on Windows 10 supported config.",
+        "counter_questions": [
+            "Will turning on Secure Boot erase my Windows files?",
+            "What's the fastest fix for VAN 1067 / vgc stopped?",
+            "Should I back up my BitLocker key before changing BIOS?"
+        ]
+    },
+    "anticheat_eac_battleye": {
+        "code": "EAC-BE-ERR", "category": "gaming", "severity": "caution",
+        "brands": "Easy Anti-Cheat / BattlEye (Fortnite, Apex, Elden Ring, PUBG, Rust)",
+        "title": "Easy Anti-Cheat / BattlEye Error (30005 / 10011 / Failed to Start)",
+        "what_it_means": "Anti-cheat failed to initialize because a game file is corrupted, its Windows service is blocked by antivirus/firewall, an old overlay/RGB driver conflicts with it, or Windows Core Isolation is clashing.",
+        "tools_needed": "Admin access",
+        "estimated_time": "10–15 minutes",
+        "data_risk": "None",
+        "steps": [
+            "**Verify / Repair game files** inside Steam (*Properties → Installed Files → Verify*), Epic (*Manage → Verify*), or EA App (*Repair*).",
+            "**Repair Easy Anti-Cheat directly:** Open the game install folder → **`EasyAntiCheat`** → run **`EasyAntiCheat_EOS_Setup.exe`** (or right-click `EasyAntiCheat_Setup.exe` as Admin) → choose **Repair Service**.",
+            "**Close conflicting background apps:** Exit RGB software, cheats/trainers (even for offline single-player games!), Cheat Engine, AutoHotkey, RivaTuner/Afterburner, or VPNs while testing.",
+            "**Allow the anti-cheat folder in Windows Security** (Virus & threat protection → Exclusions) and test **Windows Updates** so expired root certificates update.",
+            "**For Error 30005 (`CreateFile failed`):** Delete **`EasyAntiCheat.sys`** inside the game's `EasyAntiCheat` folder, restart your PC, and verify game files so a clean copy installs."
+        ],
+        "verify_fix": "The anti-cheat splash bar fills smoothly and the game connects into online matchmaking.",
+        "when_to_stop": "Never download 'anti-cheat bypass' tools — they cause permanent account bans and malware infections.",
+        "counter_questions": [
+            "Can RGB software or Cheat Engine trigger anti-cheat errors?",
+            "How do I repair Easy Anti-Cheat Error 30005 safely?",
+            "Will verifying game files delete my progress?"
+        ]
+    },
+    "steam_disk_write": {
+        "code": "STEAM-DISK-ERR", "category": "gaming", "severity": "caution",
+        "brands": "Steam / Epic Games / Xbox App (Windows, macOS, Steam Deck)",
+        "title": "Steam 'Disk Write Error' / 'Corrupt Update Files' / File Locked",
+        "what_it_means": "Steam couldn't save or modify game files — usually due to a locked background process, read-only library folder permissions, antivirus quarantine, a full drive, or a failing SSD/HDD.",
+        "tools_needed": "Admin access",
+        "estimated_time": "10 minutes",
+        "data_risk": "Low (never delete `steamapps/common` without backing up non-cloud saves)",
+        "steps": [
+            "**Fully close Steam & check Task Manager** for any stuck game or launcher process, then reopen Steam **as Administrator**.",
+            "**Check free disk space:** Keep at least **15–20 GB free** on the game drive (updates temporarily need double space while unpacking!).",
+            "**Clear Download Cache:** Steam → **Settings → Downloads → Clear Cache** (you'll just sign back into Steam — installed games stay!).",
+            "**Repair Library Folder:** Steam → **Settings → Storage → `...` menu → Repair Folder** to reset folder permissions automatically.",
+            "**Check Windows Security Protection History** in case Defender falsely quarantined a game `.exe` file, and restore/allow only if it's from the official Steam install."
+        ],
+        "verify_fix": "The download/update finishes to 100% and transitions smoothly to the green Play button.",
+        "when_to_stop": "If Disk Write Error hits **multiple games** with freezing or disappearing drives, back up your files immediately and check SSD/HDD SMART health — the drive may be failing.",
+        "counter_questions": [
+            "Will clearing Steam Download Cache uninstall my games?",
+            "Why does an update say Disk Write Error with 10 GB free?",
+            "Could this mean my SSD or hard drive is dying?"
+        ]
+    },
+    "game_low_fps_stutter": {
+        "code": "FPS-STUTTER", "category": "gaming", "severity": "safe",
+        "brands": "All Gaming Laptops & PCs (NVIDIA, AMD, Intel, Windows 10/11)",
+        "title": "Low FPS, Sudden Frame Drops, or Micro-Stutter in Games",
+        "what_it_means": "Games suddenly drop to 15–30 FPS or stutter when running on the laptop's weak **integrated GPU**, running on battery power, thermal throttling from dusty vents, compiling shaders, or background RAM/CPU hogs.",
+        "tools_needed": "Original AC charger",
+        "estimated_time": "10–15 minutes",
+        "data_risk": "None",
+        "steps": [
+            "**Laptop check first: PLUG IN the original charger!** Gaming laptops cut GPU wattage by 50–80% on battery alone.",
+            "**Force High-Performance GPU:** Windows Settings → **System → Display → Graphics** → select your game → Options → **High performance (NVIDIA/AMD)**.",
+            "**Close background hogs:** Open **Task Manager (`Ctrl+Shift+Esc`)** → sort by CPU/Memory → close Chrome tabs, OBS, Wallpaper Engine, or Windows updates downloading mid-game.",
+            "**Reset shader stutter / test settings:** Switch to **Fullscreen (Exclusive)**, update GPU drivers, enable **Game Mode**, and lower **Ray Tracing / Volumetric Shadows / Texture Quality** one notch if VRAM is full.",
+            "**Check temperatures:** If FPS drops only *after* 10–15 minutes, lift the laptop rear slightly for airflow and gently blow dust from external vents (never open the chassis if under warranty!)."
+        ],
+        "verify_fix": "Frame rate stays steady and smooth with flat frame times during a 10-minute gameplay test.",
+        "when_to_stop": "If CPU/GPU temps hit **95–100°C immediately** with loud grinding fans or instant shutdowns, book a **thermal paste & fan-cleaning service** with a technician.",
+        "counter_questions": [
+            "Why does my FPS tank after 10 minutes of gaming?",
+            "How do I make sure my game uses NVIDIA/AMD instead of Intel?",
+            "Will clearing shader cache delete my saves?"
+        ]
+    },
+    "game_high_ping_packet": {
+        "code": "PING-LOSS", "category": "gaming", "severity": "safe",
+        "brands": "Online Games (Valorant, CS2, Warzone, Fortnite, FC, PUBG, Roblox)",
+        "title": "High Ping, Packet Loss, or Rubberbanding in Online Games",
+        "what_it_means": "High ping (latency) and packet loss happen when game packets queue up over congested Wi-Fi, background updates/cloud sync hog upload bandwidth, you're routed to a far server region, or your ISP/router is dropping packets.",
+        "tools_needed": "Ethernet cable (recommended for test)",
+        "estimated_time": "10 minutes",
+        "data_risk": "None",
+        "steps": [
+            "**Check the game server region** first — confirm you're queued on your nearest region (e.g. Mumbai/Singapore/EU/NA) and not auto-routed across continents.",
+            "**Pause background bandwidth hogs:** Steam/Epic updates, OneDrive/Google Drive sync, Windows Update Delivery Optimization, torrents, and 4K streams on other devices.",
+            "**Flush DNS & refresh IP** in Command Prompt (Admin): run **`ipconfig /flushdns`**, then **`netsh winsock reset`**, and reboot.",
+            "**Power-cycle router/modem** (unplug 30 seconds) and **test an Ethernet cable** (or switch from crowded 2.4 GHz Wi-Fi to **5 GHz / 6 GHz**).",
+            "**Run a quick ping stability test:** Open Command Prompt and type **`ping -n 20 1.1.1.1`** — watch for `Request timed out` (packet loss) or wild spikes (>100 ms)."
+        ],
+        "verify_fix": "In-game ping drops steady with `0%` packet loss and zero rubberbanding.",
+        "when_to_stop": "If Ethernet still shows heavy packet loss straight to `1.1.1.1`, capture the screenshot and report line noise / routing issues to your **ISP**.",
+        "counter_questions": [
+            "What's the difference between high ping and packet loss?",
+            "Does flushing DNS help gaming lag?",
+            "Why do I lag on Wi-Fi even with fast download speed?"
+        ]
+    },
+    "shader_crash_ue5": {
+        "code": "OUT-OF-VRAM", "category": "gaming", "severity": "caution",
+        "brands": "Unreal Engine 5 / AAA Games (Intel 13th/14th Gen, NVIDIA, AMD)",
+        "title": "Unreal Engine 'Out of Video Memory' / Shader Compile Crash",
+        "what_it_means": "Either your GPU actually ran out of VRAM/pagefile during shader compilation, **or** (very common on **Intel Core i7/i9 13th & 14th Gen desktop CPUs**) unstable CPU voltage/clock defaults trigger fake 'Out of Video Memory' crashes!",
+        "tools_needed": "Admin access",
+        "estimated_time": "10–15 minutes",
+        "data_risk": "None",
+        "steps": [
+            "**Check if you have an Intel 13th/14th Gen CPU (13700K/13900K/14700K/14900K):** Update your motherboard **BIOS to the latest Intel Default Settings microcode** — this single fix stops thousands of fake UE5 VRAM crashes!",
+            "**Increase Windows Virtual Memory (Pagefile):** Press **Win + R** → **`sysdm.cpl`** → Advanced → Performance **Settings** → Advanced → Virtual memory **Change** → set `System managed size` on your fastest SSD (with ≥25 GB free).",
+            "**Delete corrupted shader cache** for that game (or in NVIDIA Control Panel / AMD Adrenalin → *Reset Shader Cache*) so it compiles cleanly once.",
+            "**Test at lower Texture Quality & disable XMP/GPU overclock** temporarily to check stability."
+        ],
+        "verify_fix": "Shader compilation reaches 100% and enters the game smoothly without crashing to desktop.",
+        "when_to_stop": "If crashes happen across multiple UE5 games and decompression tasks even after updating BIOS to Intel Default Settings, your CPU may be degraded — contact **Intel / builder warranty support**.",
+        "counter_questions": [
+            "Why does a 24GB GPU say Out of Video Memory?",
+            "How do I check if my Intel 13th/14th Gen CPU needs a BIOS update?",
+            "Is changing Virtual Memory / Pagefile safe?"
+        ]
+    },
+    "controller_not_detected": {
+        "code": "CTRL-NO-INPUT", "category": "gaming", "severity": "safe",
+        "brands": "Xbox, PlayStation PS5 DualSense / PS4, Switch Pro, 8BitDo (PC / Mac)",
+        "title": "Controller / Gamepad Not Detected, Double Input, or Stick Drift",
+        "what_it_means": "Usually caused by a charge-only USB cable (no data lines!), Steam Input conflicting with native game support, outdated controller firmware, or worn analog potentiometer/drift.",
+        "tools_needed": "USB data cable",
+        "estimated_time": "5–10 minutes",
+        "data_risk": "None",
+        "steps": [
+            "**Test a genuine USB *data* cable** (many cheap cables only carry power, not controller data!) plugged straight into the PC.",
+            "**Check Windows detects it:** Press **Win + R** → **`joy.cpl`** → confirm your controller appears and buttons/sticks light up under *Properties*.",
+            "**Fix Steam Input conflicts:** Right-click the game in Steam → **Properties → Controller** → toggle between **Enable Steam Input** and **Disable Steam Input** (close DS4Windows when using Steam Input to prevent double inputs!).",
+            "**Update controller firmware:** Use **Xbox Accessories** app (Xbox) or **PlayStation Accessories** app (DualSense) over USB.",
+            "**Test for stick drift:** Check the raw crosshair inside `joy.cpl` or `hardwaretester.com/gamepad` — slightly raise **in-game deadzone** for tiny drift, or clean gently around the stick base with compressed air."
+        ],
+        "verify_fix": "Every button and stick registers cleanly with zero double-inputs or uncommanded drift.",
+        "when_to_stop": "If the stick crosshair stays stuck off-center at >15–20% even after firmware update and deadzone check, the analog stick module needs physical replacement by a technician.",
+        "counter_questions": [
+            "Why isn't my controller showing up with my USB cable?",
+            "Should I use Steam Input or DS4Windows?",
+            "Can software fix heavy stick drift?"
+        ]
+    },
+    "game_no_launch_black": {
+        "code": "GAME-NO-LAUNCH", "category": "gaming", "severity": "safe",
+        "brands": "All PC Games (Steam, Epic, Xbox Game Pass, Battle.net, EA, Ubisoft)",
+        "title": "Game Won't Launch, Crashes on Splash Screen, or Black Screen",
+        "what_it_means": "Commonly caused by a broken resolution/display config file, missing game patch file, overlay conflict, or Windows blocking the game folder.",
+        "tools_needed": "None",
+        "estimated_time": "10 minutes",
+        "data_risk": "None (back up local save folder before resetting config files)",
+        "steps": [
+            "**Press `Alt + Enter`** if the game launches to a black screen with sound — this forces Windowed mode if the saved resolution isn't supported.",
+            "**Verify / Repair game files** in Steam/Epic/Xbox App (catches truncated patches immediately).",
+            "**Disable overlays & background apps** (Discord overlay, GeForce Experience, MSI Afterburner, Overwolf, ReShade) and test launching cleanly.",
+            "**Reset only the game's graphics config file** (usually inside `Documents\\My Games\\<Game>` or `%LOCALAPPDATA%\\<Game>\\Saved\\Config`) — rename the folder to `.bak` (never delete `Saves`!).",
+            "**Run once with Run as Administrator** and check **Windows Security → Protection History** for blocked `.exe` files."
+        ],
+        "verify_fix": "The game displays properly past the splash screen and reaches the main menu.",
+        "when_to_stop": "If *no* games launch and Windows crashes or shows Device Manager errors, check GPU drivers and system RAM/storage health.",
+        "counter_questions": [
+            "Will renaming the Config folder delete my game saves?",
+            "Why do I hear game audio on a black screen?",
+            "Could my antivirus be blocking the game?"
+        ]
+    },
+    # =========================================================================
+    # v7.6 — SOFTWARE, OS & APP ERRORS (8 tutorials)
+    # =========================================================================
+    "chrome_aw_snap": {
+        "code": "ERR-AW-SNAP", "category": "software", "severity": "safe",
+        "brands": "Google Chrome / Microsoft Edge / Brave / Firefox (Windows, macOS, Android)",
+        "title": "Browser 'Aw, Snap!' / OUT_OF_MEMORY / ERR_SSL_PROTOCOL_ERROR",
+        "what_it_means": "Browser tabs crash or refuse sites due to exhausted RAM, a buggy extension, corrupted cache/GPU acceleration, wrong system date/time (breaks SSL certificates!), or stuck DNS.",
+        "tools_needed": "None",
+        "estimated_time": "5–10 minutes",
+        "data_risk": "None (don't clear Saved Passwords unless intended!)",
+        "steps": [
+            "**Check your PC/phone Date & Time first** for `ERR_SSL_PROTOCOL_ERROR` — enable **Set time automatically** (a clock off by even days breaks HTTPS everywhere!).",
+            "**Test in an Incognito / Private window** (`Ctrl+Shift+N`): if the site works there, disable extensions one by one at `chrome://extensions` (ad-blockers or old downloaders are top culprits).",
+            "**For `Aw, Snap! / OUT_OF_MEMORY`:** Close unused tabs, enable **Memory Saver** (`chrome://settings/performance`), and toggle **Use graphics acceleration** OFF inside *Settings → System* to test.",
+            "**Clear only Cached images & cookies** for the broken site (leave Passwords unchecked!) and flush DNS (`ipconfig /flushdns` on Windows).",
+            "**Update the browser** (`chrome://settings/help`) and restart it completely."
+        ],
+        "verify_fix": "Sites load securely with the padlock icon and stay open with zero tab crashes.",
+        "when_to_stop": "If *every* app crashes with memory errors (`STATUS_ACCESS_VIOLATION`), run **Windows Memory Diagnostic** — a RAM stick may be faulty.",
+        "counter_questions": [
+            "Will clearing cache delete my saved passwords or bookmarks?",
+            "Why does my browser say ERR_SSL_PROTOCOL_ERROR?",
+            "Why do tabs keep crashing with OUT_OF_MEMORY?"
+        ]
+    },
+    "office_unlicensed_crash": {
+        "code": "OFFICE-ERR", "category": "software", "severity": "safe",
+        "brands": "Microsoft 365 / Word / Excel / PowerPoint (Windows & macOS)",
+        "title": "Office / Word / Excel Crashing, Freezing, or 'Unlicensed Product'",
+        "what_it_means": "Office crashes are usually triggered by a broken add-in or corrupted install cache, while 'Unlicensed Product' happens when Windows caches an expired sign-in token or has two conflicting Office editions.",
+        "tools_needed": "Your Microsoft account email/password",
+        "estimated_time": "10–15 minutes",
+        "data_risk": "None (AutoRecover keeps unsaved docs)",
+        "steps": [
+            "**Test Office in Safe Mode:** Press **Win + R** → type **`winword /safe`** (or `excel /safe`). If it runs smoothly, go to *File → Options → Add-ins → COM Add-ins → Go* and uncheck third-party add-ins!",
+            "**Fix 'Unlicensed Product' sign-in:** Open Word → **File → Account** → **Sign out**, close all Office apps, reopen, and sign back in with the exact licensed Microsoft 365 account. Also check **Date & Time** is automatic.",
+            "**Run Quick Repair (offline, fast):** Settings → **Apps → Installed apps → Microsoft 365 → Modify → Quick Repair**.",
+            "If crashes continue, run **Online Repair** from the same menu (reinstalls core Office files cleanly — keeps your documents safe!).",
+            "**Rescue unsaved files:** Word → *File → Info → Manage Document → Recover Unsaved Documents*."
+        ],
+        "verify_fix": "Word/Excel opens fast, allows editing/saving normally, and shows your active license under File → Account.",
+        "when_to_stop": "If your license truly expired or belongs to a school/work org account that was deactivated, contact your **IT admin** or renew via Microsoft.",
+        "counter_questions": [
+            "Will Online Repair delete my Word or Excel documents?",
+            "How do I start Word or Excel in Safe Mode?",
+            "Why does Office say Unlicensed Product after I paid?"
+        ]
+    },
+    "windows_update_stuck": {
+        "code": "WIN-UPD-0x8007", "category": "software", "severity": "caution",
+        "brands": "Windows 10 / Windows 11 (Home, Pro)",
+        "title": "Windows Update Stuck at 0% / 100% or Error 0x80070002 / 0x800f081f",
+        "what_it_means": "A partially downloaded update file or corrupted Windows component store is blocking updates from installing.",
+        "tools_needed": "Admin Command Prompt, ≥20 GB free on C:",
+        "estimated_time": "15–30 minutes",
+        "data_risk": "None (personal files stay safe)",
+        "steps": [
+            "**Check free space on `C:`** — Windows feature updates need at least **20–25 GB free** (run *Disk Cleanup* if low).",
+            "**Run Windows Update Troubleshooter:** Settings → **System → Troubleshoot → Other troubleshooters → Windows Update → Run**.",
+            "**Repair Windows image & system files** in **Command Prompt (Admin)** — run these two commands one at a time:\n`DISM /Online /Cleanup-Image /RestoreHealth`\n`sfc /scannow`",
+            "**Clear stuck update cache (if still stuck):** In Command Prompt (Admin), stop services, rename cache, and restart:\n`net stop wuauserv & net stop bits`\n`ren C:\\Windows\\SoftwareDistribution SoftwareDistribution.old`\n`net start wuauserv & net start bits`",
+            "**Restart your PC** and click **Check for updates** again."
+        ],
+        "verify_fix": "Windows Update finishes downloading, installs cleanly, and reaches *You're up to date* after reboot.",
+        "when_to_stop": "Never force-power-off the PC while the screen says *'Working on updates — Don't turn off your computer'* unless frozen completely >3 hours!",
+        "counter_questions": [
+            "What do DISM and SFC actually do?",
+            "Is it safe to turn off my PC if an update is stuck?",
+            "Will resetting SoftwareDistribution delete my files?"
+        ]
+    },
+    "audio_crackling_nosound": {
+        "code": "AUDIO-CRACKLE", "category": "software", "severity": "safe",
+        "brands": "Windows 10/11 PCs, Realtek, USB DACs, Headphones & Speakers",
+        "title": "PC Audio Crackling, Popping, or 'Audio Service Not Responding'",
+        "what_it_means": "Crackling and dropouts are usually caused by a mismatched sample rate, buggy audio enhancements, a stalled Windows Audio service, or power-saving / driver latency spikes.",
+        "tools_needed": "None",
+        "estimated_time": "5–10 minutes",
+        "data_risk": "None",
+        "steps": [
+            "**Restart Windows Audio Service:** Press **Win + R** → **`services.msc`** → find **Windows Audio** → right-click → **Restart** (also restart *Windows Audio Endpoint Builder*).",
+            "**Set clean sample rate & turn off Enhancements:** Press **Win + R** → **`mmsys.cpl`** → Playback → double-click your speaker/headset → **Advanced** → pick **`24-bit, 48000 Hz (Studio Quality)`** (or `16-bit, 48000 Hz`), and turn **Audio enhancements → Off**.",
+            "**Disable Exclusive Mode** (same *Advanced* tab — uncheck *Allow applications to take exclusive control*) if audio cuts out when switching apps/games.",
+            "**Try a different USB port** (rear motherboard port for USB headsets/DACs) and switch **Power plan → Balanced / High Performance** briefly to test CPU-throttling pops.",
+            "**Reinstall Realtek / audio driver:** Device Manager → *Sound, video and game controllers* → Uninstall device (don't check delete driver first) → restart PC."
+        ],
+        "verify_fix": "Play music and a video simultaneously — clear sound with zero pops, static, or dropouts.",
+        "when_to_stop": "If crackling happens only through *one* 3.5mm jack or laptop speaker even on a different OS/phone, the jack or speaker cone is physically damaged — visit a technician.",
+        "counter_questions": [
+            "What sample rate should I choose for Windows audio?",
+            "Why does audio crackle only when my PC is under load?",
+            "How do I restart the Windows Audio service?"
+        ]
+    },
+    "usb_not_recognized": {
+        "code": "USB-DESC-FAIL", "category": "software", "severity": "safe",
+        "brands": "Windows 10/11 PCs, Flash Drives, Keyboards, Mice, Hubs & External SSDs",
+        "title": "USB Device Not Recognized (Device Descriptor Request Failed)",
+        "what_it_means": "Windows saw a device plug in electrically, but its data handshake timed out — usually due to a weak unpowered USB hub, loose cable, stuck static charge, or Windows USB Selective Suspend.",
+        "tools_needed": "None",
+        "estimated_time": "5–10 minutes",
+        "data_risk": "None (avoid formatting an external drive if it holds important data!)",
+        "steps": [
+            "**Plug straight into a rear motherboard USB port** — bypass front-panel ports, extension cables, and unpowered hubs.",
+            "**Do a quick USB controller power drain:** Shut down the PC, unplug the power cord (or laptop charger + USB devices), hold Power for **20–30 seconds**, then boot back up.",
+            "**Disable USB Selective Suspend:** Control Panel → *Power Options → Change plan settings → Change advanced power settings → USB settings → USB selective suspend setting* → **Disabled**.",
+            "**Reinstall the failed controller:** Device Manager → *Universal Serial Bus controllers* → right-click the yellow-triangle **Unknown USB Device** → **Uninstall device** → click **Action → Scan for hardware changes**.",
+            "**Test the USB device on another PC/phone** to confirm whether the cable/device itself failed."
+        ],
+        "verify_fix": "Device appears cleanly by name in File Explorer / Device Manager with no yellow exclamation mark.",
+        "when_to_stop": "If an external drive makes **clicking/beeping sounds**, unplug immediately and consult a **data recovery technician** — do NOT run format or CHKDSK!",
+        "counter_questions": [
+            "Why does Windows say Device Descriptor Request Failed?",
+            "Should I format my USB drive if Windows prompts me?",
+            "Why do front PC USB ports fail more often than rear ports?"
+        ]
+    },
+    "disk_100_usage": {
+        "code": "DISK-100-PCT", "category": "software", "severity": "caution",
+        "brands": "Windows 10 / 11 PCs & Laptops (HDD & SSD)",
+        "title": "Task Manager '100% Disk Usage' — PC Freezing or Super Slow",
+        "what_it_means": "Your storage drive is maxed out by heavy background indexing, SysMain prefetching, Windows Update, antivirus scans, low RAM paging, or a failing HDD/SSD.",
+        "tools_needed": "None",
+        "estimated_time": "10–15 minutes",
+        "data_risk": "Low — **back up important files immediately if the drive is an older HDD!**",
+        "steps": [
+            "**Find the exact culprit:** Press **`Ctrl + Shift + Esc`** → Processes → click the **Disk** column header to sort highest-to-lowest (common culprits: *Windows Update, TiWorker, Antimalware Service, SysMain, Search Indexer*).",
+            "**Pause temporary background hogs** (let Windows Update or Defender finish once if they just started) and keep **≥15% free space** on `C:` (full SSDs slow to a crawl!).",
+            "**Test disabling `SysMain` (Superfetch) safely:** Press **Win + R** → **`services.msc`** → **SysMain** → Stop → Startup type: **Manual/Disabled** (great quick win on HDDs).",
+            "**Run a quick SSD/HDD health check** in Command Prompt (Admin): **`wmic diskdrive get status`** (or CrystalDiskInfo free) — confirm it reports **`OK`** (not *Caution/Bad*).",
+            "**Run a Windows Security Quick Scan** to rule out hidden malware hammering the disk."
+        ],
+        "verify_fix": "Idle disk usage in Task Manager drops under **5–10%** within 2 minutes of booting.",
+        "when_to_stop": "If disk stays at 100% with **zero heavy process**, clicking noises, or `Caution/Bad` SMART health, **back up data immediately** and upgrade/replace the drive via a technician.",
+        "counter_questions": [
+            "Is disabling SysMain safe on Windows 10/11?",
+            "Why does my laptop run at 100% disk on a hard drive?",
+            "Should I upgrade from HDD to SSD?"
+        ]
+    },
+    "app_permission_port_busy": {
+        "code": "PORT-IN-USE", "category": "software", "severity": "safe",
+        "brands": "Developer & Desktop Apps (Node.js, Python, Docker, VS Code, Windows/macOS/Linux)",
+        "title": "App / Dev Error: EADDRINUSE ('Port Already in Use') or Access Denied",
+        "what_it_means": "Another crashed or background process is still holding the network port (like `3000`, `5173`, `8000`, `8080`), or Windows/macOS denied write access because a non-admin shell tried modifying a protected folder.",
+        "tools_needed": "Terminal / Command Prompt",
+        "estimated_time": "3–5 minutes",
+        "data_risk": "None",
+        "steps": [
+            "**Find what process is using the port (replace `8000` with your port):**\n- **Windows (Admin CMD):** `netstat -ano | findstr :8000`\n- **macOS / Linux:** `lsof -i :8000`",
+            "**Stop ONLY that stuck PID safely:**\n- **Windows:** `taskkill /PID <PID> /F`\n- **macOS / Linux:** `kill -9 <PID>`\n*(Or simply start your dev server on another port like `--port 8001`!)*",
+            "**For `Access Denied` / `EACCES`:** Close the running app (so its files unlock!), check folder permissions, avoid installing dev projects directly inside `Program Files` or `System32`, and retry in a normal user folder (or Admin terminal only when required).",
+            "**If Windows SmartScreen / Defender blocked an installer you trust**, verify the official checksum/publisher first before clicking *More info → Run anyway*."
+        ],
+        "verify_fix": "Your app or dev server starts cleanly with zero `EADDRINUSE` or `Access Denied` errors.",
+        "when_to_stop": "Never blindly kill unknown system PIDs like `System` (PID 4) — switch your app's port instead.",
+        "counter_questions": [
+            "What command frees a stuck port on Windows vs Mac?",
+            "Why shouldn't I kill PID 4 on Windows?",
+            "How do I fix EACCES permission denied safely?"
+        ]
+    },
+    "zoom_teams_cam_mic": {
+        "code": "MEET-AV-ERR", "category": "software", "severity": "safe",
+        "brands": "Zoom, Microsoft Teams, Google Meet, Discord, OBS (Windows & macOS)",
+        "title": "Zoom / Teams / Meet Camera Black or Mic Not Working",
+        "what_it_means": "Video call apps usually fail to show video or pick up voice because of a physical camera shutter/Fn lock, OS privacy permission set to Off, another app hogging the webcam, or the wrong mic selected.",
+        "tools_needed": "None",
+        "estimated_time": "3–5 minutes",
+        "data_risk": "None",
+        "steps": [
+            "**Check physical privacy switches FIRST!** Look for a tiny **sliding webcam shutter** above the screen, a **side laptop camera switch** (HP/Lenovo), or an **`F8` / `Fn + F6/F10` camera/mic mute key**.",
+            "**Allow OS Privacy permissions:**\n- **Windows:** Settings → *Privacy & security → Camera / Microphone* → turn **ON** for desktop apps & browser.\n- **macOS:** System Settings → *Privacy & Security → Camera / Microphone* → toggle ON, then restart the app.",
+            "**Close competing apps holding the camera** (only ONE app can grab a webcam at a time — close Zoom/OBS/Camera app/Discord tabs!).",
+            "**Manually select the right Mic & Camera** inside the call app's Audio/Video settings (avoid *Default* if Bluetooth headsets keep switching).",
+            "**Test in the built-in Windows Camera app or browser** (`meet.google.com`) to separate an app bug from a hardware fault."
+        ],
+        "verify_fix": "Self-view video shows clearly and the mic level bar bounces while speaking.",
+        "when_to_stop": "If the camera isn't even detected in **Device Manager** (under *Cameras* / *Imaging devices*) after an EC reset, the internal webcam cable may be loose — consult a technician.",
+        "counter_questions": [
+            "Why is my webcam black only in Zoom/Teams?",
+            "Where is the laptop physical camera privacy switch?",
+            "What if my camera is missing from Device Manager?"
+        ]
+    },
 }
 
 
@@ -1230,6 +1647,26 @@ ERROR_ALIASES: Dict[str, str] = {
     "storage-other-bloat": "android_storage_other", "other storage": "android_storage_other",
     "mac-stuck-1pct": "mac_no_charge_1pct", "battery is not charging": "mac_no_charge_1pct",
     "washer-odor-mold": "washer_smell_mold", "washer mold": "washer_smell_mold",
+    # v7.6 gaming error aliases
+    "directx-d3d": "directx_d3d", "0x887a0005": "directx_d3d", "d3d11": "directx_d3d", "d3d12": "directx_d3d", "dx12 not supported": "directx_d3d", "directx error": "directx_d3d",
+    "dll-vcruntime": "vcruntime_dll", "vcruntime140.dll": "vcruntime_dll", "vcruntime140": "vcruntime_dll", "msvcp140.dll": "vcruntime_dll", "msvcp140": "vcruntime_dll", "d3dx9_43.dll": "vcruntime_dll", "xinput1_3.dll": "vcruntime_dll",
+    "van-9001": "anticheat_vanguard", "van 9001": "anticheat_vanguard", "van9001": "anticheat_vanguard", "van 9003": "anticheat_vanguard", "van9003": "anticheat_vanguard", "van 1067": "anticheat_vanguard", "van1067": "anticheat_vanguard", "van -81": "anticheat_vanguard", "vanguard error": "anticheat_vanguard",
+    "eac-be-err": "anticheat_eac_battleye", "easy anti-cheat": "anticheat_eac_battleye", "easy anti cheat": "anticheat_eac_battleye", "battleye": "anticheat_eac_battleye", "error 30005": "anticheat_eac_battleye", "error 10011": "anticheat_eac_battleye",
+    "steam-disk-err": "steam_disk_write", "disk write error": "steam_disk_write", "corrupt update files": "steam_disk_write", "content file locked": "steam_disk_write",
+    "fps-stutter": "game_low_fps_stutter", "low fps": "game_low_fps_stutter", "fps drop": "game_low_fps_stutter", "micro stutter": "game_low_fps_stutter",
+    "ping-loss": "game_high_ping_packet", "high ping": "game_high_ping_packet", "packet loss": "game_high_ping_packet", "rubberbanding": "game_high_ping_packet",
+    "out-of-vram": "shader_crash_ue5", "out of video memory": "shader_crash_ue5", "shader compile crash": "shader_crash_ue5",
+    "ctrl-no-input": "controller_not_detected", "stick drift": "controller_not_detected", "controller not detected": "controller_not_detected", "dualsense not detected": "controller_not_detected",
+    "game-no-launch": "game_no_launch_black", "game won't launch": "game_no_launch_black", "game crash on startup": "game_no_launch_black",
+    # v7.6 software & OS error aliases
+    "err-aw-snap": "chrome_aw_snap", "aw snap": "chrome_aw_snap", "aw, snap": "chrome_aw_snap", "out_of_memory": "chrome_aw_snap", "err_ssl_protocol_error": "chrome_aw_snap", "err_connection_reset": "chrome_aw_snap", "status_access_violation": "chrome_aw_snap",
+    "office-err": "office_unlicensed_crash", "unlicensed product": "office_unlicensed_crash", "office crashed": "office_unlicensed_crash",
+    "win-upd-0x8007": "windows_update_stuck", "0x80070002": "windows_update_stuck", "0x800f081f": "windows_update_stuck", "0x80240017": "windows_update_stuck", "windows update stuck": "windows_update_stuck",
+    "audio-crackle": "audio_crackling_nosound", "audio crackling": "audio_crackling_nosound", "audio service not responding": "audio_crackling_nosound", "sound crackling": "audio_crackling_nosound",
+    "usb-desc-fail": "usb_not_recognized", "usb device not recognized": "usb_not_recognized", "device descriptor request failed": "usb_not_recognized",
+    "disk-100-pct": "disk_100_usage", "100% disk": "disk_100_usage", "100 percent disk": "disk_100_usage", "disk usage 100": "disk_100_usage",
+    "port-in-use": "app_permission_port_busy", "eaddrinuse": "app_permission_port_busy", "address already in use": "app_permission_port_busy", "port already in use": "app_permission_port_busy", "eacces": "app_permission_port_busy",
+    "meet-av-err": "zoom_teams_cam_mic",
 }
 
 # Short 2-letter codes that MUST be paired with error/code/showing/flashing context to avoid false matches
@@ -1255,6 +1692,28 @@ SYMPTOM_TO_TUTORIAL = [
     ("washer_smell_mold", r"(?=.*\b(wash\w*|front[\s-]?load\w*)\b)(?=.*\b(smell\w*|stink\w*|odor|odour|musty|mold\w*|mould\w*|mildew|black\s+spots?\s+on\s+(?:the\s+)?(?:seal|gasket|rubber))\b)"),
     ("ch05", r"\b(ac|air\s+conditioner)\b.*\b(blinking|comm\w*\s+error|not\s+cooling\s+after\s+power)\b"),
     ("erff", r"\b(fridge|refrigerator)\b.*\b(not\s+cooling|frost\s+build\w*|ice\s+build\w*|fan\s+not\s+blowing)\b"),
+
+    # v7.6 gaming plain-English rules (placed BEFORE generic laptop/GPU rules)
+    ("anticheat_vanguard", r"(?=.*\b(valorant|league\s+of\s+legends|riot|vanguard|vgc)\b)(?=.*\b(van\s*-?\s*\d+|tpm|secure\s+boot|error|crash\w*|won['’]?t\s+open|kick\w*|not\s+running)\b)"),
+    ("anticheat_eac_battleye", r"(?=.*\b(easy\s+anti[\s-]?cheat|eac|battleye|fortnite|apex|elden\s+ring|rust|pubg)\b)(?=.*\b(anti[\s-]?cheat|30005|10011|failed\s+to\s+(?:start|initialize)|createfile|blocked|launch\s+error)\b)"),
+    ("vcruntime_dll", r"\b(missing|not\s+found)\b.*\b(dll|vcruntime|msvcp|d3dx9|xinput)\b|\b(vcruntime|msvcp|d3dx9|xinput)\w*\b.*\b(missing|not\s+found|error)\b"),
+    ("shader_crash_ue5", r"\b(out\s+of\s+video\s+memory|shader\s+compil\w*\s+crash|unreal\s+engine.*crash)\b"),
+    ("directx_d3d", r"\b(directx|dx11|dx12|d3d11|d3d12|0x887a0005)\b.*\b(error|crash\w*|not\s+supported|failed|hung|removed)\b"),
+    ("steam_disk_write", r"(?=.*\b(steam|epic\s+games?)\b)(?=.*\b(disk\s+write|corrupt\s+update|file\s+locked|won['’]?t\s+download|stuck\s+downloading|update\s+error)\b)"),
+    ("game_low_fps_stutter", r"\b(low\s+fps|fps\s+drop\w*|stutter\w*|lagging\s+badly\s+in\s+games?|frame\s+drops?|games?\s+(?:are|is)\s+(?:laggy|choppy|running\s+slow|low\s+fps))\b"),
+    ("game_high_ping_packet", r"\b(high\s+ping|packet\s+loss|rubberband\w*|ping\s+spik\w*|online\s+game\w*\s+lag\w*)\b"),
+    ("controller_not_detected", r"(?=.*\b(controller|gamepad|xbox\s+controller|ps5|dualsense|ps4|dualshock|joystick|switch\s+pro)\b)(?=.*\b(not\s+detect\w*|not\s+working|won['’]?t\s+connect|drift\w*|double\s+input|not\s+showing)\b)"),
+    ("game_no_launch_black", r"(?=.*\b(game|steam\s+game|pc\s+game|epic\s+game)\b)(?=.*\b(won['’]?t\s+launch|won['’]?t\s+open|won['’]?t\s+start|crash\w*\s+on\s+(?:startup|launch|splash)|black\s+screen\s+with\s+sound)\b)"),
+
+    # v7.6 software & OS plain-English rules
+    ("zoom_teams_cam_mic", r"(?=.*\b(zoom|teams|google\s+meet|discord|meet|obs|video\s+call)\b)(?=.*\b(camera|webcam|mic|microphone)\b)(?=.*\b(black|not\s+working|off|blocked|muted|no\s+video|no\s+sound|can['’]?t\s+hear)\b)"),
+    ("office_unlicensed_crash", r"(?=.*\b(office|microsoft\s+365|word|excel|powerpoint)\b)(?=.*\b(unlicensed|won['’]?t\s+open|crash\w*|freezing|not\s+responding|frozen|activation\s+failed)\b)"),
+    ("chrome_aw_snap", r"(?=.*\b(chrome|edge|brave|firefox|browser)\b)(?=.*\b(aw,?\s*snap|out\s+of\s+memory|ssl\s+error|keep\w*\s+crashing|tab\w*\s+crash\w*|freezing|won['’]?t\s+load\s+https)\b)"),
+    ("windows_update_stuck", r"(?=.*\b(windows\s+update|win\s*11\s+update|win\s*10\s+update)\b)(?=.*\b(stuck|0\s*%|100\s*%|0x8007|0x800f|0x8024|won['’]?t\s+finish|keeps?\s+failing)\b)"),
+    ("audio_crackling_nosound", r"\b(audio|sound|speakers?|headset)\b.*\b(crackl\w*|popping|static|audio\s+service\s+not\s+responding)\b"),
+    ("usb_not_recognized", r"\busb\b.*\b(not\s+recognized|descriptor|unknown\s+usb|keeps?\s+disconnect\w*)\b"),
+    ("disk_100_usage", r"\b(100\s*%\s*disk|disk\s+(?:usage\s+)?(?:at|stuck\s+at|hits?)\s+100\s*%?|task\s+manager\s+disk\s+100)\b"),
+    ("app_permission_port_busy", r"\b(eaddrinuse|port\s+(?:is\s+)?already\s+in\s+use|address\s+already\s+in\s+use|eacces)\b"),
 
     # v7.0 recent & niche laptop / PC / audio rules (placed BEFORE generic rules)
     ("asus_wifi_drop", r"(?=.*\b(asus|tuf|tuff|rog|zenbook|vivobook|zephyrus)\b)(?=.*\b(wi[\s-]?fi|wireless|wifi\s+adapter|wifi\s+card|mt7921|rtl8852)\b)(?=.*\b(los\w*|lost|drop\w*|disappear\w*|vanish\w*|disconnect\w*|keeps?\s+turning\s+off|gone|missing|not\s+working|stopped\s+working|after\s+sleep)\b)"),

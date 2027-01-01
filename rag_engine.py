@@ -375,7 +375,8 @@ class CeleronovaRAGEngine:
     def _infer_category_from_text(self, text: str, brands: List[Dict[str, Any]], err_code: Optional[Dict[str, str]]) -> Optional[str]:
         norm = normalize_typos(text)
         if err_code:
-            return err_code["category"]
+            ec_cat = err_code["category"]
+            return "laptop" if ec_cat in ("gaming", "software") else ec_cat
         if brands:
             # Prefer specific hardware category (laptop/appliance/phone) over OS/chip fallback
             for b in brands:
@@ -804,6 +805,347 @@ class CeleronovaRAGEngine:
                 ),
                 "escalate": False,
                 "followups": ["Is it safe to use a phone charger on a MacBook?", "Should I take it to a technician?", "Didn't work — next step"],
+            }
+
+        # 13. v7.6 Gaming contextual counter-questions
+        if re.search(r"-dx11|directx\s+12|directx\s+dll", q_low):
+            if "dll" in q_low:
+                return {
+                    "answer": "**Never download standalone DLL files from random sites** — they're often outdated, wrong architecture, or infected with malware. Always use **Microsoft's official DirectX End-User Runtime Web Installer** or **Visual C++ Redistributable (x64 + x86)**.",
+                    "escalate": False,
+                    "followups": ["Why do I need both x64 and x86 Visual C++ installers?", "That fixed it!"],
+                }
+            if "update" in q_low:
+                return {
+                    "answer": "Game updates rebuild shaders and DirectX 12 pipelines — if an old GPU driver or cached shader conflicts with the new patch, DX12 crashes immediately. A **clean GPU driver install** + **verifying game files** + clearing shader cache resolves it in most cases.",
+                    "escalate": False,
+                    "followups": ["What does `-dx11` do — will it hurt my graphics?", "Didn't work — next step"],
+                }
+            return {
+                "answer": "**`-dx11` tells the game to use DirectX 11 instead of DirectX 12.** Visual quality looks nearly identical on most games, while often fixing DX12 crashes, stutters, and `0x887A0005` errors immediately (you just lose DX12-only features like Ray Tracing).",
+                "escalate": False,
+                "followups": ["Why did DirectX 12 crash right after a game update?", "That fixed it!"],
+            }
+
+        if re.search(r"x64.*x86|download\s+dll|repairing\s+visual\s+c\+\+", q_low):
+            if "x64" in q_low and "x86" in q_low:
+                return {
+                    "answer": "Even on 64-bit Windows, **many games and launchers are 32-bit executables** (or include 32-bit installers/helpers) that specifically look for the **x86** `VCRUNTIME140.dll`. Installing **both x64 and x86** covers 100% of apps safely.",
+                    "escalate": False,
+                    "followups": ["Is repairing Visual C++ safe for my other apps?", "That fixed it!"],
+                }
+            if "repairing" in q_low:
+                return {
+                    "answer": "**Yes, completely safe!** Microsoft's Repair option only replaces damaged/missing runtime DLLs without deleting any apps, saves, or personal files.",
+                    "escalate": False,
+                    "followups": ["Why do I need both x64 and x86 Visual C++ installers?", "That fixed it!"],
+                }
+            return {
+                "answer": "Third-party DLL download sites frequently host **outdated, mismatched, or malware-tainted** files, and dropping one DLL in `System32` still misses its companion libraries. Microsoft's official Visual C++ installer fixes the entire signed set cleanly.",
+                "escalate": False,
+                "followups": ["Why do I need both x64 and x86 Visual C++ installers?", "That fixed it!"],
+            }
+
+        if re.search(r"secure\s+boot|bitlocker|van\s*1067|vgc\s+stopped", q_low):
+            if "bitlocker" in q_low:
+                return {
+                    "answer": "**Yes — always back up your BitLocker recovery key first** (sign in at `account.microsoft.com/devices/recoverykey`). Changing Secure Boot or TPM settings in BIOS can occasionally prompt for that 48-digit key on the next boot.",
+                    "escalate": False,
+                    "followups": ["Will turning on Secure Boot erase my Windows files?", "That fixed it!"],
+                }
+            if "1067" in q_low or "vgc" in q_low:
+                return {
+                    "answer": "Fastest fix for **VAN 1067 / `vgc` stopped**: Press **Win + R** → **`services.msc`** → find **`vgc`** → set **Startup type: Automatic** → click **Start** → reboot your PC before launching Valorant.",
+                    "escalate": False,
+                    "followups": ["Should I back up my BitLocker key before changing BIOS?", "Didn't work — next step"],
+                }
+            return {
+                "answer": "**No — enabling Secure Boot (in UEFI mode) never erases your Windows files.** Just confirm your drive is already using UEFI/GPT (`msinfo32` → *BIOS Mode: UEFI*) and keep your BitLocker key handy before switching it on.",
+                "escalate": False,
+                "followups": ["Should I back up my BitLocker key before changing BIOS?", "What's the fastest fix for VAN 1067 / vgc stopped?"],
+            }
+
+        if re.search(r"rgb\s+software|cheat\s+engine|error\s+30005|verifying\s+game\s+files", q_low):
+            if "30005" in q_low:
+                return {
+                    "answer": "For **Easy Anti-Cheat Error 30005 (`CreateFile failed`)**: open your game folder → `EasyAntiCheat` → delete **`EasyAntiCheat.sys`** → restart your PC → run **Verify game files** in Steam/Epic so a fresh driver installs.",
+                    "escalate": False,
+                    "followups": ["Will verifying game files delete my progress?", "Didn't work — next step"],
+                }
+            if "verify" in q_low:
+                return {
+                    "answer": "**No — verifying game files never deletes your saves or progress.** It only checks game program files against the official store manifest and re-downloads broken/missing chunks.",
+                    "escalate": False,
+                    "followups": ["Can RGB software or Cheat Engine trigger anti-cheat errors?", "That fixed it!"],
+                }
+            return {
+                "answer": "**Yes!** Kernel anti-cheats scan loaded drivers and memory tools. Old RGB lighting drivers, AutoHotkey macros, or **Cheat Engine left open from a single-player game** can block launch or even risk a ban — always close them before launching multiplayer games.",
+                "escalate": False,
+                "followups": ["How do I repair Easy Anti-Cheat Error 30005 safely?", "That fixed it!"],
+            }
+
+        if re.search(r"steam\s+download\s+cache|disk\s+write\s+error.*10\s*gb|ssd\s+or\s+hard\s+drive\s+is\s+dying", q_low):
+            if "cache" in q_low:
+                return {
+                    "answer": "**No — clearing Steam Download Cache never uninstalls your games or saves.** It only clears stuck temporary download manifests and asks you to sign back in to Steam.",
+                    "escalate": False,
+                    "followups": ["Why does an update say Disk Write Error with 10 GB free?", "That fixed it!"],
+                }
+            if "dying" in q_low:
+                return {
+                    "answer": "If Disk Write Error hits **multiple games**, transfers drop to 0 MB/s, or the drive vanishes, **back up important files immediately** and check SMART health (`wmic diskdrive get status` or CrystalDiskInfo). If it warns *Caution/Bad*, replace the drive via a technician.",
+                    "escalate": True,
+                    "handoff_reason": "Repeated Disk Write Errors across multiple games may indicate a failing SSD/HDD.",
+                    "followups": ["Should I take it to a technician?", "That fixed it!"],
+                }
+            return {
+                "answer": "Steam patches unpack compressed files **alongside** the existing game before replacing them — so a 10 GB patch often needs **20–40+ GB of free space** temporarily!",
+                "escalate": False,
+                "followups": ["Will clearing Steam Download Cache uninstall my games?", "Could this mean my SSD or hard drive is dying?"],
+            }
+
+        if re.search(r"fps\s+tank\s+after\s+10|nvidia/amd\s+instead\s+of\s+intel|shader\s+cache\s+delete", q_low):
+            if "10 minutes" in q_low:
+                return {
+                    "answer": "FPS dropping **after 10–15 minutes** is classic **thermal throttling** — dusty fans or blocked bottom vents push CPU/GPU temps past 90°C, forcing them to slow down to protect the chips. Elevate the rear slightly and clean external vents safely (or book a thermal repaste if still hitting 95–100°C).",
+                    "escalate": False,
+                    "followups": ["How do I make sure my game uses NVIDIA/AMD instead of Intel?", "Should I take it to a technician?"],
+                }
+            if "shader" in q_low:
+                return {
+                    "answer": "**No — clearing shader cache never touches game saves.** The game simply rebuilds fresh shaders once on the next launch (expect a brief 1–3 minute load the first time).",
+                    "escalate": False,
+                    "followups": ["That fixed it!"],
+                }
+            return {
+                "answer": "Open **Windows Settings → System → Display → Graphics** → browse/select your game's `.exe` → click **Options → High performance** (shows your NVIDIA/AMD GPU name) → **Save**, and keep your laptop plugged into its original charger.",
+                "escalate": False,
+                "followups": ["Why does my FPS tank after 10 minutes of gaming?", "That fixed it!"],
+            }
+
+        if re.search(r"difference\s+between\s+high\s+ping|flushing\s+dns\s+help\s+gaming|lag\s+on\s+wi[\s-]?fi\s+even\s+with\s+fast", q_low):
+            if "difference" in q_low:
+                return {
+                    "answer": "**High ping** = slow round-trip time (actions feel delayed, e.g., 150 ms instead of 25 ms — usually distance/routing). **Packet loss** = data literally goes missing mid-trip (characters teleport/rubberband — usually Wi-Fi interference, bufferbloat, or ISP line noise).",
+                    "escalate": False,
+                    "followups": ["Why do I lag on Wi-Fi even with fast download speed?", "That fixed it!"],
+                }
+            if "dns" in q_low:
+                return {
+                    "answer": "Flushing DNS (`ipconfig /flushdns`) only clears stale server lookups (helps logins, matchmaking, or bad route entries) — it won't cut physical distance ping, though **`netsh winsock reset` + Ethernet** stabilizes packet loss.",
+                    "escalate": False,
+                    "followups": ["What's the difference between high ping and packet loss?", "That fixed it!"],
+                }
+            return {
+                "answer": "Download speed (Mbps) is **pipe width**, while gaming cares about **latency & jitter** (tiny packets delivered 60–128 times per second). Shared Wi-Fi, 2.4 GHz interference, or someone uploading/backing up photos causes huge lag spikes even on 300 Mbps fiber!",
+                "escalate": False,
+                "followups": ["What's the difference between high ping and packet loss?", "That fixed it!"],
+            }
+
+        if re.search(r"24\s*gb\s+gpu|intel\s+13th|pagefile\s+safe", q_low):
+            if "24gb" in q_low.replace(" ", "") or "intel" in q_low or "bios" in q_low:
+                return {
+                    "answer": "On **Intel 13th/14th Gen K-series desktop CPUs** (13700K/13900K/14700K/14900K), overly aggressive motherboard voltage limits cause silent math errors during Unreal Engine shader decompression — which UE5 misreports as **'Out of Video Memory'** even on a 24GB RTX 4090! Updating BIOS to **Intel Default Settings** microcode fixes it.",
+                    "escalate": False,
+                    "followups": ["Is changing Virtual Memory / Pagefile safe?", "Should I take it to a technician?"],
+                }
+            return {
+                "answer": "**Yes — setting Pagefile to 'System managed size' on your SSD is completely safe** and prevents sudden crashes when games compile shaders or exceed physical RAM.",
+                "escalate": False,
+                "followups": ["Why does a 24GB GPU say Out of Video Memory?", "That fixed it!"],
+            }
+
+        if re.search(r"controller\s+showing\s+up|usb\s+cable.*controller|steam\s+input.*ds4|stick\s+drift", q_low):
+            if "ds4" in q_low or "steam input" in q_low:
+                return {
+                    "answer": "**Use one, never both at once!** Steam Input handles PS4/PS5/Switch controllers natively inside Steam games. Running DS4Windows at the same time makes the game see **two controllers** (double menu skips and broken buttons).",
+                    "escalate": False,
+                    "followups": ["Can software fix heavy stick drift?", "That fixed it!"],
+                }
+            if "drift" in q_low:
+                return {
+                    "answer": "Software deadzones only hide **tiny drift (2–10%)**. Heavy drift (>15–20% stuck off-center) is physical wear on the analog potentiometer sensor — replacing the stick module with a **Hall-effect / TMR stick** via a repair shop permanently solves it.",
+                    "escalate": False,
+                    "followups": ["Should I take it to a technician?", "That fixed it!"],
+                }
+            return {
+                "answer": "Many cheap micro-USB / USB-C cables included with lamps, earbuds, or power banks are **charge-only (missing data wires)**. Test a confirmed phone/controller **data cable** straight into a rear PC port and check `joy.cpl`.",
+                "escalate": False,
+                "followups": ["Should I use Steam Input or DS4Windows?", "Can software fix heavy stick drift?"],
+            }
+
+        if re.search(r"renaming\s+the\s+config|audio\s+on\s+a\s+black\s+screen|antivirus\s+be\s+blocking\s+the\s+game", q_low):
+            if "config" in q_low:
+                return {
+                    "answer": "**No!** Renaming only the `Config` folder (to `Config.bak`) resets graphics/resolution settings so the game creates clean defaults — just never touch the `Saves` folder.",
+                    "escalate": False,
+                    "followups": ["Why do I hear game audio on a black screen?", "That fixed it!"],
+                }
+            if "antivirus" in q_low:
+                return {
+                    "answer": "**Yes — false-positive quarantines happen often after game patches.** Check **Windows Security → Virus & threat protection → Protection history** to see if the game's `.exe` or `.dll` was blocked.",
+                    "escalate": False,
+                    "followups": ["Will renaming the Config folder delete my game saves?", "That fixed it!"],
+                }
+            return {
+                "answer": "Hearing audio on a black screen means **the game is running fine**, just sending an unsupported resolution or refresh rate to your monitor! Press **`Alt + Enter`** to force Windowed mode, then adjust resolution inside settings.",
+                "escalate": False,
+                "followups": ["Will renaming the Config folder delete my game saves?", "That fixed it!"],
+            }
+
+        # 14. v7.6 Software & OS contextual counter-questions
+        if re.search(r"saved\s+passwords\s+or\s+bookmarks|err_ssl_protocol_error|tabs\s+keep\s+crashing", q_low):
+            if "password" in q_low or "bookmark" in q_low:
+                return {
+                    "answer": "**No!** Clearing *Cached images and files* (and *Cookies* for one site) keeps your **Bookmarks and Saved Passwords intact** — just make sure *Passwords and other sign-in data* stays **unchecked**.",
+                    "escalate": False,
+                    "followups": ["Why does my browser say ERR_SSL_PROTOCOL_ERROR?", "That fixed it!"],
+                }
+            if "ssl" in q_low:
+                return {
+                    "answer": "`ERR_SSL_PROTOCOL_ERROR` means your browser couldn't complete an encrypted HTTPS handshake — top causes are a **wrong PC Date/Time** (breaks certificate validity!), a strict VPN/antivirus HTTPS scanner, or a captive public Wi-Fi login page.",
+                    "escalate": False,
+                    "followups": ["Will clearing cache delete my saved passwords or bookmarks?", "That fixed it!"],
+                }
+            return {
+                "answer": "Each open tab runs its own isolated process — heavy web apps, video streams, and extensions quickly eat 8–16 GB RAM and trigger **`OUT_OF_MEMORY` / `Aw, Snap!`**. Enabling **Memory Saver** and disabling buggy extensions fixes most crashes.",
+                "escalate": False,
+                "followups": ["Will clearing cache delete my saved passwords or bookmarks?", "That fixed it!"],
+            }
+
+        if re.search(r"online\s+repair\s+delete|word\s+or\s+excel\s+in\s+safe\s+mode|unlicensed\s+product\s+after\s+i\s+paid", q_low):
+            if "online repair" in q_low:
+                return {
+                    "answer": "**No — Quick Repair and Online Repair never delete your Word, Excel, or PowerPoint documents.** They only refresh the Office program files (you may just need to sign back in to your Microsoft account afterward).",
+                    "escalate": False,
+                    "followups": ["Why does Office say Unlicensed Product after I paid?", "That fixed it!"],
+                }
+            if "safe mode" in q_low:
+                return {
+                    "answer": "Press **Win + R**, type **`winword /safe`** (for Word), **`excel /safe`** (for Excel), or **`powerpnt /safe`** (for PowerPoint), and hit Enter — this temporarily skips all add-ins and extensions.",
+                    "escalate": False,
+                    "followups": ["Will Online Repair delete my Word or Excel documents?", "That fixed it!"],
+                }
+            return {
+                "answer": "Office caches old tokens or sees two conflicting installs (e.g., a pre-installed trial + your paid Microsoft 365). Open **File → Account → Sign out**, restart Office, and sign back in with the exact email tied to your active subscription (also verify system Date & Time is automatic!).",
+                "escalate": False,
+                "followups": ["Will Online Repair delete my Word or Excel documents?", "That fixed it!"],
+            }
+
+        if re.search(r"dism\s+and\s+sfc|update\s+is\s+stuck|softwaredistribution", q_low):
+            if "dism" in q_low or "sfc" in q_low:
+                return {
+                    "answer": "**`DISM /RestoreHealth`** repairs Windows' master component store using clean files from Microsoft Update. Then **`sfc /scannow`** scans your active system files against that clean store and automatically replaces corrupted ones — zero personal files touched!",
+                    "escalate": False,
+                    "followups": ["Will resetting SoftwareDistribution delete my files?", "That fixed it!"],
+                }
+            if "softwaredistribution" in q_low:
+                return {
+                    "answer": "**No!** `C:\\Windows\\SoftwareDistribution` only holds temporary downloaded Windows Update installers. Renaming it forces Windows to fetch clean update packages from scratch.",
+                    "escalate": False,
+                    "followups": ["What do DISM and SFC actually do?", "That fixed it!"],
+                }
+            return {
+                "answer": "Avoid hard-shutting down during *'Working on updates'* unless the spinner/percentage is completely frozen for **3+ hours**. If you must force-restart, Windows normally auto-rolls back the failed update safely.",
+                "escalate": False,
+                "followups": ["What do DISM and SFC actually do?", "Will resetting SoftwareDistribution delete my files?"],
+            }
+
+        if re.search(r"sample\s+rate.*windows|audio\s+crackle\s+only|restart\s+the\s+windows\s+audio\s+service", q_low):
+            if "sample rate" in q_low:
+                return {
+                    "answer": "Start with **`24-bit, 48000 Hz (Studio Quality)`** (or `16-bit, 48000 Hz` for older headsets) — 48 kHz matches almost all games, YouTube, Discord, and movies natively without resampling distortion.",
+                    "escalate": False,
+                    "followups": ["How do I restart the Windows Audio service?", "That fixed it!"],
+                }
+            if "restart" in q_low:
+                return {
+                    "answer": "Press **Win + R** → type **`services.msc`** → locate **Windows Audio** → right-click → **Restart** (also restart *Windows Audio Endpoint Builder* right next to it).",
+                    "escalate": False,
+                    "followups": ["What sample rate should I choose for Windows audio?", "That fixed it!"],
+                }
+            return {
+                "answer": "Crackling under heavy CPU/GPU load is usually **DPC latency** (a GPU/network/RGB driver hogging CPU interrupts briefly) or aggressive power-saving CPU clocks. Updating GPU + chipset drivers and disabling Audio Enhancements fixes most cases.",
+                "escalate": False,
+                "followups": ["What sample rate should I choose for Windows audio?", "How do I restart the Windows Audio service?"],
+            }
+
+        if re.search(r"device\s+descriptor\s+request|format\s+my\s+usb|front\s+pc\s+usb\s+ports", q_low):
+            if "format" in q_low:
+                return {
+                    "answer": "**No — do NOT click Format if the drive has files you care about!** Formatting wipes the partition table. Try a rear port, another PC, or a **data recovery tool/technician** first if the drive holds important photos or documents.",
+                    "escalate": True,
+                    "handoff_reason": "USB/external drive prompting to format with important data requires safe recovery before formatting.",
+                    "followups": ["Should I take it to a technician?", "That fixed it!"],
+                }
+            if "front" in q_low:
+                return {
+                    "answer": "Front-panel USB ports connect through longer unshielded case wires and share limited power — high-draw drives and hubs lose voltage or drop handshake signals there, whereas **rear motherboard ports** wire straight to the board.",
+                    "escalate": False,
+                    "followups": ["Why does Windows say Device Descriptor Request Failed?", "That fixed it!"],
+                }
+            return {
+                "answer": "It means the USB port sensed **power** when you plugged in, asked the device *\"Who are you?\"* (its descriptor), and got garbage or silence back — caused by a dying cable, weak hub power, static charge, or stuck USB controller.",
+                "escalate": False,
+                "followups": ["Why do front PC USB ports fail more often than rear ports?", "That fixed it!"],
+            }
+
+        if re.search(r"disabling\s+sysmain|100%\s+disk\s+on\s+a\s+hard\s+drive|hdd\s+to\s+ssd", q_low):
+            if "sysmain" in q_low:
+                return {
+                    "answer": "**Yes — disabling `SysMain` (Superfetch) is safe!** On older HDDs it often pegs disk usage at 100% by preloading apps into RAM, while SSDs are fast enough that you barely notice it off.",
+                    "escalate": False,
+                    "followups": ["Should I upgrade from HDD to SSD?", "That fixed it!"],
+                }
+            if "upgrade" in q_low:
+                return {
+                    "answer": "**Yes — moving Windows from a mechanical HDD to an SSD is the single biggest speed upgrade possible** (boot drops from ~90s to ~12s, and 100% disk freezes disappear!). Back up first or have a shop clone your OS safely.",
+                    "escalate": False,
+                    "followups": ["Is disabling SysMain safe on Windows 10/11?", "That fixed it!"],
+                }
+            return {
+                "answer": "Mechanical HDDs handle only ~100 random reads/writes per second — modern Windows 10/11 updates, Defender, and indexing easily saturate that to **100%**, making the whole PC feel frozen even when CPU is idle.",
+                "escalate": False,
+                "followups": ["Is disabling SysMain safe on Windows 10/11?", "Should I upgrade from HDD to SSD?"],
+            }
+
+        if re.search(r"frees\s+a\s+stuck\s+port|pid\s+4|eacces\s+permission", q_low):
+            if "pid 4" in q_low:
+                return {
+                    "answer": "**PID 4 (`System`) is the Windows kernel itself** — you can't (and shouldn't!) kill it. Run your app on a different free port (like `3001`, `5174`, or `8081`) or disable the IIS/HTTP service holding port `80`/`443`.",
+                    "escalate": False,
+                    "followups": ["What command frees a stuck port on Windows vs Mac?", "That fixed it!"],
+                }
+            if "eacces" in q_low:
+                return {
+                    "answer": "For **`EACCES` / permission denied**: close any app locking the file, move your project out of protected folders (`Program Files` / `System32` / OneDrive sync folders) into a plain user folder, and only run Admin terminal when installing system-wide tools.",
+                    "escalate": False,
+                    "followups": ["What command frees a stuck port on Windows vs Mac?", "That fixed it!"],
+                }
+            return {
+                "answer": "- **Windows (Admin CMD):** `netstat -ano | findstr :8000` → then `taskkill /PID <PID> /F`\n- **macOS / Linux:** `lsof -i :8000` → then `kill -9 <PID>`\n*(Swap `8000` with whichever port is stuck!)*",
+                "escalate": False,
+                "followups": ["Why shouldn't I kill PID 4 on Windows?", "How do I fix EACCES permission denied safely?"],
+            }
+
+        if re.search(r"webcam\s+black\s+only\s+in\s+zoom|physical\s+camera\s+privacy\s+switch|camera\s+is\s+missing\s+from\s+device\s+manager", q_low):
+            if "missing" in q_low:
+                return {
+                    "answer": "If the camera disappeared from **Device Manager** too, try the laptop's **physical switch / `Fn` camera key** and a **30-second power drain (EC reset)**, plus *View → Show hidden devices*. If still gone, the internal lid webcam ribbon may be loose — consult a technician.",
+                    "escalate": True,
+                    "handoff_reason": "Webcam missing completely from Device Manager after EC reset suggests a loose internal cable or failed camera module.",
+                    "followups": ["Should I take it to a technician?", "That fixed it!"],
+                }
+            if "physical" in q_low or "switch" in q_low:
+                return {
+                    "answer": "Check three spots: (1) a tiny **sliding plastic tab** right over the camera lens at top center of the screen, (2) a **kill switch on the right/left side edge** (HP/Lenovo), or (3) a keyboard icon key (`F8`, `Fn+F6`, or `Fn+F10` with a crossed-out camera).",
+                    "escalate": False,
+                    "followups": ["Why is my webcam black only in Zoom/Teams?", "That fixed it!"],
+                }
+            return {
+                "answer": "Only **one app can access a webcam at a time** on Windows/macOS, and OS privacy settings control apps individually. Close OBS/Discord/Camera/browser tabs holding it, and check **Privacy & Security → Camera** permissions.",
+                "escalate": False,
+                "followups": ["Where is the laptop physical camera privacy switch?", "What if my camera is missing from Device Manager?"],
             }
 
         return None

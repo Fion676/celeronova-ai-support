@@ -153,9 +153,10 @@
       const data = await res.json();
       const mode = data.live_llm_ready ? "Gemini 2.0 Vision + RAG" : (data.ocr_available ? "Offline RAG + Tesseract OCR" : "Offline Hybrid RAG");
       const langText = data.languages_count ? ` · ${data.languages_count} languages` : "";
-      engineMeta.textContent = `SIC 2.0-17 v7.5 · ${mode} · ${data.brands_count} profiles · ${data.tutorials_count} tutorials (${data.error_codes_count} codes)${langText}`;
+      const ver = data.version ? `v${String(data.version).replace(/\.0$/, "")}` : "v7.6";
+      engineMeta.textContent = `SIC 2.0-17 ${ver} · ${mode} · ${data.brands_count} profiles · ${data.tutorials_count} tutorials (${data.error_codes_count} codes)${langText}`;
     } catch {
-      engineMeta.textContent = "SIC 2.0-17 v7.5 · Server offline";
+      engineMeta.textContent = "SIC 2.0-17 v7.6 · Server offline";
     }
   }
 

@@ -1,7 +1,7 @@
 /*
- * Celeronova Technical Diagram Engine (v7.5)
+ * Celeronova Technical Diagram Engine (v7.6)
  * Clean, accurate, CAD / service-manual style orthographic SVG schematics
- * for ALL 62 error tutorials and every supported machine family.
+ * for ALL 80 error tutorials (incl. Gaming & Software) and every supported machine family.
  * Zero AI-generated art, zero external dependencies, instant Light/Dark theme support.
  */
 (() => {
@@ -391,6 +391,110 @@
       <text x="520" y="216" text-anchor="middle" class="bp-micro">BT HEADPHONES / BUDS</text>
     `,
 
+    gaming_pipeline: (hl, sev) => `
+      <text x="320" y="24" text-anchor="middle" class="bp-view-lbl">PC GAMING EXECUTION &amp; GRAPHICS PIPELINE</text>
+      <!-- Top Row: Launcher -> Anti-Cheat/DLL -> DX/Shaders -> GPU/VRAM -> Display -->
+      <rect x="22" y="76" width="102" height="72" rx="8" class="bp-part ${hlClass(hl, 'launcher', sev)}" />
+      <text x="73" y="106" text-anchor="middle" class="bp-block-t">LAUNCHER</text>
+      <text x="73" y="124" text-anchor="middle" class="bp-micro">Steam / Epic / Riot</text>
+
+      <line x1="124" y1="112" x2="142" y2="112" class="bp-arrow" />
+      <polygon points="142,107 150,112 142,117" class="bp-arrow-head" />
+
+      <rect x="150" y="76" width="108" height="72" rx="8" class="bp-part ${hlClass(hl, 'anticheat', sev)}" />
+      <text x="204" y="106" text-anchor="middle" class="bp-block-t">ANTI-CHEAT / DLL</text>
+      <text x="204" y="124" text-anchor="middle" class="bp-micro">Vanguard · EAC</text>
+
+      <line x1="258" y1="112" x2="276" y2="112" class="bp-arrow" />
+      <polygon points="276,107 284,112 276,117" class="bp-arrow-head" />
+
+      <rect x="284" y="76" width="110" height="72" rx="8" class="bp-part ${hlClass(hl, 'dx', sev)}" />
+      <text x="339" y="106" text-anchor="middle" class="bp-block-t">DX11 / DX12</text>
+      <text x="339" y="124" text-anchor="middle" class="bp-micro">Shaders / Engine</text>
+
+      <line x1="394" y1="112" x2="412" y2="112" class="bp-arrow" />
+      <polygon points="412,107 420,112 412,117" class="bp-arrow-head" />
+
+      <rect x="420" y="76" width="104" height="72" rx="8" class="bp-part ${hlClass(hl, 'gpu', sev)}" />
+      <text x="472" y="106" text-anchor="middle" class="bp-block-t">GPU / VRAM</text>
+      <text x="472" y="124" text-anchor="middle" class="bp-micro">dGPU High-Perf</text>
+
+      <line x1="524" y1="112" x2="540" y2="112" class="bp-arrow" />
+      <polygon points="540,107 548,112 540,117" class="bp-arrow-head" />
+
+      <rect x="548" y="76" width="70" height="72" rx="8" class="bp-part ${hlClass(hl, 'display', sev)}" />
+      <text x="583" y="106" text-anchor="middle" class="bp-block-t">FPS</text>
+      <text x="583" y="124" text-anchor="middle" class="bp-micro">Monitor</text>
+
+      <!-- Bottom Support Subsystems -->
+      <rect x="22" y="192" width="138" height="54" rx="7" class="bp-inset ${hlClass(hl, 'storage', sev)}" />
+      <text x="91" y="214" text-anchor="middle" class="bp-block-t">SSD / CONFIG</text>
+      <text x="91" y="232" text-anchor="middle" class="bp-micro">Free space · Pagefile</text>
+
+      <rect x="174" y="192" width="138" height="54" rx="7" class="bp-inset ${hlClass(hl, 'network', sev)}" />
+      <text x="243" y="214" text-anchor="middle" class="bp-block-t">NETWORK / PING</text>
+      <text x="243" y="232" text-anchor="middle" class="bp-micro">LAN · DNS · 5 GHz</text>
+
+      <rect x="326" y="192" width="142" height="54" rx="7" class="bp-inset ${hlClass(hl, 'input', sev)}" />
+      <text x="397" y="214" text-anchor="middle" class="bp-block-t">CONTROLLER / INPUT</text>
+      <text x="397" y="232" text-anchor="middle" class="bp-micro">USB Data · Steam Input</text>
+
+      <rect x="482" y="192" width="136" height="54" rx="7" class="bp-inset ${hlClass(hl, 'thermal', sev)}" />
+      <text x="550" y="214" text-anchor="middle" class="bp-block-t">POWER / THERMAL</text>
+      <text x="550" y="232" text-anchor="middle" class="bp-micro">AC Brick · BIOS · Fans</text>
+
+      <line x1="73" y1="148" x2="91" y2="192" class="bp-line-thin" stroke-dasharray="4 3" />
+      <line x1="204" y1="148" x2="243" y2="192" class="bp-line-thin" stroke-dasharray="4 3" />
+      <line x1="339" y1="148" x2="397" y2="192" class="bp-line-thin" stroke-dasharray="4 3" />
+      <line x1="472" y1="148" x2="550" y2="192" class="bp-line-thin" stroke-dasharray="4 3" />
+    `,
+
+    software_stack: (hl, sev) => `
+      <text x="320" y="24" text-anchor="middle" class="bp-view-lbl">DESKTOP SOFTWARE, OS SERVICES &amp; I/O STACK</text>
+      <!-- Top Row -->
+      <rect x="28" y="78" width="128" height="72" rx="8" class="bp-part ${hlClass(hl, 'app', sev)}" />
+      <text x="92" y="108" text-anchor="middle" class="bp-block-t">USER APP / WEB</text>
+      <text x="92" y="126" text-anchor="middle" class="bp-micro">Chrome · Office · Zoom</text>
+
+      <line x1="156" y1="114" x2="176" y2="114" class="bp-arrow" />
+      <polygon points="176,109 184,114 176,119" class="bp-arrow-head" />
+
+      <rect x="184" y="78" width="136" height="72" rx="8" class="bp-part ${hlClass(hl, 'service', sev)}" />
+      <text x="252" y="108" text-anchor="middle" class="bp-block-t">OS SERVICES</text>
+      <text x="252" y="126" text-anchor="middle" class="bp-micro">Audio · Update · Privacy</text>
+
+      <line x1="320" y1="114" x2="340" y2="114" class="bp-arrow" />
+      <polygon points="340,109 348,114 340,119" class="bp-arrow-head" />
+
+      <rect x="348" y="78" width="124" height="72" rx="8" class="bp-part ${hlClass(hl, 'runtime', sev)}" />
+      <text x="410" y="108" text-anchor="middle" class="bp-block-t">RUNTIME / PORTS</text>
+      <text x="410" y="126" text-anchor="middle" class="bp-micro">PIDs · TLS · Tokens</text>
+
+      <line x1="472" y1="114" x2="492" y2="114" class="bp-arrow" />
+      <polygon points="492,109 500,114 492,119" class="bp-arrow-head" />
+
+      <rect x="500" y="78" width="112" height="72" rx="8" class="bp-part ${hlClass(hl, 'io', sev)}" />
+      <text x="556" y="108" text-anchor="middle" class="bp-block-t">SYSTEM I/O</text>
+      <text x="556" y="126" text-anchor="middle" class="bp-micro">Disk · USB · Cam</text>
+
+      <!-- Bottom Recovery Strip -->
+      <rect x="38" y="194" width="170" height="52" rx="7" class="bp-inset ${hlClass(hl, 'safemode', sev)}" />
+      <text x="123" y="216" text-anchor="middle" class="bp-block-t">SAFE MODE / REPAIR</text>
+      <text x="123" y="234" text-anchor="middle" class="bp-micro">/safe · Online Repair</text>
+
+      <rect x="235" y="194" width="170" height="52" rx="7" class="bp-inset ${hlClass(hl, 'repair', sev)}" />
+      <text x="320" y="216" text-anchor="middle" class="bp-block-t">DISM / SFC / CACHE</text>
+      <text x="320" y="234" text-anchor="middle" class="bp-micro">RestoreHealth · Clock</text>
+
+      <rect x="432" y="194" width="170" height="52" rx="7" class="bp-inset ${hlClass(hl, 'monitor', sev)}" />
+      <text x="517" y="216" text-anchor="middle" class="bp-block-t">TASK MGR / PORTS</text>
+      <text x="517" y="234" text-anchor="middle" class="bp-micro">netstat · lsof · SMART</text>
+
+      <line x1="92" y1="150" x2="123" y2="194" class="bp-line-thin" stroke-dasharray="4 3" />
+      <line x1="252" y1="150" x2="320" y2="194" class="bp-line-thin" stroke-dasharray="4 3" />
+      <line x1="410" y1="150" x2="517" y2="194" class="bp-line-thin" stroke-dasharray="4 3" />
+    `,
+
     generic_device: (hl, sev) => `
       <text x="320" y="24" text-anchor="middle" class="bp-view-lbl">UNIVERSAL SAFE EXTERNAL INSPECTION FLOW</text>
       <rect x="48" y="96" width="110" height="84" rx="8" class="bp-part ${hlClass(hl, 'power', sev)}" />
@@ -415,7 +519,7 @@
   };
 
   // ------------------------------------------------------------------
-  // COMPLETE 62-TUTORIAL SCHEMATIC SPECS (every tutorial mapped!)
+  // COMPLETE 80-TUTORIAL SCHEMATIC SPECS (every tutorial mapped!)
   // ------------------------------------------------------------------
   const SPECS = {
     // --- WASHERS (21) ---
@@ -719,6 +823,102 @@
       { x: 318, y: 198, lx: 318, ly: 252, label: "Uncheck Hands-Free Telephony in Win" },
       { x: 115, y: 184, lx: 115, ly: 244, label: "Set Discord/Zoom mic to laptop built-in" },
     ]},
+
+    // --- v7.6 GAMING ERRORS (10) ---
+    "DIRECTX-D3D": { tpl: "gaming_pipeline", fig: "FIG-GM-DX", title: "DirectX / D3D11 / D3D12 Pipeline", hl: ["dx", "gpu", "display"], pins: [
+      { x: 472, y: 76, lx: 472, ly: 48, label: "Clean-install NVIDIA / AMD / Intel driver" },
+      { x: 339, y: 76, lx: 339, ly: 48, label: "Test -dx11 launch option in Steam/Epic" },
+      { x: 583, y: 148, lx: 583, ly: 174, label: "Disable overlays & select High-Perf GPU" },
+      { x: 91, y: 246, lx: 91, ly: 274, label: "Verify game files & run sfc /scannow" },
+    ]},
+    "DLL-VCRUNTIME": { tpl: "gaming_pipeline", fig: "FIG-GM-DLL", title: "Visual C++ / Legacy DirectX Runtimes", hl: ["anticheat", "launcher", "storage"], pins: [
+      { x: 204, y: 76, lx: 204, ly: 48, label: "Install official VC++ x64 AND x86" },
+      { x: 73, y: 76, lx: 73, ly: 48, label: "Never download single DLLs from web" },
+      { x: 91, y: 246, lx: 91, ly: 274, label: "Run DirectX End-User Runtime Web Setup" },
+    ]},
+    "VAN-9001": { tpl: "gaming_pipeline", fig: "FIG-GM-VAN", title: "Riot Vanguard TPM 2.0 & Secure Boot", hl: ["anticheat", "thermal", "launcher"], pins: [
+      { x: 204, y: 76, lx: 204, ly: 48, label: "Restart vgc service (Automatic) in Win" },
+      { x: 550, y: 246, lx: 550, ly: 274, label: "Enable TPM 2.0 + Secure Boot in BIOS" },
+      { x: 91, y: 246, lx: 91, ly: 274, label: "Back up BitLocker key before BIOS" },
+    ]},
+    "EAC-BE-ERR": { tpl: "gaming_pipeline", fig: "FIG-GM-EAC", title: "Easy Anti-Cheat / BattlEye Service Check", hl: ["anticheat", "launcher", "storage"], pins: [
+      { x: 73, y: 76, lx: 73, ly: 48, label: "Verify game files in Steam / Epic / EA" },
+      { x: 204, y: 76, lx: 204, ly: 48, label: "Run EasyAntiCheat Setup → Repair" },
+      { x: 91, y: 246, lx: 91, ly: 274, label: "Close RGB / Cheat Engine / VPN apps" },
+      { x: 243, y: 246, lx: 243, ly: 274, label: "Delete EasyAntiCheat.sys for Error 30005" },
+    ]},
+    "STEAM-DISK-ERR": { tpl: "gaming_pipeline", fig: "FIG-GM-STM", title: "Steam Library Storage & Write Lock", hl: ["launcher", "storage"], pins: [
+      { x: 73, y: 76, lx: 73, ly: 48, label: "Restart Steam as Administrator" },
+      { x: 91, y: 246, lx: 91, ly: 274, label: "Keep 15–20 GB free + Repair Library" },
+      { x: 243, y: 246, lx: 243, ly: 274, label: "Clear Download Cache (keeps games)" },
+    ]},
+    "FPS-STUTTER": { tpl: "gaming_pipeline", fig: "FIG-GM-FPS", title: "FPS, dGPU Selection & Thermal Path", hl: ["gpu", "thermal", "display"], pins: [
+      { x: 550, y: 246, lx: 550, ly: 274, label: "Plug in AC charger & clear vents" },
+      { x: 472, y: 76, lx: 472, ly: 48, label: "Select High-Perf dGPU in Win Graphics" },
+      { x: 583, y: 76, lx: 583, ly: 48, label: "Switch Fullscreen + close Task Mgr hogs" },
+    ]},
+    "PING-LOSS": { tpl: "gaming_pipeline", fig: "FIG-GM-PNG", title: "Online Game Ping & Packet Loss Path", hl: ["network", "launcher"], pins: [
+      { x: 243, y: 246, lx: 243, ly: 274, label: "Test Ethernet / 5 GHz + nearest region" },
+      { x: 73, y: 76, lx: 73, ly: 48, label: "Pause Steam/cloud downloads" },
+      { x: 91, y: 246, lx: 91, ly: 274, label: "ipconfig /flushdns & netsh winsock reset" },
+    ]},
+    "OUT-OF-VRAM": { tpl: "gaming_pipeline", fig: "FIG-GM-VRM", title: "UE5 Shader Compile & Pagefile Path", hl: ["dx", "gpu", "storage", "thermal"], pins: [
+      { x: 550, y: 246, lx: 550, ly: 274, label: "Intel 13/14th Gen: Update BIOS microcode" },
+      { x: 91, y: 246, lx: 91, ly: 274, label: "Set System-managed Pagefile on SSD" },
+      { x: 339, y: 76, lx: 339, ly: 48, label: "Reset GPU shader cache & recompile" },
+    ]},
+    "CTRL-NO-INPUT": { tpl: "gaming_pipeline", fig: "FIG-GM-CTR", title: "Gamepad USB Data & Steam Input Map", hl: ["input", "launcher"], pins: [
+      { x: 397, y: 246, lx: 397, ly: 274, label: "Use USB DATA cable + test joy.cpl" },
+      { x: 73, y: 76, lx: 73, ly: 48, label: "Use Steam Input OR DS4Win (not both)" },
+      { x: 550, y: 246, lx: 550, ly: 274, label: "Update firmware / adjust deadzone" },
+    ]},
+    "GAME-NO-LAUNCH": { tpl: "gaming_pipeline", fig: "FIG-GM-LCH", title: "Game Launch, Display Mode & Config", hl: ["launcher", "display", "storage"], pins: [
+      { x: 583, y: 76, lx: 583, ly: 48, label: "Press Alt+Enter on black screen w/ audio" },
+      { x: 73, y: 76, lx: 73, ly: 48, label: "Verify files & disable overlays" },
+      { x: 91, y: 246, lx: 91, ly: 274, label: "Rename Config → .bak (keep Saves!)" },
+    ]},
+
+    // --- v7.6 SOFTWARE & OS ERRORS (8) ---
+    "ERR-AW-SNAP": { tpl: "software_stack", fig: "FIG-SW-WEB", title: "Browser Crash, RAM & TLS Handshake", hl: ["app", "runtime", "repair"], pins: [
+      { x: 320, y: 246, lx: 320, ly: 274, label: "Set Date/Time Auto (fixes SSL errors)" },
+      { x: 92, y: 78, lx: 92, ly: 48, label: "Test Incognito & disable extensions" },
+      { x: 123, y: 246, lx: 123, ly: 274, label: "Memory Saver + GPU accel toggle" },
+    ]},
+    "OFFICE-ERR": { tpl: "software_stack", fig: "FIG-SW-OFF", title: "Office Safe Mode, Repair & License Flow", hl: ["app", "runtime", "safemode"], pins: [
+      { x: 123, y: 246, lx: 123, ly: 274, label: "Run winword /safe (disables add-ins)" },
+      { x: 410, y: 78, lx: 410, ly: 48, label: "Sign out & back in under File → Account" },
+      { x: 92, y: 78, lx: 92, ly: 48, label: "Quick / Online Repair (keeps docs safe)" },
+    ]},
+    "WIN-UPD-0x8007": { tpl: "software_stack", fig: "FIG-SW-UPD", title: "Windows Update & Component Store Repair", hl: ["service", "repair", "io"], pins: [
+      { x: 556, y: 78, lx: 556, ly: 48, label: "Keep ≥20–25 GB free on C: drive" },
+      { x: 320, y: 246, lx: 320, ly: 274, label: "Run DISM /RestoreHealth & sfc /scannow" },
+      { x: 252, y: 78, lx: 252, ly: 48, label: "Reset SoftwareDistribution cache" },
+    ]},
+    "AUDIO-CRACKLE": { tpl: "software_stack", fig: "FIG-SW-AUD", title: "Windows Audio Service & Sample Rate", hl: ["service", "io", "repair"], pins: [
+      { x: 252, y: 78, lx: 252, ly: 48, label: "Restart Windows Audio in services.msc" },
+      { x: 556, y: 78, lx: 556, ly: 48, label: "Set 24-bit / 48000 Hz (Enhancements Off)" },
+      { x: 320, y: 246, lx: 320, ly: 274, label: "Turn off Exclusive Mode + rear USB port" },
+    ]},
+    "USB-DESC-FAIL": { tpl: "software_stack", fig: "FIG-SW-USB", title: "USB Descriptor Handshake & Controller", hl: ["io", "service", "monitor"], pins: [
+      { x: 556, y: 78, lx: 556, ly: 48, label: "Plug straight into rear motherboard USB" },
+      { x: 252, y: 78, lx: 252, ly: 48, label: "Disable USB Selective Suspend in Power" },
+      { x: 517, y: 246, lx: 517, ly: 274, label: "Uninstall Unknown USB & Scan Changes" },
+    ]},
+    "DISK-100-PCT": { tpl: "software_stack", fig: "FIG-SW-DSK", title: "100% Disk Bottleneck & SMART Health", hl: ["io", "monitor", "service"], pins: [
+      { x: 517, y: 246, lx: 517, ly: 274, label: "Sort Task Manager by Disk column" },
+      { x: 252, y: 78, lx: 252, ly: 48, label: "Stop/disable SysMain on older HDDs" },
+      { x: 556, y: 78, lx: 556, ly: 48, label: "Check SMART health & keep ≥15% free" },
+    ]},
+    "PORT-IN-USE": { tpl: "software_stack", fig: "FIG-SW-PRT", title: "Port Binding (EADDRINUSE) & Permissions", hl: ["runtime", "monitor", "app"], pins: [
+      { x: 517, y: 246, lx: 517, ly: 274, label: "netstat -ano (Win) / lsof -i (Mac/Linux)" },
+      { x: 410, y: 78, lx: 410, ly: 48, label: "Kill ONLY stuck app PID (never PID 4)" },
+      { x: 92, y: 78, lx: 92, ly: 48, label: "Avoid Program Files for dev projects" },
+    ]},
+    "MEET-AV-ERR": { tpl: "software_stack", fig: "FIG-SW-CAM", title: "Video Call Camera/Mic Privacy Pipeline", hl: ["app", "service", "io"], pins: [
+      { x: 556, y: 78, lx: 556, ly: 48, label: "Check physical shutter / Fn camera key" },
+      { x: 252, y: 78, lx: 252, ly: 48, label: "Enable OS Privacy → Camera & Mic" },
+      { x: 92, y: 78, lx: 92, ly: 48, label: "Close OBS / Discord holding webcam" },
+    ]},
   };
 
   function resolveSpec(data) {
@@ -781,6 +981,12 @@
     if (cat === "audio" || /bud|airpod|headphone|bluetooth|speaker/.test(dev)) {
       return SPECS["BT-HANDSFREE-MUFFLED"];
     }
+    if (cat === "gaming" || /steam|valorant|fortnite|directx|vanguard|anti[\s-]?cheat|gamepad|controller|fps|unreal/.test(dev)) {
+      return SPECS["DIRECTX-D3D"];
+    }
+    if (cat === "software" || /chrome|edge|office|word|excel|zoom|teams|windows update|eaddrinuse/.test(dev)) {
+      return SPECS["ERR-AW-SNAP"];
+    }
     return {
       tpl: "generic_device",
       fig: "FIG-GEN-01",
@@ -799,7 +1005,13 @@
     const spec = resolveSpec(data);
     const sev = (data && (data.status || data.severity)) || "answered";
     const normSev = sev === "escalate" ? "escalate" : (sev === "caution" ? "caution" : "ok");
-    const sevLabel = normSev === "escalate" ? "TECHNICIAN / STOP" : (normSev === "caution" ? "UNPLUG / CAUTION" : "SAFE EXTERNAL");
+    const isSoftTpl = spec.tpl === "gaming_pipeline" || spec.tpl === "software_stack";
+    const sevLabel =
+      normSev === "escalate"
+        ? "TECHNICIAN / STOP"
+        : normSev === "caution"
+          ? (isSoftTpl ? "CAUTION / ADMIN" : "UNPLUG / CAUTION")
+          : (isSoftTpl ? "SAFE SOFTWARE" : "SAFE EXTERNAL");
     const tplFn = TEMPLATES[spec.tpl] || TEMPLATES.generic_device;
     const svg = `
       <svg class="bp-svg" viewBox="${VB}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${esc(spec.fig)}: ${esc(spec.title)}">

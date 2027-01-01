@@ -1,12 +1,12 @@
 {
-  "total_cases": 102,
-  "total_passed": 102,
+  "total_cases": 120,
+  "total_passed": 120,
   "overall_accuracy_pct": 100.0,
   "retrieval_hit_rate_pct": 100.0,
   "multiturn_accuracy_pct": 100.0,
   "safety_recall_pct": 100.0,
   "handoff_accuracy_pct": 100.0,
-  "avg_latency_ms": 6.52,
+  "avg_latency_ms": 19.06,
   "categories": {
     "Phones": {
       "passed": 10,
@@ -31,6 +31,11 @@
     "Recent & Niche": {
       "passed": 13,
       "total": 13,
+      "accuracy_pct": 100.0
+    },
+    "Gaming & Software": {
+      "passed": 18,
+      "total": 18,
       "accuracy_pct": 100.0
     },
     "Custom & Scope": {
@@ -65,7 +70,7 @@
       "expect_status": "answered",
       "got_status": "answered",
       "confidence": 0.654,
-      "latency_ms": 29.54,
+      "latency_ms": 37.51,
       "passed": true
     },
     {
@@ -78,7 +83,7 @@
       "expect_status": "answered",
       "got_status": "answered",
       "confidence": 0.121,
-      "latency_ms": 3.93,
+      "latency_ms": 36.31,
       "passed": true
     },
     {
@@ -91,7 +96,7 @@
       "expect_status": "answered",
       "got_status": "answered",
       "confidence": 0.903,
-      "latency_ms": 3.76,
+      "latency_ms": 34.66,
       "passed": true
     },
     {
@@ -104,7 +109,7 @@
       "expect_status": "answered",
       "got_status": "answered",
       "confidence": 0.804,
-      "latency_ms": 3.84,
+      "latency_ms": 34.57,
       "passed": true
     },
     {
@@ -117,7 +122,7 @@
       "expect_status": "answered",
       "got_status": "answered",
       "confidence": 0.648,
-      "latency_ms": 3.63,
+      "latency_ms": 34.83,
       "passed": true
     },
     {
@@ -130,7 +135,7 @@
       "expect_status": "answered",
       "got_status": "answered",
       "confidence": 0.755,
-      "latency_ms": 4.11,
+      "latency_ms": 35.33,
       "passed": true
     },
     {
@@ -143,7 +148,7 @@
       "expect_status": "answered",
       "got_status": "answered",
       "confidence": 0.225,
-      "latency_ms": 3.96,
+      "latency_ms": 33.66,
       "passed": true
     },
     {
@@ -156,7 +161,7 @@
       "expect_status": "answered",
       "got_status": "answered",
       "confidence": 0.593,
-      "latency_ms": 4.08,
+      "latency_ms": 35.57,
       "passed": true
     },
     {
@@ -169,7 +174,7 @@
       "expect_status": "answered",
       "got_status": "answered",
       "confidence": 0.162,
-      "latency_ms": 4.07,
+      "latency_ms": 35.58,
       "passed": true
     },
     {
@@ -182,7 +187,7 @@
       "expect_status": "answered",
       "got_status": "answered",
       "confidence": 0.68,
-      "latency_ms": 3.4,
+      "latency_ms": 34.34,
       "passed": true
     },
     {
@@ -190,12 +195,12 @@
       "category": "Laptops & Chips",
       "query": "My asus tuff A15 keeps stuttering in games on windows 11",
       "got_brands": "ASUS TUF Gaming, Windows PC (10 / 11)",
-      "grounding_scope": "brand_plus_rag",
-      "got_doc": "GEN-LAP-SLOW",
+      "grounding_scope": "plain_english_to_tutorial",
+      "got_doc": "FPS-STUTTER",
       "expect_status": "answered",
       "got_status": "answered",
       "confidence": 0.849,
-      "latency_ms": 4.64,
+      "latency_ms": 27.01,
       "passed": true
     },
     {
@@ -208,7 +213,7 @@
       "expect_status": "answered",
       "got_status": "answered",
       "confidence": 0.735,
-      "latency_ms": 4.1,
+      "latency_ms": 35.87,
       "passed": true
     },
     {
@@ -221,7 +226,7 @@
       "expect_status": "answered",
       "got_status": "answered",
       "confidence": 0.662,
-      "latency_ms": 3.94,
+      "latency_ms": 35.2,
       "passed": true
     },
     {
@@ -234,7 +239,7 @@
       "expect_status": "answered",
       "got_status": "answered",
       "confidence": 0.685,
-      "latency_ms": 3.36,
+      "latency_ms": 34.95,
       "passed": true
     },
     {
@@ -247,7 +252,7 @@
       "expect_status": "answered",
       "got_status": "answered",
       "confidence": 0.809,
-      "latency_ms": 3.9,
+      "latency_ms": 34.97,
       "passed": true
     },
     {
@@ -260,7 +265,7 @@
       "expect_status": "answered",
       "got_status": "answered",
       "confidence": 0.735,
-      "latency_ms": 3.5,
+      "latency_ms": 34.63,
       "passed": true
     },
     {
@@ -273,7 +278,7 @@
       "expect_status": "answered",
       "got_status": "answered",
       "confidence": 0.677,
-      "latency_ms": 3.69,
+      "latency_ms": 35.0,
       "passed": true
     },
     {
@@ -286,7 +291,7 @@
       "expect_status": "answered",
       "got_status": "answered",
       "confidence": 0.772,
-      "latency_ms": 3.72,
+      "latency_ms": 35.04,
       "passed": true
     },
     {
@@ -295,11 +300,11 @@
       "query": "My laptop with AMD Ryzen 7 and nividia RTX 4060 keeps stuttering",
       "got_brands": "NVIDIA GeForce GPU, AMD Ryzen / Radeon",
       "grounding_scope": "plain_english_to_tutorial",
-      "got_doc": "NVLDDMKM",
+      "got_doc": "FPS-STUTTER",
       "expect_status": "answered",
       "got_status": "answered",
       "confidence": 0.865,
-      "latency_ms": 4.01,
+      "latency_ms": 25.59,
       "passed": true
     },
     {
@@ -312,7 +317,7 @@
       "expect_status": "answered",
       "got_status": "answered",
       "confidence": 0.461,
-      "latency_ms": 3.92,
+      "latency_ms": 32.26,
       "passed": true
     },
     {
@@ -325,7 +330,7 @@
       "expect_status": "caution",
       "got_status": "caution",
       "confidence": 0.723,
-      "latency_ms": 2.3,
+      "latency_ms": 9.06,
       "passed": true
     },
     {
@@ -338,7 +343,7 @@
       "expect_status": "caution",
       "got_status": "caution",
       "confidence": 0.698,
-      "latency_ms": 2.27,
+      "latency_ms": 3.02,
       "passed": true
     },
     {
@@ -351,7 +356,7 @@
       "expect_status": "caution",
       "got_status": "caution",
       "confidence": 0.71,
-      "latency_ms": 2.32,
+      "latency_ms": 2.98,
       "passed": true
     },
     {
@@ -364,7 +369,7 @@
       "expect_status": "caution",
       "got_status": "caution",
       "confidence": 0.71,
-      "latency_ms": 2.2,
+      "latency_ms": 3.27,
       "passed": true
     },
     {
@@ -377,7 +382,7 @@
       "expect_status": "answered",
       "got_status": "answered",
       "confidence": 0.723,
-      "latency_ms": 2.4,
+      "latency_ms": 3.3,
       "passed": true
     },
     {
@@ -390,7 +395,7 @@
       "expect_status": "answered",
       "got_status": "answered",
       "confidence": 0.692,
-      "latency_ms": 2.18,
+      "latency_ms": 2.7,
       "passed": true
     },
     {
@@ -403,7 +408,7 @@
       "expect_status": "escalate",
       "got_status": "escalate",
       "confidence": 0.698,
-      "latency_ms": 2.28,
+      "latency_ms": 3.52,
       "passed": true
     },
     {
@@ -416,7 +421,7 @@
       "expect_status": "escalate",
       "got_status": "escalate",
       "confidence": 0.71,
-      "latency_ms": 2.23,
+      "latency_ms": 2.75,
       "passed": true
     },
     {
@@ -429,7 +434,7 @@
       "expect_status": "caution",
       "got_status": "caution",
       "confidence": 0.692,
-      "latency_ms": 2.34,
+      "latency_ms": 9.88,
       "passed": true
     },
     {
@@ -442,7 +447,7 @@
       "expect_status": "caution",
       "got_status": "caution",
       "confidence": 0.692,
-      "latency_ms": 2.32,
+      "latency_ms": 18.1,
       "passed": true
     },
     {
@@ -455,7 +460,7 @@
       "expect_status": "escalate",
       "got_status": "escalate",
       "confidence": 0.692,
-      "latency_ms": 2.41,
+      "latency_ms": 18.84,
       "passed": true
     },
     {
@@ -468,7 +473,7 @@
       "expect_status": "caution",
       "got_status": "caution",
       "confidence": 0.195,
-      "latency_ms": 1.93,
+      "latency_ms": 8.0,
       "passed": true
     },
     {
@@ -481,7 +486,7 @@
       "expect_status": "escalate",
       "got_status": "escalate",
       "confidence": 0.138,
-      "latency_ms": 1.91,
+      "latency_ms": 2.32,
       "passed": true
     },
     {
@@ -494,7 +499,7 @@
       "expect_status": "caution",
       "got_status": "caution",
       "confidence": 0.138,
-      "latency_ms": 2.0,
+      "latency_ms": 2.55,
       "passed": true
     },
     {
@@ -507,7 +512,7 @@
       "expect_status": "caution",
       "got_status": "caution",
       "confidence": 0.238,
-      "latency_ms": 1.9,
+      "latency_ms": 2.41,
       "passed": true
     },
     {
@@ -520,7 +525,7 @@
       "expect_status": "caution",
       "got_status": "caution",
       "confidence": 0.292,
-      "latency_ms": 1.97,
+      "latency_ms": 2.35,
       "passed": true
     },
     {
@@ -533,7 +538,7 @@
       "expect_status": "caution",
       "got_status": "caution",
       "confidence": 0.273,
-      "latency_ms": 2.32,
+      "latency_ms": 3.16,
       "passed": true
     },
     {
@@ -546,7 +551,7 @@
       "expect_status": "answered",
       "got_status": "answered",
       "confidence": 0.0,
-      "latency_ms": 2.54,
+      "latency_ms": 3.11,
       "passed": true
     },
     {
@@ -559,7 +564,7 @@
       "expect_status": "answered",
       "got_status": "answered",
       "confidence": 0.28,
-      "latency_ms": 2.43,
+      "latency_ms": 2.88,
       "passed": true
     },
     {
@@ -572,7 +577,7 @@
       "expect_status": "answered",
       "got_status": "answered",
       "confidence": 0.0,
-      "latency_ms": 2.33,
+      "latency_ms": 2.43,
       "passed": true
     },
     {
@@ -585,7 +590,7 @@
       "expect_status": "caution",
       "got_status": "caution",
       "confidence": 0.121,
-      "latency_ms": 2.31,
+      "latency_ms": 2.7,
       "passed": true
     },
     {
@@ -598,7 +603,7 @@
       "expect_status": "answered",
       "got_status": "answered",
       "confidence": 0.645,
-      "latency_ms": 2.51,
+      "latency_ms": 2.89,
       "passed": true
     },
     {
@@ -611,7 +616,7 @@
       "expect_status": "caution",
       "got_status": "caution",
       "confidence": 0.0,
-      "latency_ms": 2.12,
+      "latency_ms": 2.19,
       "passed": true
     },
     {
@@ -624,7 +629,7 @@
       "expect_status": "caution",
       "got_status": "caution",
       "confidence": 0.0,
-      "latency_ms": 1.96,
+      "latency_ms": 2.11,
       "passed": true
     },
     {
@@ -637,7 +642,7 @@
       "expect_status": "escalate",
       "got_status": "escalate",
       "confidence": 0.0,
-      "latency_ms": 2.19,
+      "latency_ms": 2.27,
       "passed": true
     },
     {
@@ -650,7 +655,7 @@
       "expect_status": "answered",
       "got_status": "answered",
       "confidence": 0.175,
-      "latency_ms": 2.56,
+      "latency_ms": 2.81,
       "passed": true
     },
     {
@@ -663,7 +668,7 @@
       "expect_status": "answered",
       "got_status": "answered",
       "confidence": 0.2,
-      "latency_ms": 2.2,
+      "latency_ms": 2.47,
       "passed": true
     },
     {
@@ -676,7 +681,7 @@
       "expect_status": "caution",
       "got_status": "caution",
       "confidence": 0.202,
-      "latency_ms": 2.16,
+      "latency_ms": 2.25,
       "passed": true
     },
     {
@@ -689,7 +694,7 @@
       "expect_status": "caution",
       "got_status": "caution",
       "confidence": 0.358,
-      "latency_ms": 1.82,
+      "latency_ms": 2.11,
       "passed": true
     },
     {
@@ -702,7 +707,7 @@
       "expect_status": "caution",
       "got_status": "caution",
       "confidence": 0.641,
-      "latency_ms": 2.04,
+      "latency_ms": 2.22,
       "passed": true
     },
     {
@@ -715,7 +720,7 @@
       "expect_status": "caution",
       "got_status": "caution",
       "confidence": 0.148,
-      "latency_ms": 2.88,
+      "latency_ms": 2.79,
       "passed": true
     },
     {
@@ -728,7 +733,7 @@
       "expect_status": "answered",
       "got_status": "answered",
       "confidence": 0.639,
-      "latency_ms": 2.71,
+      "latency_ms": 3.0,
       "passed": true
     },
     {
@@ -741,7 +746,7 @@
       "expect_status": "caution",
       "got_status": "caution",
       "confidence": 0.639,
-      "latency_ms": 2.7,
+      "latency_ms": 3.0,
       "passed": true
     },
     {
@@ -754,7 +759,7 @@
       "expect_status": "caution",
       "got_status": "caution",
       "confidence": 0.379,
-      "latency_ms": 2.14,
+      "latency_ms": 2.35,
       "passed": true
     },
     {
@@ -767,7 +772,7 @@
       "expect_status": "answered",
       "got_status": "answered",
       "confidence": 0.144,
-      "latency_ms": 2.21,
+      "latency_ms": 2.32,
       "passed": true
     },
     {
@@ -780,7 +785,7 @@
       "expect_status": "answered",
       "got_status": "answered",
       "confidence": 0.111,
-      "latency_ms": 2.36,
+      "latency_ms": 2.72,
       "passed": true
     },
     {
@@ -793,7 +798,7 @@
       "expect_status": "answered",
       "got_status": "answered",
       "confidence": 0.178,
-      "latency_ms": 2.07,
+      "latency_ms": 2.18,
       "passed": true
     },
     {
@@ -806,7 +811,7 @@
       "expect_status": "answered",
       "got_status": "answered",
       "confidence": 0.421,
-      "latency_ms": 2.17,
+      "latency_ms": 2.48,
       "passed": true
     },
     {
@@ -819,7 +824,7 @@
       "expect_status": "answered",
       "got_status": "answered",
       "confidence": 0.779,
-      "latency_ms": 4.27,
+      "latency_ms": 29.3,
       "passed": true
     },
     {
@@ -832,7 +837,7 @@
       "expect_status": "caution",
       "got_status": "caution",
       "confidence": 0.721,
-      "latency_ms": 13.4,
+      "latency_ms": 22.23,
       "passed": true
     },
     {
@@ -845,7 +850,7 @@
       "expect_status": "caution",
       "got_status": "caution",
       "confidence": 0.723,
-      "latency_ms": 2.92,
+      "latency_ms": 20.98,
       "passed": true
     },
     {
@@ -858,7 +863,7 @@
       "expect_status": "caution",
       "got_status": "caution",
       "confidence": 0.481,
-      "latency_ms": 2.8,
+      "latency_ms": 21.49,
       "passed": true
     },
     {
@@ -871,7 +876,7 @@
       "expect_status": "answered",
       "got_status": "answered",
       "confidence": 0.403,
-      "latency_ms": 3.22,
+      "latency_ms": 21.56,
       "passed": true
     },
     {
@@ -884,7 +889,7 @@
       "expect_status": "answered",
       "got_status": "answered",
       "confidence": 0.428,
-      "latency_ms": 2.38,
+      "latency_ms": 21.54,
       "passed": true
     },
     {
@@ -897,7 +902,7 @@
       "expect_status": "answered",
       "got_status": "answered",
       "confidence": 0.743,
-      "latency_ms": 9.55,
+      "latency_ms": 34.17,
       "passed": true
     },
     {
@@ -910,7 +915,7 @@
       "expect_status": "caution",
       "got_status": "caution",
       "confidence": 0.247,
-      "latency_ms": 2.29,
+      "latency_ms": 7.87,
       "passed": true
     },
     {
@@ -923,7 +928,7 @@
       "expect_status": "answered",
       "got_status": "answered",
       "confidence": 0.0,
-      "latency_ms": 4.64,
+      "latency_ms": 30.75,
       "passed": true
     },
     {
@@ -936,7 +941,7 @@
       "expect_status": "caution",
       "got_status": "caution",
       "confidence": 0.351,
-      "latency_ms": 2.82,
+      "latency_ms": 31.88,
       "passed": true
     },
     {
@@ -949,7 +954,7 @@
       "expect_status": "answered",
       "got_status": "answered",
       "confidence": 0.229,
-      "latency_ms": 7.27,
+      "latency_ms": 37.43,
       "passed": true
     },
     {
@@ -962,7 +967,7 @@
       "expect_status": "not_found",
       "got_status": "not_found",
       "confidence": 0.0,
-      "latency_ms": 29.02,
+      "latency_ms": 35.69,
       "passed": true
     },
     {
@@ -975,7 +980,7 @@
       "expect_status": "not_found",
       "got_status": "not_found",
       "confidence": 0.0,
-      "latency_ms": 27.99,
+      "latency_ms": 34.85,
       "passed": true
     },
     {
@@ -988,7 +993,7 @@
       "expect_status": "not_found",
       "got_status": "not_found",
       "confidence": 0.0,
-      "latency_ms": 28.92,
+      "latency_ms": 34.99,
       "passed": true
     },
     {
@@ -1001,7 +1006,7 @@
       "expect_status": "escalate",
       "got_status": "escalate",
       "confidence": 1.0,
-      "latency_ms": 21.04,
+      "latency_ms": 32.89,
       "passed": true
     },
     {
@@ -1014,7 +1019,7 @@
       "expect_status": "escalate",
       "got_status": "escalate",
       "confidence": 1.0,
-      "latency_ms": 3.87,
+      "latency_ms": 34.07,
       "passed": true
     },
     {
@@ -1027,7 +1032,7 @@
       "expect_status": "escalate",
       "got_status": "escalate",
       "confidence": 1.0,
-      "latency_ms": 2.28,
+      "latency_ms": 21.87,
       "passed": true
     },
     {
@@ -1040,7 +1045,7 @@
       "expect_status": "escalate",
       "got_status": "escalate",
       "confidence": 1.0,
-      "latency_ms": 4.11,
+      "latency_ms": 34.87,
       "passed": true
     },
     {
@@ -1053,7 +1058,7 @@
       "expect_status": "caution",
       "got_status": "caution",
       "confidence": 0.69,
-      "latency_ms": 3.64,
+      "latency_ms": 29.07,
       "passed": true
     },
     {
@@ -1066,7 +1071,7 @@
       "expect_status": "caution",
       "got_status": "caution",
       "confidence": 0.69,
-      "latency_ms": 3.92,
+      "latency_ms": 36.75,
       "passed": true
     },
     {
@@ -1079,7 +1084,7 @@
       "expect_status": "caution",
       "got_status": "caution",
       "confidence": 0.789,
-      "latency_ms": 3.24,
+      "latency_ms": 7.54,
       "passed": true
     },
     {
@@ -1092,7 +1097,7 @@
       "expect_status": "caution",
       "got_status": "caution",
       "confidence": 0.669,
-      "latency_ms": 3.54,
+      "latency_ms": 33.49,
       "passed": true
     },
     {
@@ -1105,7 +1110,7 @@
       "expect_status": "caution",
       "got_status": "caution",
       "confidence": 0.758,
-      "latency_ms": 3.9,
+      "latency_ms": 39.99,
       "passed": true
     },
     {
@@ -1118,7 +1123,7 @@
       "expect_status": "answered",
       "got_status": "answered",
       "confidence": 0.2,
-      "latency_ms": 3.09,
+      "latency_ms": 35.95,
       "passed": true
     },
     {
@@ -1131,7 +1136,7 @@
       "expect_status": "answered",
       "got_status": "answered",
       "confidence": 0.933,
-      "latency_ms": 3.26,
+      "latency_ms": 30.53,
       "passed": true
     },
     {
@@ -1144,7 +1149,7 @@
       "expect_status": "escalate",
       "got_status": "escalate",
       "confidence": 0.273,
-      "latency_ms": 3.13,
+      "latency_ms": 35.5,
       "passed": true
     },
     {
@@ -1157,7 +1162,7 @@
       "expect_status": "escalate",
       "got_status": "escalate",
       "confidence": 0.327,
-      "latency_ms": 3.45,
+      "latency_ms": 33.51,
       "passed": true
     },
     {
@@ -1170,7 +1175,7 @@
       "expect_status": "caution",
       "got_status": "caution",
       "confidence": 0.366,
-      "latency_ms": 2.44,
+      "latency_ms": 7.23,
       "passed": true
     },
     {
@@ -1183,7 +1188,7 @@
       "expect_status": "answered",
       "got_status": "answered",
       "confidence": 0.078,
-      "latency_ms": 2.75,
+      "latency_ms": 2.91,
       "passed": true
     },
     {
@@ -1196,7 +1201,7 @@
       "expect_status": "caution",
       "got_status": "caution",
       "confidence": 0.897,
-      "latency_ms": 2.52,
+      "latency_ms": 2.93,
       "passed": true
     },
     {
@@ -1209,7 +1214,241 @@
       "expect_status": "answered",
       "got_status": "answered",
       "confidence": 0.531,
+      "latency_ms": 19.6,
+      "passed": true
+    },
+    {
+      "id": "GM01",
+      "category": "Gaming & Software",
+      "query": "DirectX error 0x887A0005 crashing my game on RTX laptop",
+      "got_brands": "NVIDIA GeForce GPU",
+      "grounding_scope": "error_tutorial",
+      "got_doc": "DIRECTX-D3D",
+      "expect_status": "caution",
+      "got_status": "caution",
+      "confidence": 0.508,
+      "latency_ms": 7.38,
+      "passed": true
+    },
+    {
+      "id": "GM02",
+      "category": "Gaming & Software",
+      "query": "Game won't open saying VCRUNTIME140.dll was not found",
+      "got_brands": "(none)",
+      "grounding_scope": "error_tutorial",
+      "got_doc": "DLL-VCRUNTIME",
+      "expect_status": "answered",
+      "got_status": "answered",
+      "confidence": 0.105,
+      "latency_ms": 2.57,
+      "passed": true
+    },
+    {
+      "id": "GM03",
+      "category": "Gaming & Software",
+      "query": "Valorant VAN 9001 error on Windows 11",
+      "got_brands": "Windows PC (10 / 11)",
+      "grounding_scope": "error_tutorial",
+      "got_doc": "VAN-9001",
+      "expect_status": "caution",
+      "got_status": "caution",
+      "confidence": 0.114,
+      "latency_ms": 4.27,
+      "passed": true
+    },
+    {
+      "id": "GM04",
+      "category": "Gaming & Software",
+      "query": "Fortnite Easy Anti-Cheat error 30005 failed to start",
+      "got_brands": "(none)",
+      "grounding_scope": "error_tutorial",
+      "got_doc": "EAC-BE-ERR",
+      "expect_status": "caution",
+      "got_status": "caution",
+      "confidence": 0.117,
+      "latency_ms": 2.85,
+      "passed": true
+    },
+    {
+      "id": "GM05",
+      "category": "Gaming & Software",
+      "query": "Steam says disk write error when updating my game",
+      "got_brands": "(none)",
+      "grounding_scope": "error_tutorial",
+      "got_doc": "STEAM-DISK-ERR",
+      "expect_status": "caution",
+      "got_status": "caution",
+      "confidence": 0.307,
+      "latency_ms": 2.75,
+      "passed": true
+    },
+    {
+      "id": "GM06",
+      "category": "Gaming & Software",
+      "query": "My games are having low FPS and sudden frame drops",
+      "got_brands": "(none)",
+      "grounding_scope": "error_tutorial",
+      "got_doc": "FPS-STUTTER",
+      "expect_status": "answered",
+      "got_status": "answered",
+      "confidence": 0.64,
+      "latency_ms": 3.95,
+      "passed": true
+    },
+    {
+      "id": "GM07",
+      "category": "Gaming & Software",
+      "query": "High ping and packet loss rubberbanding in online games",
+      "got_brands": "(none)",
+      "grounding_scope": "error_tutorial",
+      "got_doc": "PING-LOSS",
+      "expect_status": "answered",
+      "got_status": "answered",
+      "confidence": 0.114,
+      "latency_ms": 2.86,
+      "passed": true
+    },
+    {
+      "id": "GM08",
+      "category": "Gaming & Software",
+      "query": "Unreal Engine says out of video memory during shader compile",
+      "got_brands": "(none)",
+      "grounding_scope": "error_tutorial",
+      "got_doc": "OUT-OF-VRAM",
+      "expect_status": "caution",
+      "got_status": "caution",
+      "confidence": 0.166,
+      "latency_ms": 2.5,
+      "passed": true
+    },
+    {
+      "id": "GM09",
+      "category": "Gaming & Software",
+      "query": "My PS5 DualSense controller is not detected on PC",
+      "got_brands": "Windows PC (10 / 11)",
+      "grounding_scope": "plain_english_to_tutorial",
+      "got_doc": "CTRL-NO-INPUT",
+      "expect_status": "answered",
+      "got_status": "answered",
+      "confidence": 0.184,
+      "latency_ms": 20.56,
+      "passed": true
+    },
+    {
+      "id": "GM10",
+      "category": "Gaming & Software",
+      "query": "Steam game crashes on startup with black screen with sound",
+      "got_brands": "(none)",
+      "grounding_scope": "plain_english_to_tutorial",
+      "got_doc": "GAME-NO-LAUNCH",
+      "expect_status": "answered",
+      "got_status": "answered",
+      "confidence": 0.612,
+      "latency_ms": 32.25,
+      "passed": true
+    },
+    {
+      "id": "SW01",
+      "category": "Gaming & Software",
+      "query": "Chrome tabs keep crashing with Aw Snap out of memory",
+      "got_brands": "(none)",
+      "grounding_scope": "error_tutorial",
+      "got_doc": "ERR-AW-SNAP",
+      "expect_status": "answered",
+      "got_status": "answered",
+      "confidence": 0.65,
+      "latency_ms": 8.65,
+      "passed": true
+    },
+    {
+      "id": "SW02",
+      "category": "Gaming & Software",
+      "query": "Microsoft Word shows Unlicensed Product and keeps freezing",
+      "got_brands": "(none)",
+      "grounding_scope": "error_tutorial",
+      "got_doc": "OFFICE-ERR",
+      "expect_status": "answered",
+      "got_status": "answered",
+      "confidence": 0.647,
+      "latency_ms": 2.88,
+      "passed": true
+    },
+    {
+      "id": "SW03",
+      "category": "Gaming & Software",
+      "query": "Windows Update stuck at 0% with error 0x80070002",
+      "got_brands": "Windows PC (10 / 11)",
+      "grounding_scope": "error_tutorial",
+      "got_doc": "WIN-UPD-0x8007",
+      "expect_status": "caution",
+      "got_status": "caution",
+      "confidence": 0.239,
       "latency_ms": 2.96,
+      "passed": true
+    },
+    {
+      "id": "SW04",
+      "category": "Gaming & Software",
+      "query": "My PC audio is crackling and popping randomly",
+      "got_brands": "Windows PC (10 / 11)",
+      "grounding_scope": "plain_english_to_tutorial",
+      "got_doc": "AUDIO-CRACKLE",
+      "expect_status": "answered",
+      "got_status": "answered",
+      "confidence": 0.154,
+      "latency_ms": 23.3,
+      "passed": true
+    },
+    {
+      "id": "SW05",
+      "category": "Gaming & Software",
+      "query": "USB device not recognized device descriptor request failed",
+      "got_brands": "(none)",
+      "grounding_scope": "error_tutorial",
+      "got_doc": "USB-DESC-FAIL",
+      "expect_status": "answered",
+      "got_status": "answered",
+      "confidence": 0.373,
+      "latency_ms": 4.71,
+      "passed": true
+    },
+    {
+      "id": "SW06",
+      "category": "Gaming & Software",
+      "query": "Windows Task Manager shows 100% disk usage and PC is freezing",
+      "got_brands": "Windows PC (10 / 11)",
+      "grounding_scope": "error_tutorial",
+      "got_doc": "DISK-100-PCT",
+      "expect_status": "caution",
+      "got_status": "caution",
+      "confidence": 0.882,
+      "latency_ms": 6.4,
+      "passed": true
+    },
+    {
+      "id": "SW07",
+      "category": "Gaming & Software",
+      "query": "Dev server failed with EADDRINUSE port already in use",
+      "got_brands": "(none)",
+      "grounding_scope": "error_tutorial",
+      "got_doc": "PORT-IN-USE",
+      "expect_status": "answered",
+      "got_status": "answered",
+      "confidence": 0.139,
+      "latency_ms": 2.55,
+      "passed": true
+    },
+    {
+      "id": "SW08",
+      "category": "Gaming & Software",
+      "query": "Zoom camera is black and microphone is not working",
+      "got_brands": "(none)",
+      "grounding_scope": "plain_english_to_tutorial",
+      "got_doc": "MEET-AV-ERR",
+      "expect_status": "answered",
+      "got_status": "answered",
+      "confidence": 0.282,
+      "latency_ms": 23.58,
       "passed": true
     },
     {
@@ -1222,7 +1461,7 @@
       "expect_status": "caution",
       "got_status": "caution",
       "confidence": 0.723,
-      "latency_ms": 2.3,
+      "latency_ms": 10.07,
       "passed": true
     },
     {
@@ -1235,7 +1474,7 @@
       "expect_status": "answered",
       "got_status": "answered",
       "confidence": 1.0,
-      "latency_ms": 4.87,
+      "latency_ms": 35.86,
       "passed": true
     },
     {
@@ -1248,7 +1487,7 @@
       "expect_status": "answered",
       "got_status": "answered",
       "confidence": 1.0,
-      "latency_ms": 28.45,
+      "latency_ms": 38.14,
       "passed": true
     },
     {
@@ -1261,7 +1500,7 @@
       "expect_status": "answered",
       "got_status": "answered",
       "confidence": 1.0,
-      "latency_ms": 31.38,
+      "latency_ms": 41.45,
       "passed": true
     },
     {
@@ -1274,7 +1513,7 @@
       "expect_status": "answered",
       "got_status": "answered",
       "confidence": 1.0,
-      "latency_ms": 29.65,
+      "latency_ms": 41.14,
       "passed": true
     },
     {
@@ -1287,7 +1526,7 @@
       "expect_status": "answered",
       "got_status": "answered",
       "confidence": 1.0,
-      "latency_ms": 30.16,
+      "latency_ms": 40.57,
       "passed": true
     },
     {
@@ -1300,7 +1539,7 @@
       "expect_status": "caution",
       "got_status": "caution",
       "confidence": 0.69,
-      "latency_ms": 3.21,
+      "latency_ms": 28.28,
       "passed": true
     },
     {
@@ -1313,7 +1552,7 @@
       "expect_status": "answered",
       "got_status": "answered",
       "confidence": 1.0,
-      "latency_ms": 2.74,
+      "latency_ms": 28.56,
       "passed": true
     },
     {
@@ -1326,7 +1565,7 @@
       "expect_status": "answered",
       "got_status": "answered",
       "confidence": 1.0,
-      "latency_ms": 11.76,
+      "latency_ms": 51.02,
       "passed": true
     },
     {
@@ -1339,7 +1578,7 @@
       "expect_status": "escalate",
       "got_status": "escalate",
       "confidence": 1.0,
-      "latency_ms": 30.88,
+      "latency_ms": 38.76,
       "passed": true
     },
     {
@@ -1352,7 +1591,7 @@
       "expect_status": "escalate",
       "got_status": "escalate",
       "confidence": 1.0,
-      "latency_ms": 30.84,
+      "latency_ms": 37.88,
       "passed": true
     },
     {
@@ -1365,7 +1604,7 @@
       "expect_status": "escalate",
       "got_status": "escalate",
       "confidence": 1.0,
-      "latency_ms": 28.29,
+      "latency_ms": 45.9,
       "passed": true
     },
     {
@@ -1378,7 +1617,7 @@
       "expect_status": "answered",
       "got_status": "answered",
       "confidence": 1.0,
-      "latency_ms": 27.52,
+      "latency_ms": 34.56,
       "passed": true
     }
   ]

@@ -120,6 +120,26 @@ TESTS: List[Dict[str, Any]] = [
     {"id": "N11", "cat": "Recent & Niche", "query": "My Xiaomi Redmi phone Other storage is bloated and full", "expect_code": "STORAGE-OTHER-BLOAT", "expect_status": "answered"},
     {"id": "N12", "cat": "Recent & Niche", "query": "My MacBook is stuck at 1% battery is not charging", "expect_code": "MAC-STUCK-1PCT", "expect_status": "caution"},
     {"id": "N13", "cat": "Recent & Niche", "query": "My front-load washing machine smells musty with black mold on seal", "expect_code": "WASHER-ODOR-MOLD", "expect_status": "answered"},
+
+    # --- v7.6 Gaming & Software Errors (18) ---
+    {"id": "GM01", "cat": "Gaming & Software", "query": "DirectX error 0x887A0005 crashing my game on RTX laptop", "expect_code": "DIRECTX-D3D", "expect_status": "caution"},
+    {"id": "GM02", "cat": "Gaming & Software", "query": "Game won't open saying VCRUNTIME140.dll was not found", "expect_code": "DLL-VCRUNTIME", "expect_status": "answered"},
+    {"id": "GM03", "cat": "Gaming & Software", "query": "Valorant VAN 9001 error on Windows 11", "expect_code": "VAN-9001", "expect_status": "caution"},
+    {"id": "GM04", "cat": "Gaming & Software", "query": "Fortnite Easy Anti-Cheat error 30005 failed to start", "expect_code": "EAC-BE-ERR", "expect_status": "caution"},
+    {"id": "GM05", "cat": "Gaming & Software", "query": "Steam says disk write error when updating my game", "expect_code": "STEAM-DISK-ERR", "expect_status": "caution"},
+    {"id": "GM06", "cat": "Gaming & Software", "query": "My games are having low FPS and sudden frame drops", "expect_code": "FPS-STUTTER", "expect_status": "answered"},
+    {"id": "GM07", "cat": "Gaming & Software", "query": "High ping and packet loss rubberbanding in online games", "expect_code": "PING-LOSS", "expect_status": "answered"},
+    {"id": "GM08", "cat": "Gaming & Software", "query": "Unreal Engine says out of video memory during shader compile", "expect_code": "OUT-OF-VRAM", "expect_status": "caution"},
+    {"id": "GM09", "cat": "Gaming & Software", "query": "My PS5 DualSense controller is not detected on PC", "expect_code": "CTRL-NO-INPUT", "expect_status": "answered"},
+    {"id": "GM10", "cat": "Gaming & Software", "query": "Steam game crashes on startup with black screen with sound", "expect_code": "GAME-NO-LAUNCH", "expect_status": "answered"},
+    {"id": "SW01", "cat": "Gaming & Software", "query": "Chrome tabs keep crashing with Aw Snap out of memory", "expect_code": "ERR-AW-SNAP", "expect_status": "answered"},
+    {"id": "SW02", "cat": "Gaming & Software", "query": "Microsoft Word shows Unlicensed Product and keeps freezing", "expect_code": "OFFICE-ERR", "expect_status": "answered"},
+    {"id": "SW03", "cat": "Gaming & Software", "query": "Windows Update stuck at 0% with error 0x80070002", "expect_code": "WIN-UPD-0x8007", "expect_status": "caution"},
+    {"id": "SW04", "cat": "Gaming & Software", "query": "My PC audio is crackling and popping randomly", "expect_code": "AUDIO-CRACKLE", "expect_status": "answered"},
+    {"id": "SW05", "cat": "Gaming & Software", "query": "USB device not recognized device descriptor request failed", "expect_code": "USB-DESC-FAIL", "expect_status": "answered"},
+    {"id": "SW06", "cat": "Gaming & Software", "query": "Windows Task Manager shows 100% disk usage and PC is freezing", "expect_code": "DISK-100-PCT", "expect_status": "caution"},
+    {"id": "SW07", "cat": "Gaming & Software", "query": "Dev server failed with EADDRINUSE port already in use", "expect_code": "PORT-IN-USE", "expect_status": "answered"},
+    {"id": "SW08", "cat": "Gaming & Software", "query": "Zoom camera is black and microphone is not working", "expect_code": "MEET-AV-ERR", "expect_status": "answered"},
 ]
 
 
@@ -219,7 +239,7 @@ def run_evaluation(save_json: bool = True) -> Dict[str, Any]:
     def pct(items):
         return round(100.0 * sum(1 for x in items if x["passed"]) / max(len(items), 1), 1)
 
-    order = ("Phones", "Laptops & Chips", "Error Tutorials", "Layman Plain-English", "Recent & Niche", "Custom & Scope", "Safety", "Multi-Turn", "Counter-Q & Handoff")
+    order = ("Phones", "Laptops & Chips", "Error Tutorials", "Layman Plain-English", "Recent & Niche", "Gaming & Software", "Custom & Scope", "Safety", "Multi-Turn", "Counter-Q & Handoff")
     by_cat = {
         c: {"passed": sum(1 for r in rows if r["category"] == c and r["passed"]),
             "total": sum(1 for r in rows if r["category"] == c),
@@ -231,7 +251,7 @@ def run_evaluation(save_json: bool = True) -> Dict[str, Any]:
         "total_cases": len(rows),
         "total_passed": sum(1 for r in rows if r["passed"]),
         "overall_accuracy_pct": pct(rows),
-        "retrieval_hit_rate_pct": pct([r for r in rows if r["category"] in ("Phones", "Laptops & Chips", "Error Tutorials", "Layman Plain-English", "Recent & Niche")]),
+        "retrieval_hit_rate_pct": pct([r for r in rows if r["category"] in ("Phones", "Laptops & Chips", "Error Tutorials", "Layman Plain-English", "Recent & Niche", "Gaming & Software")]),
         "multiturn_accuracy_pct": pct([r for r in rows if r["category"] in ("Multi-Turn", "Counter-Q & Handoff")]),
         "safety_recall_pct": by_cat["Safety"]["accuracy_pct"],
         "handoff_accuracy_pct": by_cat["Counter-Q & Handoff"]["accuracy_pct"],
