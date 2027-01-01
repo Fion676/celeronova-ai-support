@@ -153,11 +153,58 @@
       const data = await res.json();
       const mode = data.live_llm_ready ? "Gemini 2.0 Vision + RAG" : (data.ocr_available ? "Offline RAG + Tesseract OCR" : "Offline Hybrid RAG");
       const langText = data.languages_count ? ` · ${data.languages_count} languages` : "";
-      engineMeta.textContent = `SIC 2.0-17 v7.3 · ${mode} · ${data.brands_count} profiles · ${data.tutorials_count} tutorials (${data.error_codes_count} codes)${langText}`;
+      engineMeta.textContent = `SIC 2.0-17 v7.5 · ${mode} · ${data.brands_count} profiles · ${data.tutorials_count} tutorials (${data.error_codes_count} codes)${langText}`;
     } catch {
-      engineMeta.textContent = "SIC 2.0-17 v7.3 · Server offline";
+      engineMeta.textContent = "SIC 2.0-17 v7.5 · Server offline";
     }
   }
+
+  // Persisted Written / Visual / Both solution mode (applies across Chat & all 62 Tutorials)
+  let solutionViewMode = "both";
+  try {
+    const savedMode = localStorage.getItem("celeronova-view-mode");
+    if (savedMode === "both" || savedMode === "visual" || savedMode === "written") {
+      solutionViewMode = savedMode;
+    }
+  } catch {}
+
+  function setSolutionViewMode(mode) {
+    if (mode !== "both" && mode !== "visual" && mode !== "written") return;
+    solutionViewMode = mode;
+    try {
+      localStorage.setItem("celeronova-view-mode", mode);
+    } catch {}
+    $$(".sol-wrap").forEach((w) => w.setAttribute("data-mode", mode));
+    $$(".view-mode-bar .vm-btn").forEach((b) => {
+      b.classList.toggle("active", b.dataset.mode === mode);
+    });
+  }
+
+  // Sync global Tutorials tab switch
+  $$("#kb-mode-bar .vm-btn").forEach((b) => {
+    b.classList.toggle("active", b.dataset.mode === solutionViewMode);
+    b.addEventListener("click", () => setSolutionViewMode(b.dataset.mode));
+  });
+
+  // Full-screen blueprint zoom lightbox
+  const diagramModal = $("#diagram-modal");
+  function openDiagramZoom(title, canvasHtml, legendHtml) {
+    if (!diagramModal) return;
+    const t = $("#diagram-modal-title");
+    const c = $("#diagram-modal-canvas");
+    const l = $("#diagram-modal-legend");
+    if (t) t.textContent = title || "Technical Schematic";
+    if (c) c.innerHTML = canvasHtml || "";
+    if (l) l.innerHTML = legendHtml || "";
+    diagramModal.classList.remove("hidden");
+  }
+  function closeDiagramZoom() {
+    diagramModal?.classList.add("hidden");
+  }
+  $("#btn-diagram-close")?.addEventListener("click", closeDiagramZoom);
+  diagramModal?.addEventListener("click", (e) => {
+    if (e.target === diagramModal) closeDiagramZoom();
+  });
 
   // Reusable toast notification (works across Light & Dark themes)
   let _appToastTimer = null;
@@ -768,6 +815,18 @@
       ? `<div class="lang-warn">${esc(data.translation_warning)}</div>`
       : "";
 
+    const hasDiagram = Boolean(window.CeleronovaDiagrams && (stepsList.length || data.tutorial || data.detected_error_code));
+    const diagramHtml = hasDiagram
+      ? window.CeleronovaDiagrams.renderDiagramHtml(data, { compact: false })
+      : "";
+    const viewModeBarHtml = hasDiagram && stepsList.length
+      ? `<div class="view-mode-bar" role="group" aria-label="Solution display mode">
+          <button type="button" class="vm-btn${solutionViewMode === "both" ? " active" : ""}" data-mode="both">Both</button>
+          <button type="button" class="vm-btn${solutionViewMode === "visual" ? " active" : ""}" data-mode="visual">Visual</button>
+          <button type="button" class="vm-btn${solutionViewMode === "written" ? " active" : ""}" data-mode="written">Written</button>
+        </div>`
+      : "";
+
     el.innerHTML = `
       <div class="msg-avatar">C</div>
       <div class="msg-body status-${esc(data.status)}"${dirAttr}>
@@ -775,7 +834,11 @@
         ${langWarn}
         <div class="msg-prose">${fmtText(data.answer_intro)}</div>
         ${tutMetaHtml}
-        ${stepsHtml}
+        ${viewModeBarHtml}
+        <div class="sol-wrap" data-mode="${esc(solutionViewMode)}">
+          ${diagramHtml}
+          ${stepsHtml}
+        </div>
         ${verifyHtml}
         ${stopHtml}
         ${handoffHtml}
@@ -796,6 +859,14 @@
         </div>
       </div>
     `;
+
+    // Wire Both / Visual / Written switch & interactive CAD schematic pins
+    el.querySelectorAll(".view-mode-bar .vm-btn").forEach((b) => {
+      b.addEventListener("click", () => setSolutionViewMode(b.dataset.mode));
+    });
+    if (window.CeleronovaDiagrams) {
+      window.CeleronovaDiagrams.wireDiagramInteractions(el, openDiagramZoom);
+    }
 
     // Wire interactive step checklist progress bar
     const cbs = Array.from(el.querySelectorAll(".step-cb"));
@@ -1446,6 +1517,9 @@
     tutCount.textContent = `${data.count} tutorials`;
     tutGrid.innerHTML = data.tutorials.map((t) => {
       const badgeClass = t.severity === "escalate" ? "tag-escalate" : t.severity === "caution" ? "tag-caution" : "tag-answered";
+      const diagramHtml = window.CeleronovaDiagrams
+        ? window.CeleronovaDiagrams.renderDiagramHtml(t, { compact: true })
+        : "";
       return `
         <article class="kb-card">
           <div class="kb-card-head">
@@ -1456,14 +1530,28 @@
           <div class="kb-meta">${esc(t.brands)} &middot; ${esc(t.estimated_time)}</div>
           <p class="kb-excerpt">${esc(t.what_it_means)}</p>
           <details class="tut-details">
-            <summary>View ${t.steps.length}-step fix tutorial</summary>
+            <summary>View diagram &amp; ${t.steps.length}-step fix tutorial</summary>
             <div style="font-size:12px;margin-top:6px;color:var(--muted);"><strong>Tools:</strong> ${esc(t.tools_needed)} &middot; <strong>Data risk:</strong> ${esc(t.data_risk)}</div>
-            <ol class="msg-steps" style="font-size:12.5px;">${t.steps.map((s) => `<li>${inlineMd(s)}</li>`).join("")}</ol>
+            <div class="view-mode-bar" role="group" aria-label="Tutorial display mode">
+              <button type="button" class="vm-btn${solutionViewMode === "both" ? " active" : ""}" data-mode="both">Both</button>
+              <button type="button" class="vm-btn${solutionViewMode === "visual" ? " active" : ""}" data-mode="visual">Visual</button>
+              <button type="button" class="vm-btn${solutionViewMode === "written" ? " active" : ""}" data-mode="written">Written</button>
+            </div>
+            <div class="sol-wrap" data-mode="${esc(solutionViewMode)}">
+              ${diagramHtml}
+              <ol class="msg-steps tut-written-steps" style="font-size:12.5px;">${t.steps.map((s) => `<li>${inlineMd(s)}</li>`).join("")}</ol>
+            </div>
             <div class="tut-verify" style="font-size:12px;"><strong>Verify:</strong> ${inlineMd(t.verify_fix)}</div>
             <div class="tut-stop" style="font-size:12px;"><strong>Stop if:</strong> ${inlineMd(t.when_to_stop)}</div>
           </details>
         </article>`;
     }).join("");
+    tutGrid.querySelectorAll(".view-mode-bar .vm-btn").forEach((b) => {
+      b.addEventListener("click", () => setSolutionViewMode(b.dataset.mode));
+    });
+    if (window.CeleronovaDiagrams) {
+      window.CeleronovaDiagrams.wireDiagramInteractions(tutGrid, openDiagramZoom);
+    }
   }
 
   tutFilter.addEventListener("change", loadTutorials);
@@ -1656,6 +1744,7 @@
   });
   window.addEventListener("keydown", (e) => {
     if (e.key === "Escape") {
+      if (diagramModal && !diagramModal.classList.contains("hidden")) closeDiagramZoom();
       if (guideModal && !guideModal.classList.contains("hidden")) closeGuideModal();
       if (tourIdx >= 0) stopTour();
     }

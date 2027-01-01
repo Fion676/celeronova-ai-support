@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Celeronova v7.4 — On-Demand Universal Device Support AI</title>
-  <meta name="description" content="Ask Celeronova about any phone, laptop, gaming PC, AMD/NVIDIA/Intel chip, Windows/macOS issue, recent/niche bugs, or appliance error code in 31 languages with Voice, Camera/OCR, and guided checklists." />
+  <title>Celeronova v7.5 — On-Demand Universal Device Support AI</title>
+  <meta name="description" content="Ask Celeronova about any phone, laptop, gaming PC, AMD/NVIDIA/Intel chip, Windows/macOS issue, recent/niche bugs, or appliance error code in 31 languages with technical CAD diagrams, Written & Visual modes, Voice, and Camera/OCR." />
   <meta name="theme-color" content="#1428a0" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -20,7 +20,7 @@
       } catch {}
     })();
   </script>
-  <link rel="stylesheet" href="/static/styles.css?v=7.4.1" />
+  <link rel="stylesheet" href="/static/styles.css?v=7.5.1" />
 </head>
 <body>
   <header class="topbar">
@@ -144,7 +144,7 @@
 
           <div class="quick-prompts demo-bar" id="demo-bar" aria-label="One-tap sample troubleshooting demos">
             <span class="qp-label">&#9889; Try:</span>
-            <button type="button" class="qp-btn demo-preset" data-device="ASUS TUF Gaming A15" data-query="my laptop wifi keeps disconnecting randomly">ASUS Wi-Fi drop</button>
+            <button type="button" class="qp-btn demo-preset" data-device="ASUS TUF Gaming A15" data-query="my asus laptop keeps losing wifi after sleep">ASUS Wi-Fi drop</button>
             <button type="button" class="qp-btn demo-preset" data-device="Acer Aspire 5" data-query="my laptop only works when constantly plugged into the wall">Acer plugged-in</button>
             <button type="button" class="qp-btn demo-preset" data-device="LG Washing Machine" data-query="OE error">Washer OE code</button>
             <button type="button" class="qp-btn demo-preset" data-device="Samsung Galaxy S23" data-query="a vertical green line appeared on my screen">OLED green line</button>
@@ -310,7 +310,14 @@
           </select>
           <input type="search" id="tut-search" placeholder="Search tutorials (ASUS Wi-Fi, Acer battery, green line, hinge, OE, BSOD, nvlddmkm)..." aria-label="Search error tutorials" />
         </div>
-        <span class="kb-count" id="tut-count">Loading…</span>
+        <div class="kb-toolbar-right">
+          <div class="view-mode-bar" id="kb-mode-bar" role="group" aria-label="Tutorial solution view mode">
+            <button type="button" class="vm-btn active" data-mode="both">Both</button>
+            <button type="button" class="vm-btn" data-mode="visual">Visual</button>
+            <button type="button" class="vm-btn" data-mode="written">Written</button>
+          </div>
+          <span class="kb-count" id="tut-count">Loading…</span>
+        </div>
       </div>
       <div class="kb-grid" id="tut-grid"></div>
     </section>
@@ -355,7 +362,7 @@
   </main>
 
   <footer class="footer">
-    <span>Samsung Innovation Campus &middot; AI Capstone v7.4 (SIC 2.0-17)</span>
+    <span>Samsung Innovation Campus &middot; AI Capstone v7.5 (SIC 2.0-17)</span>
     <span>Student prototype — not an official endorsement of any listed brand.</span>
   </footer>
 
@@ -462,9 +469,24 @@
     <button type="button" id="auth-toast-close" class="auth-toast-close" aria-label="Dismiss">&times;</button>
   </div>
 
+  <!-- Full-Screen Technical Diagram Zoom Lightbox (v7.5) -->
+  <div id="diagram-modal" class="diagram-modal hidden" role="dialog" aria-modal="true" aria-labelledby="diagram-modal-title">
+    <div class="diagram-dialog">
+      <div class="diagram-dialog-head">
+        <span id="diagram-modal-title">Technical Schematic</span>
+        <button type="button" id="btn-diagram-close" class="btn-ghost" aria-label="Close diagram">&times;</button>
+      </div>
+      <div class="diagram-dialog-body">
+        <div id="diagram-modal-canvas"></div>
+        <div id="diagram-modal-legend" class="bp-legend"></div>
+      </div>
+    </div>
+  </div>
+
   <div id="app-toast" class="app-toast hidden" role="status" aria-live="polite"></div>
 
-  <script src="/static/app.js?v=7.4.0"></script>
+  <script src="/static/diagrams.js?v=7.5.0"></script>
+  <script src="/static/app.js?v=7.5.1"></script>
   <script type="module" src="/static/auth_history.js?v=7.3.0"></script>
 </body>
 </html>
