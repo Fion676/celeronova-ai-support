@@ -720,7 +720,7 @@ def build_content_slides(eval_data: dict) -> list[str]:
     sb.banner(
         0.49, 5.98, 9.85, 0.70,
         "Live on Cloud Run & GitHub",
-        "Live app: https://tom-ai-support-698413946984.asia-southeast1.run.app  ·  Code & PPT: https://github.com/Fion676/tom-ai-support",
+        "Live app: https://tom-ai-support-698413946984.asia-southeast1.run.app  ·  Code & PPT: https://github.com/Fion676/celeronova-ai-support",
         fill=CARD_BG, border=BORDER, label_color=BLUE,
     )
     slides.append(make_content_slide("03", "3.3", "Live Demo", "Three Demo Stories Across Any Device", sb))

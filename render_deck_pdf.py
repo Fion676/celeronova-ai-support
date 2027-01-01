@@ -333,7 +333,7 @@ def build_html(media: Dict[str, str], ev: dict) -> str:
       </div>
       <div class="banner">
         <strong>Live Cloud Run App:</strong> <code>https://tom-ai-support-698413946984.asia-southeast1.run.app</code><br>
-        <strong>GitHub Repository (Code + PPTX + PDF):</strong> <code>https://github.com/Fion676/tom-ai-support</code>
+        <strong>GitHub Repository (Code + PPTX + PDF):</strong> <code>https://github.com/Fion676/celeronova-ai-support</code>
       </div>
     """, 11, media["image4.jpg"]))
 
@@ -382,7 +382,7 @@ def build_html(media: Dict[str, str], ev: dict) -> str:
         <h2>Thank You!</h2>
         <p class="closing-sub">Celeronova v7.0 — Universal RAG Support AI · SIC 2.0-17</p>
         <p class="closing-team">Aryan Sharma · Yash Kakkar · Aditya Singh Bisht · Sidharth Prakash · Balwinder Singh</p>
-        <p class="closing-links">github.com/Fion676/tom-ai-support &nbsp;|&nbsp; tom-ai-support-698413946984.asia-southeast1.run.app</p>
+        <p class="closing-links">github.com/Fion676/celeronova-ai-support &nbsp;|&nbsp; tom-ai-support-698413946984.asia-southeast1.run.app</p>
       </div>
     </section>
     """)

@@ -79,8 +79,8 @@ Customers struggle to troubleshoot phones, laptops, PCs, and home appliances bec
 
 ### 1. Clone & Install
 ```bash
-git clone https://github.com/Fion676/tom-ai-support.git
-cd tom-ai-support
+git clone https://github.com/Fion676/celeronova-ai-support.git
+cd celeronova-ai-support
 pip install -r requirements.txt
 ```
 
@@ -129,7 +129,7 @@ uvicorn app:app --reload --port 8000
 
 ## Project Structure
 ```text
-tom-ai-support/
+celeronova-ai-support/
 ├── app.py                                 # FastAPI server (Cloud Run Firestore + offline SQLite fallback)
 ├── rag_engine.py                          # Hybrid BM25 + TF-IDF RAG, multi-turn Q&A, Technician Handoff
 ├── error_tutorials.py                     # 62 tutorials, 131 error aliases, 42 plain-English symptom rules
