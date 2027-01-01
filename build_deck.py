@@ -744,14 +744,37 @@ def build_content_slides(eval_data: dict) -> list[str]:
     sb = ShapeBuilder()
     sb.textbox(0.49, 2.15, 9.8, 0.34, "Clear ownership across all five team members and our four-week SIC 2.0-17 capstone execution plan.", size_pt=12, color=MUTED)
     roles = [
-        ("Aryan Sharma", "Team Lead & Demo", "Project scope, milestones, PPTX deck, live judge demo & Batch Captain updates."),
-        ("Yash Kakkar", "AI / RAG Engineer", "rag_engine.py, BM25 + TF-IDF ranker, counter-Q&A engine & auto handoff logic."),
-        ("Aditya Singh Bisht", "Frontend & Mobile UX", "static/ chat UI, Samsung S25 Camera & Gallery capture, Handoff Card & mobile CSS."),
-        ("Sidharth Prakash", "Backend, Cloud & OCR", "FastAPI app.py, Cloud Run deploy, Firestore DB & Tesseract / Tesseract.js OCR."),
-        ("Balwinder Singh", "KB, Testing & Safety", "62 tutorials, 27 brand profiles, eval.py (102/102) & safety/edge-case audits."),
+        ("1", "Aryan Sharma", "Team Leader", "Coordinates the team and ensures everyone participates"),
+        ("2", "Yash Kakkar", "Data Lead", "Collects, cleans and prepares the data"),
+        ("3", "Aditya Singh Bisht", "Model Builder", "Designs, trains and tunes the model"),
+        ("4", "Sidharth Prakash", "Research and Testing", "Studies the domain and tests the results"),
+        ("5", "Balwinder Singh", "Presentation and Demo", "Prepares the PPT and presents the demo"),
     ]
-    for i, (m, r, d) in enumerate(roles):
-        sb.card(0.49 + i * 2.00, 2.66, 1.84, 1.62, r, d, fill=CARD_BG, border=BORDER, accent_top=BLUE if i % 2 == 0 else BLUE_MID, kicker=m, title_size=10.0, body_size=8.6)
+    for i, (num, m, r, d) in enumerate(roles):
+        cx = 0.49 + i * 2.00
+        sb.rect(cx, 2.62, 1.84, 1.72, fill=WHITE, border=BORDER, border_pt=0.85, radius=8000)
+        # Circular navy badge with gold digit (matches Team members and roles format)
+        bid = sb._id()
+        sb.items.append(
+            f'<p:sp><p:nvSpPr><p:cNvPr id="{bid}" name="Badge {bid}"/>'
+            f'<p:cNvSpPr/><p:nvPr/></p:nvSpPr>'
+            f'<p:spPr><a:xfrm><a:off x="{emu(cx + 0.14)}" y="{emu(2.74)}"/><a:ext cx="{emu(0.42)}" cy="{emu(0.42)}"/></a:xfrm>'
+            f'<a:prstGeom prst="ellipse"><a:avLst/></a:prstGeom>'
+            f'<a:solidFill><a:srgbClr val="0F1E3A"/></a:solidFill>'
+            f'<a:ln><a:noFill/></a:ln></p:spPr>'
+            f'<p:txBody><a:bodyPr wrap="square" lIns="0" rIns="0" tIns="0" bIns="0" anchor="ctr"><a:noAutofit/></a:bodyPr>'
+            f'<a:lstStyle/>{sb._para(num, size_pt=12.5, color="F5B041", bold=True, align="ctr", space_after_pt=0)}</p:txBody></p:sp>'
+        )
+        sb.rect(
+            cx + 0.04, 3.20, 1.76, 1.08,
+            fill=None, border=None,
+            paragraphs=[
+                sb._para(r, size_pt=10.6, color="0F1E3A", bold=True, space_after_pt=2.5),
+                sb._para(m, size_pt=8.4, color=BLUE, bold=True, space_after_pt=3.5),
+                sb._para(d, size_pt=8.4, color=MUTED, bold=False, space_after_pt=0.0),
+            ],
+            valign="t", pad_lr=0.11, pad_tb=0.02,
+        )
 
     sb.textbox(0.49, 4.50, 9.8, 0.30, "4-Week Capstone Build Plan", size_pt=12, color=BLUE_DEEP, bold=True)
     weeks = [

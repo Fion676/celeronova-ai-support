@@ -8,11 +8,11 @@
 ## Team Members & Roles
 | # | Name | Role | Responsibilities |
 | :-: | :--- | :--- | :--- |
-| 1 | **Aryan Sharma** | **Team Lead & Demo Lead** | Project scope, milestones, PPTX deck integration, live judge demo & Batch Captain coordination |
-| 2 | **Yash Kakkar** | **AI / RAG Engineer** | `rag_engine.py`, BM25 + TF-IDF hybrid ranker, plain-English symptom rules, counter-Q&A engine & auto handoff logic |
-| 3 | **Aditya Singh Bisht** | **Frontend & Mobile UX** | `static/` chat UI, Samsung S25 Camera & Gallery capture, Technician Handoff Card & responsive mobile design |
-| 4 | **Sidharth Prakash** | **Backend, Cloud & OCR** | FastAPI `app.py`, Google Cloud Run deployment, Firestore Enterprise (`tom-support-db`) & Tesseract / Tesseract.js OCR |
-| 5 | **Balwinder Singh** | **KB, Testing & Safety** | `error_tutorials.py` (62 tutorials), `brand_knowledge.py` (27 profiles), `eval.py` (102/102 benchmark) & safety audits |
+| 1 | **Aryan Sharma** | **Team Leader** | Coordinates the team and ensures everyone participates |
+| 2 | **Yash Kakkar** | **Data Lead** | Collects, cleans and prepares the data |
+| 3 | **Aditya Singh Bisht** | **Model Builder** | Designs, trains and tunes the model |
+| 4 | **Sidharth Prakash** | **Research and Testing** | Studies the domain and tests the results |
+| 5 | **Balwinder Singh** | **Presentation and Demo** | Prepares the PPT and presents the demo |
 
 ---
 

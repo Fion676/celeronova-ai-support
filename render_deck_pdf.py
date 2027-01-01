@@ -358,11 +358,11 @@ def build_html(media: Dict[str, str], ev: dict) -> str:
     slides.append(_content_shell("03", "3.5", "Team & Plan", "Team Roles & Four-Week Build Plan", """
       <p class="lead">Clear ownership across all five team members and our four-week SIC 2.0-17 capstone execution plan.</p>
       <div class="grid-5">
-        <div class="card"><div class="kicker">ARYAN SHARMA</div><h4>Team Lead &amp; Demo</h4><p>Project scope, milestones, PPTX deck, live judge demo &amp; Batch Captain updates.</p></div>
-        <div class="card"><div class="kicker">YASH KAKKAR</div><h4>AI / RAG Engineer</h4><p><code>rag_engine.py</code>, BM25 + TF-IDF ranker, counter-Q&amp;A engine &amp; auto handoff logic.</p></div>
-        <div class="card"><div class="kicker">ADITYA SINGH BISHT</div><h4>Frontend &amp; Mobile UX</h4><p><code>static/</code> chat UI, Samsung S25 Camera &amp; Gallery capture, Handoff Card &amp; mobile CSS.</p></div>
-        <div class="card"><div class="kicker">SIDHARTH PRAKASH</div><h4>Backend, Cloud &amp; OCR</h4><p>FastAPI <code>app.py</code>, Cloud Run deploy, Firestore DB &amp; Tesseract / Tesseract.js OCR.</p></div>
-        <div class="card"><div class="kicker">BALWINDER SINGH</div><h4>KB, Testing &amp; Safety</h4><p>62 tutorials, 27 brand profiles, <code>eval.py</code> (102/102) &amp; safety/edge-case audits.</p></div>
+        <div class="role-card"><div class="role-num">1</div><h4>Team Leader</h4><div class="role-name">Aryan Sharma</div><p>Coordinates the team and ensures everyone participates</p></div>
+        <div class="role-card"><div class="role-num">2</div><h4>Data Lead</h4><div class="role-name">Yash Kakkar</div><p>Collects, cleans and prepares the data</p></div>
+        <div class="role-card"><div class="role-num">3</div><h4>Model Builder</h4><div class="role-name">Aditya Singh Bisht</div><p>Designs, trains and tunes the model</p></div>
+        <div class="role-card"><div class="role-num">4</div><h4>Research and Testing</h4><div class="role-name">Sidharth Prakash</div><p>Studies the domain and tests the results</p></div>
+        <div class="role-card"><div class="role-num">5</div><h4>Presentation and Demo</h4><div class="role-name">Balwinder Singh</div><p>Prepares the PPT and presents the demo</p></div>
       </div>
       <h2 class="sub-h">4-Week Capstone Build Plan</h2>
       <div class="grid-4">
@@ -466,6 +466,12 @@ def build_html(media: Dict[str, str], ev: dict) -> str:
   .kicker {{ font-size: 7.4pt; font-weight: 800; color: #1428a0; letter-spacing: 0.05em; text-transform: uppercase; margin-bottom: 4px; }}
   .kicker.red {{ color: #b91c1c; }}
   .kicker.green {{ color: #047857; }}
+
+  .role-card {{ background: #ffffff; border: 1px solid #dbe4f3; border-radius: 12px; padding: 13px 13px 12px; box-shadow: 0 2px 10px rgba(15, 30, 58, 0.05); display: flex; flex-direction: column; gap: 5px; }}
+  .role-num {{ width: 32px; height: 32px; border-radius: 50%; background: #0f1e3a; color: #f5b041; font-size: 12.5pt; font-weight: 800; display: grid; place-items: center; margin-bottom: 4px; }}
+  .role-card h4 {{ font-size: 10.6pt; font-weight: 800; color: #0f1e3a; line-height: 1.25; }}
+  .role-name {{ font-size: 8.2pt; font-weight: 700; color: #1428a0; letter-spacing: 0.02em; }}
+  .role-card p {{ font-size: 8.8pt; color: #475569; line-height: 1.4; margin-top: 2px; }}
 
   .banner {{ background: #f2f5ff; border: 1px solid #c7d2fe; border-left: 4px solid #1428a0; border-radius: 8px; padding: 11px 15px; font-size: 10pt; color: #1e293b; line-height: 1.45; }}
   .banner.tall {{ padding: 16px 20px; font-size: 10.8pt; }}

@@ -14,11 +14,11 @@
 - **Automated Benchmark Results:** [`eval_results.json`](./eval_results.json) (**102 / 102 passed — 100.0%**, avg `6.77 ms` offline RAG)
 
 ### Team Members & Roles
-1. **Aryan Sharma** — Team Lead & Demo Lead
-2. **Yash Kakkar** — AI / RAG Engineer
-3. **Aditya Singh Bisht** — Frontend & Mobile UX
-4. **Sidharth Prakash** — Backend, Cloud & OCR
-5. **Balwinder Singh** — KB, Testing & Safety
+1. **Aryan Sharma** — **Team Leader**: Coordinates the team and ensures everyone participates
+2. **Yash Kakkar** — **Data Lead**: Collects, cleans and prepares the data
+3. **Aditya Singh Bisht** — **Model Builder**: Designs, trains and tunes the model
+4. **Sidharth Prakash** — **Research and Testing**: Studies the domain and tests the results
+5. **Balwinder Singh** — **Presentation and Demo**: Prepares the PPT and presents the demo
 
 ---
 
