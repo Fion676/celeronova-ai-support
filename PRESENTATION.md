@@ -1,4 +1,4 @@
-# Celeronova v7.5 — Capstone Presentation (SIC 2.0-17)
+# Celeronova v7.6 — Capstone Presentation (SIC 2.0-17)
 
 **Open in any format:**
 - **Inside GitHub (Mobile & Desktop):** Scroll right below — every slide is rendered as a crisp image using the official Samsung Innovation Campus template!
@@ -28,7 +28,7 @@
 ### Slide 04 — 1.2 The Idea: Source-Backed Fixes for Any Device
 ![Slide 04 — The Idea](./slides/slide_04.png)
 
-### Slide 05 — 1.3 Users & Universal Device Scope
+### Slide 05 — 1.3 Users & Universal Device Scope (80 Tutorials)
 ![Slide 05 — Users & Scope](./slides/slide_05.png)
 
 ### Slide 06 — 2.1 User Journey, CAD Diagrams & Guide
@@ -37,13 +37,13 @@
 ### Slide 07 — 2.2 Inside Celeronova's Hybrid RAG Pipeline
 ![Slide 07 — Hybrid RAG Pipeline](./slides/slide_07.png)
 
-### Slide 08 — 2.3 Implemented Technical Architecture (v7.5)
+### Slide 08 — 2.3 Implemented Technical Architecture (v7.6)
 ![Slide 08 — Technical Architecture](./slides/slide_08.png)
 
 ### Slide 09 — 3.1 Trust & Safety Guardrails
 ![Slide 09 — Trust & Safety](./slides/slide_09.png)
 
-### Slide 10 — 3.2 Evaluation: 102-Case v7.5 Benchmark
+### Slide 10 — 3.2 Evaluation: 120-Case v7.6 Benchmark
 ![Slide 10 — Evaluation Benchmark](./slides/slide_10.png)
 
 ### Slide 11 — 3.3 Live Demo Stories

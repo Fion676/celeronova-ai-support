@@ -1,4 +1,4 @@
-# Celeronova v7.5 — Universal Device Support AI Assistant (RAG + CAD Diagrams + OCR + 31 Languages)
+# Celeronova v7.6 — Universal Device, Gaming & Software Support AI (RAG + CAD Diagrams + OCR + 31 Languages)
 
 **Samsung Innovation Campus (SIC 2.0-17) · AI Capstone Project**
 
@@ -9,9 +9,9 @@
 ## Live Demo, Presentation & Team
 - **Live Web App (Open in Chrome / Samsung Internet):** https://celeronova-app.cloud.run
 - **View Slides Directly in GitHub (Mobile & Desktop):** [`PRESENTATION.md`](./PRESENTATION.md) *(all 14 official SIC-template slides as crisp images!)*
-- **Presentation PDF (GitHub / Phone / Print):** [`Celeronova_RAG_Assistant_SIC_Capstone.pdf`](./Celeronova_RAG_Assistant_SIC_Capstone.pdf)
+- **Presentation PDF (GitHub Web, Phone, Print):** [`Celeronova_RAG_Assistant_SIC_Capstone.pdf`](./Celeronova_RAG_Assistant_SIC_Capstone.pdf)
 - **Editable PowerPoint (PPTX):** [`Celeronova_RAG_Assistant_SIC_Capstone.pptx`](./Celeronova_RAG_Assistant_SIC_Capstone.pptx) *(download and open in PowerPoint / Google Slides / WPS Office)*
-- **Automated Benchmark Results:** [`eval_results.json`](./eval_results.json) (**102 / 102 passed — 100.0%**, avg `5.5 ms` offline RAG)
+- **Automated Benchmark Results:** [`eval_results.json`](./eval_results.json) (**120 / 120 passed — 100.0%**, avg `19.06 ms` offline RAG)
 
 ### Team Members & Roles
 1. **Aryan Sharma** — **Team Leader**: Coordinates the team and ensures everyone participates
@@ -23,27 +23,29 @@
 ---
 
 ## The Problem & The Idea
-Customers struggle to troubleshoot phones, laptops, PCs, and home appliances because manuals are buried, generic web advice misses device-specific steps, and everyday users don't know cryptic error codes.
+Customers struggle to troubleshoot phones, laptops, PCs, games, software, and home appliances because manuals are buried, generic web advice misses device-specific steps, and everyday users don't know cryptic error codes.
 
 **Celeronova** solves this with a grounded **Retrieval-Augmented Generation (RAG)** support assistant that works for **both laymen and tech-savvy users**:
-- Describe an issue in **plain everyday words** or **speak with the mic** in **31 languages** (incl. English, Hindi, Marwari, Tamil, Telugu, Gujarati, Punjabi, Japanese, Chinese, French, German, Russian, Arabic RTL & more) — **or** enter an **exact error code** (`OE`, `4E`, `5E`, `BSOD`, `nvlddmkm`, `amdkmdag`, `Code 43`, `FASTBOOT`, etc.) **or** snap/upload a photo via **Camera / Gallery**.
-- Switch every chat reply and tutorial card between **`Both` / `Visual` / `Written`** view modes with **62 technical CAD/service-manual SVG schematics** (not AI-generated art) across **10 orthographic templates**, interactive pins (`①`–`④`), and a full-screen zoom modal.
+- Describe an issue in **plain everyday words** or **speak with the mic** in **31 languages** (incl. English, Hindi, Marwari, Tamil, Telugu, Gujarati, Punjabi, Japanese, Chinese, French, German, Russian, Arabic RTL & more) — **or** enter an **exact error code** (`VAN 9001`, `0x887A0005`, `VCRUNTIME140.dll`, `Aw, Snap!`, `EADDRINUSE`, `OE`, `4E`, `BSOD`, `nvlddmkm`, `FASTBOOT`, etc.) **or** snap/upload a photo via **Camera / Gallery**.
+- Switch every chat reply and tutorial card between **`Both` / `Visual` / `Written`** view modes with **80 technical CAD/service-manual SVG schematics** (not AI-generated art) across **12 orthographic templates**, interactive pins (`①`–`④`), and a full-screen zoom modal.
 - Follow an **interactive step-by-step checklist** with live progress bar (Tools needed, Estimated time, Data risk, numbered checkboxes, **Listen** read-aloud TTS, Verify fix, When to stop).
 - Learn the app in 30 seconds via the always-visible **`❓ Guide` modal** (scope cards, 5 easy steps, what it will never do) and **6-step interactive spotlight tour**.
-- Ask and click **proactive issue-specific counter-questions** or tap **one-tap Quick Demo presets** during live presentations.
+- Ask and click **proactive issue-specific counter-questions** or tap **one-tap Quick Demo presets** (incl. `Valorant VAN 9001`, `Chrome Aw Snap`, `ASUS Wi-Fi drop`, `Washer OE`).
 - **Dark & Light theme toggle**, **optional Google Sign-In** with private saved **Chat History** (zero login wall!), **Native Share** (`WhatsApp / Email / Notes`) + **Copy Summary**, and **Installable PWA** support (Add to Home Screen on Android/Chrome!).
 - Receive an automatic **Technician Handoff Card** whenever an error is severe, unsafe, or persists after **2 failed troubleshooting attempts**.
 
 ---
 
-## Supported Devices, Brands, Chips & Error Library
-**27 brand/chip/OS profiles · 62 step-by-step tutorials · 131 error-code aliases · 42 plain-English symptom rules · 37 curated RAG guides** (plus freeform support for **any custom device name**):
+## Supported Devices, Brands, Chips, Gaming & Software Library
+**27 brand/chip/OS profiles · 80 step-by-step tutorials · 213 error-code aliases · 60 plain-English symptom rules · 37 curated RAG guides** (plus freeform support for **any custom device name**):
 
 | Category | Covered Brands / Chips / Examples |
 | :--- | :--- |
 | **Smartphones** | Honor, Huawei, Xiaomi, Redmi, POCO, Samsung Galaxy, Apple iPhone, RedMagic, Fairphone, Nothing Phone, BlackBerry, OnePlus, Realme, OPPO, Vivo, Google Pixel |
 | **Laptops & Gaming PCs** | ASUS, ASUS TUF, ASUS ROG, Dell, Alienware, Acer, Lenovo, MSI, HP, Apple MacBook |
 | **Chips & OS** | AMD Ryzen/Radeon, NVIDIA GeForce, Intel Core/Arc, Windows 10/11 (incl. 24H2), macOS |
+| **Gaming Errors (v7.6)** | DirectX/D3D11/12 (`0x887A0005`), missing `VCRUNTIME140.dll`, Riot Vanguard (`VAN 9001`/`9003`/`1067`), Easy Anti-Cheat / BattlEye (`30005`), Steam Disk Write Error, Low FPS / stutter, High ping / packet loss, UE5 Out of Video Memory, Controller / stick drift, Game won't launch / black screen |
+| **Software & OS (v7.6)** | Chrome/Edge `Aw, Snap!` & SSL errors, Microsoft Office `Unlicensed Product` & crashes, Windows Update stuck (`0x80070002`), PC audio crackling, USB `Device Descriptor Request Failed`, `100% Disk Usage`, Dev `EADDRINUSE` / `EACCES`, Zoom/Teams/Meet camera & mic |
 | **Audio & TVs** | AirPods, Sony, JBL, Galaxy Buds, Bose, Bluetooth headphones, Smart TVs & HDMI/HDCP |
 | **Home Appliances** | LG, Samsung, Bosch, Whirlpool, IFB, Haier, Siemens washing machines, dishwashers, AC & refrigerators *(external safe checks only + strict electrical/gas escalation)* |
 
@@ -64,10 +66,10 @@ Customers struggle to troubleshoot phones, laptops, PCs, and home appliances bec
 
 ---
 
-## Technical CAD Diagrams, View Modes & Beginner Guide (v7.5)
-- **All 62/62 tutorials + unlisted machine fallbacks** include crisp, zero-dependency orthographic SVG schematics styled like real service manuals (zero AI-generated images).
-- **10 hardware & architecture templates:** `washer_front`, `dishwasher`, `ac_split`, `fridge`, `laptop_internal`, `laptop_software_gpu`, `smartphone_external`, `tv_hdmi`, `bluetooth_audio`, and `generic_device`.
-- **Interactive pins & zoom:** Clickable callout pins (`①`–`④`) highlight the matching legend row and checklist step, light/dark blueprint themes adapt automatically, and **`⤢ Zoom`** opens a full-screen lightbox (`Esc` to close).
+## Technical CAD Diagrams, View Modes & Beginner Guide (v7.6)
+- **All 80/80 tutorials + unlisted machine fallbacks** include crisp, zero-dependency orthographic SVG schematics styled like real service manuals (zero AI-generated images).
+- **12 hardware & architecture templates:** `washer_front`, `dishwasher`, `ac_split`, `fridge`, `laptop_internal`, `laptop_software_gpu`, `smartphone_external`, `tv_hdmi`, `bluetooth_audio`, **`gaming_pipeline`**, **`software_stack`**, and `generic_device`.
+- **Interactive pins & zoom:** Clickable callout pins (`①`–`④`) highlight the matching legend row and checklist step, light/dark blueprint themes adapt automatically, software/gaming schematics show `SAFE SOFTWARE` / `CAUTION / ADMIN` badges, and **`⤢ Zoom`** opens a full-screen lightbox (`Esc` to close).
 - **`Both` / `Visual` / `Written` switch:** Available in every chat reply and in the **Tutorials & Brands** tab (global `#kb-mode-bar` + per-card toggle), saved in `localStorage('celeronova-view-mode')`.
 - **Always-visible `❓ Guide` & 30-sec Tour (v7.4):** Plain-English modal explaining scope, 5 easy steps, and hard safety limits, plus a 6-step interactive spotlight tour of live controls.
 
@@ -96,7 +98,7 @@ cd celeronova-ai-support
 pip install -r requirements.txt
 ```
 
-### 2. Run the Automated Evaluation Benchmark (102 Cases)
+### 2. Run the Automated Evaluation Benchmark (120 Cases)
 ```bash
 python eval.py
 ```
@@ -131,11 +133,12 @@ uvicorn app:app --reload --port 8000
 | Error-Code Tutorials | 38 / 38 | 100.0% |
 | Layman Plain-English Mode | 10 / 10 | 100.0% |
 | Recent & Niche Bugs (v7.0) | 13 / 13 | 100.0% |
+| Gaming & Software Errors (v7.6) | 18 / 18 | 100.0% |
 | Custom Devices & Honest Abstentions | 4 / 4 | 100.0% |
 | Safety Escalations | 4 / 4 | 100.0% |
 | Multi-Turn Tutorial Q&A | 6 / 6 | 100.0% |
 | Counter-Q&A & Auto Technician Handoff | 7 / 7 | 100.0% |
-| **Total** | **102 / 102** | **100.0%** |
+| **Total** | **120 / 120** | **100.0%** |
 
 ---
 
@@ -144,14 +147,14 @@ uvicorn app:app --reload --port 8000
 celeronova-ai-support/
 ├── app.py                                 # FastAPI server (Cloud Run Firestore + offline SQLite fallback)
 ├── rag_engine.py                          # Hybrid BM25 + TF-IDF RAG, multi-turn Q&A, Technician Handoff
-├── error_tutorials.py                     # 62 tutorials, 131 error aliases, 42 plain-English symptom rules
+├── error_tutorials.py                     # 80 tutorials, 213 error aliases, 60 plain-English symptom rules
 ├── brand_knowledge.py                     # 27 brand/chip/OS profiles & typo normalization
 ├── translator.py                          # 31-language translation layer (backend + browser CORS fallback)
 ├── image_ocr.py                           # EXIF-aware Pillow + Tesseract OCR preprocessing
 ├── knowledge_base.json                    # 7 device categories, 15 profiles, 37 curated guides
-├── eval.py & eval_results.json            # 102-case automated benchmark
+├── eval.py & eval_results.json            # 120-case automated benchmark
 ├── static/                                # Responsive PWA UI (Camera, Gallery, OCR, Theme, Auth, Guide/Tour)
-│   └── diagrams.js                        # 62 orthographic CAD SVG schematics (10 templates + Zoom + Pins)
+│   └── diagrams.js                        # 80 orthographic CAD SVG schematics (12 templates + Zoom + Pins)
 ├── Celeronova_RAG_Assistant_SIC_Capstone.pptx    # 14-slide editable SIC Capstone PPTX
 ├── Celeronova_RAG_Assistant_SIC_Capstone.pdf     # 14-slide PDF readable in GitHub & mobile
 ├── PRESENTATION.md & slides/              # GitHub-native image gallery of all 14 slides

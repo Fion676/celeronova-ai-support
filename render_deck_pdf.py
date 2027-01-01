@@ -1,5 +1,5 @@
 """
-Renders Celeronova v7.5's 14-slide SIC 2.0-17 Capstone presentation into:
+Renders Celeronova v7.6's 14-slide SIC 2.0-17 Capstone presentation into:
   1. Celeronova_RAG_Assistant_SIC_Capstone.pdf  (native PDF readable directly in GitHub & mobile!)
   2. slides/slide_01.png ... slide_14.png (sharp PNG images embedded in PRESENTATION.md!)
 
@@ -61,7 +61,7 @@ def _content_shell(unit: str, num: str, sub: str, title: str, body_html: str, pa
       </div>
       <div class="body">{body_html}</div>
       <footer class="ftr">
-        <span>Celeronova v7.5 — Universal RAG Support AI · SIC 2.0-17</span>
+        <span>Celeronova v7.6 — Universal RAG Support AI · SIC 2.0-17</span>
         <span>{page:02d}</span>
       </footer>
     </section>
@@ -85,11 +85,11 @@ def build_html(media: Dict[str, str], ev: dict) -> str:
     <section class="slide cover" style="background-image:url('{media['image1.jpg']}');">
       <div class="cover-kicker">SAMSUNG INNOVATION CAMPUS · AI CAPSTONE (SIC 2.0-17)</div>
       <div class="cover-title">
-        <div class="big">Celeronova v7.5</div>
+        <div class="big">Celeronova v7.6</div>
         <div class="sub">Universal RAG Support AI</div>
       </div>
       <div class="cover-rule"></div>
-      <p class="cover-tag">62 CAD schematics (Both/Visual/Written) + Camera/OCR + Guide/Tour — live on Google Cloud Run.</p>
+      <p class="cover-tag">Devices, Gaming &amp; Software · 80 CAD schematics · Camera/OCR · Guide/Tour — live on Google Cloud Run.</p>
       <div class="cover-team">
         <strong>Team:</strong> Aryan Sharma · Yash Kakkar · Aditya Singh Bisht · Sidharth Prakash · Balwinder Singh
       </div>
@@ -102,7 +102,7 @@ def build_html(media: Dict[str, str], ev: dict) -> str:
     <section class="slide toc" style="background-image:url('{media['image3.jpg']}');">
       <div class="toc-head">
         <h1>Table of Contents</h1>
-        <p>From problem statement to a live, evaluated Universal RAG + CAD Diagrams capstone.</p>
+        <p>From problem statement to a live, evaluated Universal RAG + Gaming &amp; Software capstone.</p>
       </div>
       <div class="toc-grid">
         <div class="toc-row">
@@ -111,7 +111,7 @@ def build_html(media: Dict[str, str], ev: dict) -> str:
             <h2>Unit 1. The Problem &amp; The Idea</h2>
             <div>1.1 &nbsp; The Problem — Why troubleshooting breaks today</div>
             <div>1.2 &nbsp; The Idea — Meet Celeronova (RAG + CAD tutorials vs. generic chat)</div>
-            <div>1.3 &nbsp; Target Users &amp; Universal Device Scope (27 profiles)</div>
+            <div>1.3 &nbsp; Target Users &amp; Universal Scope (80 tutorials: Devices, Gaming, Software)</div>
           </div>
         </div>
         <div class="toc-row">
@@ -120,7 +120,7 @@ def build_html(media: Dict[str, str], ev: dict) -> str:
             <h2>Unit 2. How Celeronova Works</h2>
             <div>2.1 &nbsp; User Journey, CAD Diagrams &amp; Guide (Layman + Pro + OCR)</div>
             <div>2.2 &nbsp; Where Is the AI? Inside Celeronova's Hybrid RAG Pipeline</div>
-            <div>2.3 &nbsp; Technical Architecture (v7.5 + Cloud Run + Firestore)</div>
+            <div>2.3 &nbsp; Technical Architecture (v7.6 + Cloud Run + Firestore)</div>
           </div>
         </div>
         <div class="toc-row">
@@ -134,7 +134,7 @@ def build_html(media: Dict[str, str], ev: dict) -> str:
         </div>
       </div>
       <footer class="ftr">
-        <span>Celeronova v7.5 — Universal RAG Support AI · SIC 2.0-17</span>
+        <span>Celeronova v7.6 — Universal RAG Support AI · SIC 2.0-17</span>
         <span>02</span>
       </footer>
     </section>
@@ -169,34 +169,34 @@ def build_html(media: Dict[str, str], ev: dict) -> str:
         </div>
         <div class="card ok">
           <div class="kicker green">WITH CELERONOVA</div>
-          <h3>Celeronova v7.5 (Universal RAG + CAD)</h3>
+          <h3>Celeronova v7.6 (Universal RAG + CAD)</h3>
           <ul>
-            <li>Accepts plain words, error codes, Voice (31 langs), or Camera photos.</li>
-            <li>62 tutorials + 62 CAD SVG schematics (Both / Visual / Written).</li>
+            <li>Plain words, error codes, Voice (31 langs), or Camera photos.</li>
+            <li>80 tutorials (Devices, Gaming &amp; Software) + 80 CAD schematics.</li>
             <li>Always-visible ❓ Guide &amp; 30-sec interactive spotlight tour.</li>
             <li>Cites doc ID, section &amp; page with honest confidence gating.</li>
             <li>Auto-generates a Technician Handoff Card when out of hand.</li>
           </ul>
         </div>
       </div>
-      <div class="banner"><strong>Core Idea:</strong> Customers describe a problem in plain words, enter an error code, or snap a photo — Celeronova retrieves the matching guide text and walks them safely to a written or visual CAD fix or technician handoff.</div>
+      <div class="banner"><strong>Core Idea:</strong> Customers describe a problem in plain words, enter an error code, or snap a photo — Celeronova retrieves the matching guide and walks them safely to a written or visual CAD fix across devices, games, and software.</div>
     """, 4, media["image4.jpg"]))
 
     # Slide 5: 1.3 Users & Universal Scope
     slides.append(_content_shell("01", "1.3", "Users & Scope", "Who Benefits & Universal Device Scope", """
-      <p class="lead">One grounded RAG architecture that scales cleanly across phones, laptops, chips/OS, audio, TVs, and home appliances.</p>
+      <p class="lead">One grounded RAG architecture scaling across phones, laptops, games, software, audio, TVs, and home appliances.</p>
       <div class="grid-3">
-        <div class="card"><div class="kicker">USER GROUP 01</div><h3>Everyday Users</h3><p>Plain-English fixes without knowing technical jargon or error codes — plus camera photo support.</p></div>
-        <div class="card"><div class="kicker">USER GROUP 02</div><h3>Gamers &amp; Power Users</h3><p>Fast, accurate GPU/OS error tutorials (NVIDIA, AMD, Windows 11 24H2, MUX black screens, BIOS).</p></div>
+        <div class="card"><div class="kicker">USER GROUP 01</div><h3>Everyday Users</h3><p>Plain-English fixes for phones, laptops, browsers, Office, TVs &amp; appliances — plus photo OCR.</p></div>
+        <div class="card"><div class="kicker">USER GROUP 02</div><h3>Gamers &amp; Power Users</h3><p>Fast DirectX, Vanguard VAN 9001, EAC, Steam, FPS, Chrome SSL, Windows Update &amp; dev port fixes.</p></div>
         <div class="card"><div class="kicker">USER GROUP 03</div><h3>Support Teams</h3><p>Resolves low-risk checks automatically and sends clean Technician Handoff summaries for hardware faults.</p></div>
       </div>
-      <h2 class="sub-h">Universal Coverage: 27 Profiles · 62 Tutorials · 62 CAD Diagrams · 131 Codes · 37 Guides</h2>
+      <h2 class="sub-h">Coverage: 27 Profiles · 80 Tutorials · 80 CAD Diagrams (12 Templates) · 213 Codes · 37 Guides</h2>
       <div class="grid-3">
-        <div class="card soft"><h4>Smartphones (16+ brands)</h4><p>Honor, Huawei, Xiaomi, Redmi, POCO, Samsung, Apple, RedMagic, Fairphone, Nothing, BlackBerry, OnePlus, Realme, Pixel.</p></div>
-        <div class="card soft"><h4>Laptops &amp; Gaming PCs</h4><p>ASUS, ASUS TUF, ASUS ROG, Dell, Alienware, Acer, Lenovo, MSI, HP, Apple MacBook.</p></div>
-        <div class="card soft"><h4>Chips &amp; Operating Systems</h4><p>AMD Ryzen/Radeon, NVIDIA GeForce, Intel Core/Arc, Windows 10/11 (24H2), macOS.</p></div>
-        <div class="card soft"><h4>Audio &amp; Bluetooth</h4><p>AirPods, Sony, JBL, Galaxy Buds, Bose — incl. Windows Hands-Free muffled audio fix.</p></div>
-        <div class="card soft"><h4>TVs &amp; Displays</h4><p>Smart TVs, HDMI/HDCP no-signal checks, blank displays &amp; OLED green-line test.</p></div>
+        <div class="card soft"><h4>Smartphones (16+ brands)</h4><p>Honor, Huawei, Xiaomi, Redmi, POCO, Samsung, Apple, RedMagic, Fairphone, Nothing, Pixel.</p></div>
+        <div class="card soft"><h4>Laptops, Chips &amp; OS</h4><p>ASUS TUF/ROG, Dell, Alienware, Acer, Lenovo, MSI, MacBook, AMD, NVIDIA, Intel, Win11 24H2.</p></div>
+        <div class="card soft"><h4>Gaming Errors (10 · v7.6)</h4><p>DirectX, VCRUNTIME, VAN 9001, EAC, Steam disk, FPS, ping, UE5 VRAM, controller, black screen.</p></div>
+        <div class="card soft"><h4>Software &amp; OS (8 · v7.6)</h4><p>Chrome Aw Snap/SSL, Office, Win Update, audio crackle, USB fail, 100% disk, ports, Zoom/Teams.</p></div>
+        <div class="card soft"><h4>Audio &amp; TVs</h4><p>AirPods, Sony, JBL, Buds (BT muffled fix), Smart TVs, HDMI/HDCP &amp; OLED green-line test.</p></div>
         <div class="card soft"><h4>Home Appliances</h4><p>LG, Samsung, Bosch, Whirlpool, IFB, Haier, Siemens washers, dishwashers, AC &amp; fridge.</p></div>
       </div>
     """, 5, media["image4.jpg"]))
@@ -215,14 +215,14 @@ def build_html(media: Dict[str, str], ev: dict) -> str:
         <div class="flow-arr">→</div>
         <div class="flow-box solid"><b>5. Follow-Up</b><span>Counter-Q&amp;A chips + auto Technician Handoff</span></div>
       </div>
-      <h2 class="sub-h">Key Capabilities Built in Celeronova v7.5</h2>
+      <h2 class="sub-h">Key Capabilities Built in Celeronova v7.6</h2>
       <div class="grid-3">
-        <div class="card"><h4>Dual-Mode Input</h4><p>Plain-English rules (42 rules), 131 error codes, and Voice input across 31 Indian &amp; global languages.</p></div>
-        <div class="card"><h4>62 CAD Schematics</h4><p>Orthographic SVG service diagrams (10 templates), clickable pins ①–④, legend &amp; full-screen Zoom.</p></div>
+        <div class="card"><h4>Dual-Mode Input</h4><p>Plain-English rules (60 rules), 213 error codes, and Voice input across 31 Indian &amp; global languages.</p></div>
+        <div class="card"><h4>80 CAD Schematics</h4><p>Orthographic SVG diagrams (12 templates, incl. Gaming &amp; Software), pins ①–④ &amp; full-screen Zoom.</p></div>
         <div class="card"><h4>Both / Visual / Written</h4><p>One-tap toggle in every chat reply &amp; tutorial card so users pick diagram, text, or both (saved locally).</p></div>
         <div class="card"><h4>Guide &amp; 30-sec Tour</h4><p>Always-visible ❓ Guide modal (scope, 5 steps, limits) plus a 6-step interactive spotlight tour.</p></div>
         <div class="card"><h4>Camera &amp; Gallery OCR</h4><p>Native Samsung S25 Camera &amp; Gallery pickers, EXIF auto-rotation &amp; dual-pass Tesseract / Tesseract.js.</p></div>
-        <div class="card"><h4>Safety &amp; Auto Handoff</h4><p>Proactive counter-Q&amp;A, 2-fail Technician Handoff Card with Share / Copy Summary &amp; Firestore ratings.</p></div>
+        <div class="card"><h4>Safety &amp; Auto Handoff</h4><p>Proactive counter-Q&amp;A (0 dead chips), 2-fail Technician Handoff Card &amp; Firestore ratings.</p></div>
       </div>
     """, 6, media["image4.jpg"]))
 
@@ -247,17 +247,17 @@ def build_html(media: Dict[str, str], ev: dict) -> str:
     """, 7, media["image4.jpg"]))
 
     # Slide 8: 2.3 Technical Architecture
-    slides.append(_content_shell("02", "2.3", "Architecture", "Implemented Technical Architecture (v7.5)", """
+    slides.append(_content_shell("02", "2.3", "Architecture", "Implemented Technical Architecture (v7.6)", """
       <p class="lead">Lightweight Python + web stack running live on Google Cloud Run HTTPS AND 100% offline on any laptop.</p>
       <div class="grid-2">
-        <div class="card"><div class="kicker">STATIC/INDEX.HTML · APP.JS · DIAGRAMS.JS</div><h3>Frontend UI, CAD &amp; Camera</h3><p>Chat, 62 CAD SVG schematics (10 templates), Both/Visual/Written switch, Guide/Tour &amp; native Camera/Gallery.</p></div>
-        <div class="card"><div class="kicker">APP.PY (FASTAPI V7.5 + CLOUD RUN)</div><h3>API Backend</h3><p>REST endpoints: <code>/api/chat</code>, <code>/api/chat/image</code>, <code>/api/languages</code>, <code>/api/brands</code>, <code>/api/tutorials</code>, <code>/api/feedback</code>, <code>/api/eval</code>.</p></div>
+        <div class="card"><div class="kicker">STATIC/INDEX.HTML · APP.JS · DIAGRAMS.JS</div><h3>Frontend UI, CAD &amp; Camera</h3><p>Chat, 80 CAD SVG schematics (12 templates), Both/Visual/Written switch, Guide/Tour &amp; native Camera/Gallery.</p></div>
+        <div class="card"><div class="kicker">APP.PY (FASTAPI V7.6 + CLOUD RUN)</div><h3>API Backend</h3><p>REST endpoints: <code>/api/chat</code>, <code>/api/chat/image</code>, <code>/api/languages</code>, <code>/api/brands</code>, <code>/api/tutorials</code>, <code>/api/feedback</code>, <code>/api/eval</code>.</p></div>
         <div class="card"><div class="kicker">RAG_ENGINE.PY (PYTHON STDLIB)</div><h3>RAG &amp; Counter-Q Engine</h3><p>Safety triage, 3-level resolver, BM25 + TF-IDF hybrid ranker, issue-specific counter-Q&amp;A &amp; auto handoff.</p></div>
-        <div class="card"><div class="kicker">ERROR_TUTORIALS.PY · BRAND_KNOWLEDGE.PY</div><h3>Knowledge &amp; Tutorials</h3><p>62 structured tutorials, 131 error aliases, 42 plain-English rules, 27 brand profiles &amp; 37 curated guides.</p></div>
+        <div class="card"><div class="kicker">ERROR_TUTORIALS.PY · BRAND_KNOWLEDGE.PY</div><h3>Knowledge &amp; Tutorials</h3><p>80 tutorials (incl. Gaming &amp; Software), 213 error aliases, 60 plain-English rules, 27 brand profiles &amp; 37 guides.</p></div>
         <div class="card"><div class="kicker">IMAGE_OCR.PY + TESSERACT.JS + GEMINI</div><h3>Dual-Engine OCR / Vision</h3><p>Pillow EXIF fix + Tesseract locally; automatic browser Tesseract.js on Cloud Run; optional Gemini 2.0 Vision.</p></div>
-        <div class="card"><div class="kicker">FIRESTORE (TOM-SUPPORT-DB) + EVAL.PY</div><h3>Data &amp; Testing</h3><p>Strict Firestore rules (4/5 audited) + offline SQLite fallback + 102/102 benchmark (<code>eval_results.json</code>).</p></div>
+        <div class="card"><div class="kicker">FIRESTORE (TOM-SUPPORT-DB) + EVAL.PY</div><h3>Data &amp; Testing</h3><p>Strict Firestore rules (4/5 audited) + offline SQLite fallback + 120/120 benchmark (<code>eval_results.json</code>).</p></div>
       </div>
-      <div class="banner"><strong>Built to Scale:</strong> Adding a new brand, device, niche tutorial, or CAD schematic = structured entries in Python/JSON/JS — zero model retraining needed.</div>
+      <div class="banner"><strong>Built to Scale:</strong> Adding a new brand, game, software error, tutorial, or CAD schematic = structured entries in Python/JSON/JS — zero model retraining needed.</div>
     """, 8, media["image4.jpg"]))
 
     # Slide 9: 3.1 Trust & Safety
@@ -299,28 +299,29 @@ def build_html(media: Dict[str, str], ev: dict) -> str:
     """, 9, media["image4.jpg"]))
 
     # Slide 10: 3.2 Evaluation
-    slides.append(_content_shell("03", "3.2", "Evaluation", f"Proof It Works: {total}-Case v7.5 Benchmark", f"""
-      <p class="lead">Every device brand, error tutorial, recent/niche bug, counter-question, and technician handoff is verified automatically via <code>eval.py</code>.</p>
+    slides.append(_content_shell("03", "3.2", "Evaluation", f"Proof It Works: {total}-Case v7.6 Benchmark", f"""
+      <p class="lead">Every device brand, error tutorial, recent/niche bug, gaming/software fix, counter-question, and handoff is verified via <code>eval.py</code>.</p>
       <div class="kpi-row">
         <div class="kpi hi"><div class="kl">OVERALL PASSED</div><div class="kv">{passed}/{total}</div><div class="ks">{acc}% accuracy</div></div>
-        <div class="kpi"><div class="kl">BRANDS &amp; TUTORIALS</div><div class="kv">{hit}%</div><div class="ks">81/81 verified</div></div>
+        <div class="kpi"><div class="kl">BRANDS &amp; TUTORIALS</div><div class="kv">{hit}%</div><div class="ks">99/99 verified</div></div>
         <div class="kpi"><div class="kl">SAFETY RECALL</div><div class="kv">{saf}%</div><div class="ks">Hazard blocks</div></div>
         <div class="kpi"><div class="kl">COUNTER-Q &amp; HANDOFF</div><div class="kv">{mt}%</div><div class="ks">13/13 multi-turn</div></div>
         <div class="kpi"><div class="kl">AVG LATENCY</div><div class="kv">{lat} ms</div><div class="ks">Offline hybrid RAG</div></div>
       </div>
       <table class="tbl">
-        <thead><tr><th>Category</th><th>Pass Rate</th><th>What It Proves (v7.5 + CAD + OCR + Counter-Q + Handoff)</th></tr></thead>
+        <thead><tr><th>Category</th><th>Pass Rate</th><th>What It Proves (v7.6 + Gaming/SW + CAD + OCR + Handoff)</th></tr></thead>
         <tbody>
           <tr><td><b>Phones &amp; Laptops</b></td><td>{cats['Phones']['passed']+cats['Laptops & Chips']['passed']}/{cats['Phones']['total']+cats['Laptops & Chips']['total']} (100.0%)</td><td>Honor, Huawei, Xiaomi, Samsung, Apple, RedMagic, Fairphone, Nothing, ASUS, Alienware, MSI, AMD/NVIDIA</td></tr>
-          <tr><td><b>Error Tutorials</b></td><td>{cats['Error Tutorials']['passed']}/{cats['Error Tutorials']['total']} ({cats['Error Tutorials']['accuracy_pct']}%)</td><td>62 tutorials (131 aliases): OE/IE/CL/AE/4E/5E/E18/CH05/BSOD/nvlddmkm/amdkmdag/Code43/fastboot</td></tr>
+          <tr><td><b>Error Tutorials</b></td><td>{cats['Error Tutorials']['passed']}/{cats['Error Tutorials']['total']} ({cats['Error Tutorials']['accuracy_pct']}%)</td><td>80 tutorials (213 aliases): OE/IE/CL/AE/4E/5E/E18/CH05/BSOD/nvlddmkm/amdkmdag/Code43/fastboot</td></tr>
           <tr><td><b>Layman Mode</b></td><td>{cats['Layman Plain-English']['passed']}/{cats['Layman Plain-English']['total']} ({cats['Layman Plain-English']['accuracy_pct']}%)</td><td>Plain words (no code!) → laptop Wi-Fi, washer drain/fill/foam/lock, bunny screen, BSOD</td></tr>
-          <tr><td><b>Recent &amp; Niche</b></td><td>{cats['Recent & Niche']['passed']}/{cats['Recent & Niche']['total']} ({cats['Recent & Niche']['accuracy_pct']}%)</td><td>ASUS Wi-Fi drop, Acer plugged-only, 0% battery, MUX black screen, hinge click, OLED green line, BT muffled, mold</td></tr>
+          <tr><td><b>Recent &amp; Niche</b></td><td>{cats['Recent & Niche']['passed']}/{cats['Recent & Niche']['total']} ({cats['Recent & Niche']['accuracy_pct']}%)</td><td>ASUS Wi-Fi drop, Acer plugged-only, 0% battery, MUX black screen, hinge click, OLED green line, mold</td></tr>
+          <tr><td><b>Gaming &amp; Software</b></td><td>{cats['Gaming & Software']['passed']}/{cats['Gaming & Software']['total']} ({cats['Gaming & Software']['accuracy_pct']}%)</td><td>DirectX, VCRUNTIME, VAN 9001, EAC, Steam, FPS, ping, UE5, Chrome Aw Snap, Office, Win Upd, EADDRINUSE</td></tr>
           <tr><td><b>Custom &amp; Scope</b></td><td>{cats['Custom & Scope']['passed']}/{cats['Custom & Scope']['total']} ({cats['Custom & Scope']['accuracy_pct']}%)</td><td>Unlisted Dyson V15 + honest abstentions (recipes, billing, sports)</td></tr>
           <tr><td><b>Safety Stops</b></td><td>{cats['Safety']['passed']}/{cats['Safety']['total']} ({cats['Safety']['accuracy_pct']}%)</td><td>Swollen battery, coffee spill, gas/spark outlet, TV solder (auto handoff card)</td></tr>
           <tr><td><b>Multi-Turn &amp; Q&amp;A</b></td><td>{cats['Multi-Turn']['passed']+cats['Counter-Q & Handoff']['passed']}/{cats['Multi-Turn']['total']+cats['Counter-Q & Handoff']['total']} ({mt}%)</td><td>Proactive chips, sleep Wi-Fi, superglue/bleach warnings, 2-fail auto Technician Handoff + Copy Summary</td></tr>
         </tbody>
       </table>
-      <p class="footnote">Verified live: 62/62 CAD diagrams rendered · 0 dead counter-question chips · EXIF-upright OCR reads LED &amp; BSOD photos · Playwright 0 JS errors.</p>
+      <p class="footnote">Verified live: 80/80 CAD diagrams rendered (12 templates) · 0 dead counter-question chips · EXIF-upright OCR · Playwright 0 JS errors.</p>
     """, 10, media["image4.jpg"]))
 
     # Slide 11: 3.3 Live Demo
@@ -345,13 +346,13 @@ def build_html(media: Dict[str, str], ev: dict) -> str:
         <tbody>
           <tr><td><b>Hallucinated fixes</b></td><td>Require retrieved guide evidence; confidence gate (0.28); cite doc_id, section &amp; page.</td></tr>
           <tr><td><b>Wrong-device advice</b></td><td>3-level device resolver + 27 brand profiles; ask user which device when missing.</td></tr>
-          <tr><td><b>Coverage gaps</b></td><td>62 tutorials + 37 curated guides + safe universal triage fallback for unlisted devices.</td></tr>
+          <tr><td><b>Coverage gaps</b></td><td>80 tutorials (Devices, Gaming &amp; Software) + 37 guides + safe universal triage fallback.</td></tr>
           <tr><td><b>Copyright / source rights</b></td><td>Curated prototype guides for SIC demo; production uses only permitted official documentation.</td></tr>
-          <tr><td><b>API cost or Wi-Fi outage</b></td><td>100% offline hybrid RAG (&lt;7 ms avg) + browser Tesseract.js OCR; Gemini API is optional.</td></tr>
+          <tr><td><b>API cost or Wi-Fi outage</b></td><td>100% offline hybrid RAG + browser Tesseract.js OCR; Gemini API is optional.</td></tr>
           <tr><td><b>Overpromising / hazards</b></td><td>Explicit student prototype — blocks unsafe DIY &amp; auto-generates Technician Handoff Card.</td></tr>
         </tbody>
       </table>
-      <p class="footnote">Already shipped in v7.5: 62 CAD schematics (Both/Visual/Written), Guide &amp; 30-sec Tour, 31 languages, Voice + Read Aloud, Dark/Light theme, optional Google history &amp; PWA. Future: PDF auto-ingestion &amp; dense embeddings (FAISS).</p>
+      <p class="footnote">Already shipped in v7.6: Gaming &amp; Software fixes, 80 CAD schematics (Both/Visual/Written), Guide &amp; 30-sec Tour, 31 langs, Voice/TTS, Dark/Light &amp; PWA. Future: FAISS &amp; PDF auto-ingestion.</p>
     """, 12, media["image4.jpg"]))
 
     # Slide 13: 3.5 Team Roles & 4-Week Plan (ALL 5 REAL NAMES!)
@@ -367,9 +368,9 @@ def build_html(media: Dict[str, str], ev: dict) -> str:
       <h2 class="sub-h">4-Week Capstone Build Plan</h2>
       <div class="grid-4">
         <div class="card soft"><div class="kicker">WEEK 1</div><h4>Scope &amp; Knowledge</h4><p>Define universal device scope, 27 brand profiles, safety protocols &amp; initial RAG guides.</p></div>
-        <div class="card soft"><div class="kicker">WEEK 2</div><h4>RAG &amp; Tutorial Core</h4><p>Build hybrid BM25 + TF-IDF ranker, 62 tutorials, plain-English rules &amp; counter-Q&amp;A.</p></div>
-        <div class="card soft"><div class="kicker">WEEK 3</div><h4>CAD, Guide, Voice &amp; Cloud</h4><p>62 CAD diagrams, Both/Visual/Written, Guide/Tour, OCR, 31 langs, PWA &amp; Cloud Run.</p></div>
-        <div class="card soft"><div class="kicker">WEEK 4</div><h4>Test &amp; Present</h4><p>Pass 102/102 eval.py, push repo + README + PPTX/PDF to GitHub &amp; rehearse S25 demo.</p></div>
+        <div class="card soft"><div class="kicker">WEEK 2</div><h4>RAG &amp; 80 Tutorials</h4><p>Hybrid BM25 + TF-IDF ranker, 80 Device/Gaming/Software tutorials, 60 rules &amp; counter-Q&amp;A.</p></div>
+        <div class="card soft"><div class="kicker">WEEK 3</div><h4>CAD, Guide, Voice &amp; Cloud</h4><p>80 CAD diagrams (12 tpl), Both/Visual/Written, Guide/Tour, OCR, 31 langs, PWA &amp; Cloud Run.</p></div>
+        <div class="card soft"><div class="kicker">WEEK 4</div><h4>Test &amp; Present</h4><p>Pass 120/120 eval.py, push repo + README + PPTX/PDF to GitHub &amp; rehearse S25 demo.</p></div>
       </div>
     """, 13, media["image4.jpg"]))
 
@@ -380,7 +381,7 @@ def build_html(media: Dict[str, str], ev: dict) -> str:
       <div class="closing-inner">
         <img class="closing-logo" src="{media['image10.png']}" alt="Samsung Innovation Campus" />
         <h2>Thank You!</h2>
-        <p class="closing-sub">Celeronova v7.5 — Universal RAG Support AI · SIC 2.0-17</p>
+        <p class="closing-sub">Celeronova v7.6 — Universal RAG Support AI · SIC 2.0-17</p>
         <p class="closing-team">Aryan Sharma · Yash Kakkar · Aditya Singh Bisht · Sidharth Prakash · Balwinder Singh</p>
         <p class="closing-links">github.com/Fion676/celeronova-ai-support &nbsp;|&nbsp; celeronova-app.cloud.run</p>
       </div>
@@ -391,7 +392,7 @@ def build_html(media: Dict[str, str], ev: dict) -> str:
 <html lang="en">
 <head>
 <meta charset="UTF-8" />
-<title>Celeronova v7.5 — SIC 2.0-17 Capstone Presentation</title>
+<title>Celeronova v7.6 — SIC 2.0-17 Capstone Presentation</title>
 <style>
   @page {{ size: 10.833in 7.5in; margin: 0; }}
   * {{ box-sizing: border-box; margin: 0; padding: 0; }}
