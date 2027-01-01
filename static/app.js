@@ -51,6 +51,55 @@
     });
   }
 
+  // Multi-language selector (persisted in localStorage)
+  const langSelect = $("#lang-select");
+  const LANG_PLACEHOLDERS = {
+    hi: "अपनी समस्या हिन्दी में लिखें या एरर कोड डालें...",
+    mwr: "आपरी समस्या मारवाड़ी में लिखो या एरर कोड डालो...",
+    ta: "உங்கள் பிரச்சனையைத் தமிழில் எழுதுங்கள்...",
+    te: "మీ సమస్యను తెలుగులో రాయండి...",
+    gu: "તમારી સમસ્યા ગુજરાતીમાં લખો...",
+    pa: "ਆਪਣੀ ਸਮੱਸਿਆ ਪੰਜਾਬੀ ਵਿੱਚ ਲਿਖੋ...",
+    bn: "আপনার সমস্যা বাংলায় লিখুন...",
+    mr: "तुमची समस्या मराठीत लिहा...",
+    kn: "ನಿಮ್ಮ ಸಮಸ್ಯೆಯನ್ನು ಕನ್ನಡದಲ್ಲಿ ಬರೆಯಿರಿ...",
+    ml: "നിങ്ങളുടെ പ്രശ്നം മലയാളത്തിൽ എഴുതുക...",
+    ur: "اپنا مسئلہ اردو میں لکھیں...",
+    ja: "不具合やエラーコードを日本語で入力してください...",
+    "zh-CN": "请用中文描述设备问题或输入错误代码...",
+    "zh-TW": "請用中文描述裝置問題或輸入錯誤代碼...",
+    fr: "Décrivez le problème ou saisissez un code d'erreur...",
+    de: "Beschreiben Sie das Problem oder den Fehlercode...",
+    ru: "Опишите проблему или введите код ошибки...",
+    es: "Describe el problema o escribe el código de error...",
+    ko: "문제나 오류 코드를 한국어로 입력하세요...",
+    ar: "اشرح المشكلة أو اكتب رمز الخطأ بالعربية...",
+  };
+  function updateLangPlaceholder() {
+    if (!langSelect || !chatInput) return;
+    chatInput.placeholder =
+      LANG_PLACEHOLDERS[langSelect.value] ||
+      "Describe the problem in any language, type an error code, or pick a photo...";
+  }
+  if (langSelect) {
+    try {
+      const savedLang = localStorage.getItem("celeronova-lang");
+      if (savedLang && Array.from(langSelect.options).some((o) => o.value === savedLang)) {
+        langSelect.value = savedLang;
+      }
+    } catch {}
+    updateLangPlaceholder();
+    langSelect.addEventListener("change", () => {
+      try {
+        localStorage.setItem("celeronova-lang", langSelect.value);
+      } catch {}
+      updateLangPlaceholder();
+    });
+  }
+  function currentLanguage() {
+    return langSelect ? langSelect.value || "auto" : "auto";
+  }
+
   function esc(str) {
     return String(str ?? "")
       .replace(/&/g, "&amp;")
@@ -103,9 +152,10 @@
       const res = await fetch("/api/health");
       const data = await res.json();
       const mode = data.live_llm_ready ? "Gemini 2.0 Vision + RAG" : (data.ocr_available ? "Offline RAG + Tesseract OCR" : "Offline Hybrid RAG");
-      engineMeta.textContent = `SIC 2.0-17 v7.0 · ${mode} · ${data.brands_count} profiles · ${data.tutorials_count} tutorials (${data.error_codes_count} codes)`;
+      const langText = data.languages_count ? ` · ${data.languages_count} languages` : "";
+      engineMeta.textContent = `SIC 2.0-17 v7.2 · ${mode} · ${data.brands_count} profiles · ${data.tutorials_count} tutorials (${data.error_codes_count} codes)${langText}`;
     } catch {
-      engineMeta.textContent = "SIC 2.0-17 v7.0 · Server offline";
+      engineMeta.textContent = "SIC 2.0-17 v7.2 · Server offline";
     }
   }
 
@@ -435,11 +485,20 @@
       : "";
 
     const topDoc = data.detected_error_code || (data.citations && data.citations[0] ? data.citations[0].doc_id : "");
+    const dirAttr = data.rtl ? ' dir="rtl"' : "";
+    const langBadge =
+      data.response_language && data.response_language !== "en"
+        ? `<span class="lang-tag" title="Reply language: ${esc(data.response_language_label || data.response_language)}">${esc(data.response_language_name || data.response_language)}</span>`
+        : "";
+    const langWarn = data.translation_warning
+      ? `<div class="lang-warn">${esc(data.translation_warning)}</div>`
+      : "";
 
     el.innerHTML = `
       <div class="msg-avatar">C</div>
-      <div class="msg-body status-${esc(data.status)}">
-        <span class="status-tag tag-${esc(data.status)}">${esc(badgeText(data))}</span>
+      <div class="msg-body status-${esc(data.status)}"${dirAttr}>
+        <span class="status-tag tag-${esc(data.status)}">${esc(badgeText(data))}</span>${langBadge}
+        ${langWarn}
         <div class="msg-prose">${fmtText(data.answer_intro)}</div>
         ${tutMetaHtml}
         ${stepsHtml}
@@ -538,7 +597,17 @@
         }).join("")
       : `<div class="cand-breakdown">Matched via error tutorial / plain-English rule.</div>`;
 
+    const langInfo = trace.language || null;
+    const langBlock = langInfo && (langInfo.detected_language !== "en" || langInfo.response_language !== "en")
+      ? `<div class="t-step">
+          <div class="t-step-title">Language Pipeline</div>
+          <div class="t-step-val">${esc(langInfo.detected_language_name || langInfo.detected_language)} &rarr; ${esc(langInfo.response_language_name || langInfo.response_language)}</div>
+          ${langInfo.translated_query ? `<div class="cand-breakdown">RAG query: <em>"${esc(langInfo.translated_query)}"</em></div>` : ""}
+        </div>`
+      : "";
+
     traceContent.innerHTML = `
+      ${langBlock}
       ${ocrBlock}
       <div class="t-step">
         <div class="t-step-title">Conversation Memory (Turn #${esc(mem.turns || 1)})</div>
@@ -657,18 +726,20 @@
     let statusNote = null;
     try {
       let res;
+      const activeLang = currentLanguage();
       if (fileToSend) {
         const fd = new FormData();
         fd.append("file", fileToSend);
         fd.append("query", query);
         fd.append("custom_device", customName || "");
         fd.append("session_id", sessionId);
+        fd.append("language", activeLang);
         res = await fetch("/api/chat/image", { method: "POST", body: fd });
       } else {
         res = await fetch("/api/chat", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ query, custom_device: customName || null, session_id: sessionId }),
+          body: JSON.stringify({ query, custom_device: customName || null, session_id: sessionId, language: activeLang }),
         });
       }
       let data = await res.json();
@@ -694,6 +765,7 @@
                 custom_device: customName || null,
                 session_id: sessionId,
                 ocr_info: clientOcr,
+                language: activeLang,
               }),
             });
             const d2 = await r2.json();

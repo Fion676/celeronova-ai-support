@@ -19,6 +19,7 @@ from pydantic import BaseModel, Field
 from eval import run_evaluation
 from image_ocr import extract_text_from_image, tesseract_available
 from rag_engine import CeleronovaRAGEngine
+from translator import LANGUAGES, prepare_query, translate_response
 
 BASE_DIR = Path(__file__).resolve().parent
 DATA_DIR = BASE_DIR / "data"
@@ -111,6 +112,7 @@ class ChatRequest(BaseModel):
     custom_device: Optional[str] = Field(default=None, max_length=160)
     session_id: Optional[str] = Field(default=None, max_length=80)
     ocr_info: Optional[dict] = None
+    language: Optional[str] = Field(default="auto", max_length=24)
 
 
 class ResetSessionRequest(BaseModel):
@@ -130,7 +132,7 @@ class FeedbackRequest(BaseModel):
 def health():
     return {
         "status": "ok",
-        "version": "7.0.0",
+        "version": "7.2.0",
         "project": engine.kb["metadata"]["project"],
         "engine_mode": "live_gemini_rag" if engine.live_llm_ready else "offline_hybrid_rag",
         "live_llm_ready": engine.live_llm_ready,
@@ -141,8 +143,14 @@ def health():
         "tutorials_count": len(ERROR_TUTORIALS),
         "error_codes_count": len(ERROR_ALIASES),
         "guides_count": len(engine.guides),
+        "languages_count": len(LANGUAGES) - 1,
         "active_sessions": len(engine.sessions),
     }
+
+
+@app.get("/api/languages")
+def get_languages():
+    return {"languages": LANGUAGES}
 
 
 @app.get("/api/firebase-config")
@@ -206,14 +214,17 @@ def get_models():
 
 @app.post("/api/chat")
 def chat(req: ChatRequest):
-    return engine.answer(
-        req.query,
+    lang_ctx = prepare_query(req.query, req.language or "auto")
+    resp = engine.answer(
+        lang_ctx["english_query"],
         selected_model=req.model_id or None,
         selected_category=req.category_id or None,
         custom_device=req.custom_device or None,
         session_id=req.session_id or None,
         ocr_info=req.ocr_info,
+        target_language_name=lang_ctx["target_info"]["label"],
     )
+    return translate_response(resp, lang_ctx)
 
 
 @app.post("/api/chat/image")
@@ -222,6 +233,7 @@ async def chat_image(
     query: str = Form(default=""),
     custom_device: str = Form(default=""),
     session_id: str = Form(default=""),
+    language: str = Form(default="auto"),
 ):
     raw_bytes = await file.read()
     ocr = extract_text_from_image(
@@ -249,7 +261,8 @@ async def chat_image(
         if engine.live_llm_ready:
             combined = "Please inspect this uploaded error image and provide a step-by-step fix tutorial."
         else:
-            return {
+            lang_ctx = prepare_query(caption or "en", language or "auto")
+            resp = {
                 "session_id": session_id or engine.get_or_create_session(None).session_id,
                 "status": "clarify",
                 "mode": "image_unreadable",
@@ -280,15 +293,19 @@ async def chat_image(
                     "retrieved": [],
                 },
             }
+            return translate_response(resp, lang_ctx)
 
-    return engine.answer(
-        combined,
+    lang_ctx = prepare_query(combined, language or "auto")
+    resp = engine.answer(
+        lang_ctx["english_query"],
         custom_device=custom_device.strip() or None,
         session_id=session_id.strip() or None,
         image_b64=ocr.get("b64"),
         image_mime=ocr.get("content_type"),
         ocr_info=ocr_meta,
+        target_language_name=lang_ctx["target_info"]["label"],
     )
+    return translate_response(resp, lang_ctx)
 
 
 @app.post("/api/session/reset")

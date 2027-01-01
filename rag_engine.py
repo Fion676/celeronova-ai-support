@@ -888,6 +888,7 @@ class CeleronovaRAGEngine:
         intent: str,
         image_b64: Optional[str] = None,
         image_mime: Optional[str] = None,
+        target_language_name: Optional[str] = None,
     ) -> Optional[str]:
         """Calls Gemini 2.0 Flash (text + optional Vision) automatically whenever GEMINI_API_KEY is set."""
         if not self.live_llm_ready:
@@ -911,11 +912,17 @@ class CeleronovaRAGEngine:
                     f"{rag_guide['excerpt']}\nSteps:\n" + "\n".join(f"{i+1}. {s}" for i, s in enumerate(rag_guide["steps"]))
                 )
             recent = "\n".join(f"{m['role'].upper()}: {m['text']}" for m in history[-8:])
+            lang_rule = (
+                f"IMPORTANT: Respond completely in {target_language_name}, keeping technical commands and error codes intact.\n"
+                if target_language_name and target_language_name.lower() != "english"
+                else ""
+            )
 
             prompt = (
                 "You are Celeronova, an expert, friendly, Gemini-style AI troubleshooting assistant for ANY device on earth. "
-                "Whether the user knows the error code or describes the issue in plain everyday English (or attaches a photo/screenshot), "
+                "Whether the user knows the error code or describes the issue in plain everyday language (or attaches a photo/screenshot), "
                 "give a practical step-by-step fix tutorial with tools, time, data risk, clear numbered steps, how to verify, and when to stop.\n"
+                f"{lang_rule}"
                 "Never give hazardous DIY instructions (no prying sealed batteries, internal wiring, gas/refrigerant, high-voltage TV repairs, rice/hair dryers for spills). "
                 "Never invent support phone numbers, exact prices, or warranty terms. End with ONE short follow-up question.\n\n"
                 f"Device / context: {device_label}\nDetected brands/chips/OS: {brand_str}\nTurn intent: {intent}\n"
@@ -1341,6 +1348,7 @@ class CeleronovaRAGEngine:
         image_b64: Optional[str] = None,
         image_mime: Optional[str] = None,
         ocr_info: Optional[Dict[str, Any]] = None,
+        target_language_name: Optional[str] = None,
     ) -> Dict[str, Any]:
         t0 = time.perf_counter()
         query_clean = (query or "").strip()
@@ -1516,6 +1524,7 @@ class CeleronovaRAGEngine:
         live_text = self._call_live_gemini(
             effective_query, device_label, brands, err_code, top, session.history, "new_query",
             image_b64=image_b64, image_mime=image_mime,
+            target_language_name=target_language_name,
         )
 
         # 8. Build proper step-by-step tutorial (works identically for error codes AND plain-English queries!)

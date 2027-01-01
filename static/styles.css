@@ -2038,3 +2038,101 @@ html[data-theme="dark"] .auth-signin-btn:hover {
   }
 }
 
+/* =====================================================================
+   Multi-Language Picker, Badges & RTL Support (v7.2)
+   ===================================================================== */
+
+.lang-picker {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 4px 8px;
+  font-size: 12px;
+  color: var(--text);
+}
+
+.lang-picker select {
+  border: 0;
+  background: transparent;
+  color: var(--text);
+  font-size: 12px;
+  font-weight: 600;
+  max-width: 150px;
+  cursor: pointer;
+  outline: none;
+}
+
+.lang-picker optgroup,
+.lang-picker option {
+  background: var(--surface);
+  color: var(--text);
+}
+
+.lang-tag {
+  display: inline-block;
+  margin-left: 6px;
+  font-size: 10.5px;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: 6px;
+  background: var(--tok-bg);
+  color: var(--tok-fg);
+  vertical-align: middle;
+}
+
+.lang-warn {
+  margin: 6px 0 8px;
+  font-size: 12px;
+  color: var(--warn-fg);
+  background: var(--warn-bg);
+  border: 1px solid var(--warn-border);
+  border-radius: 7px;
+  padding: 5px 8px;
+}
+
+.msg-body[dir="rtl"] {
+  text-align: right;
+}
+
+.msg-body[dir="rtl"] .msg-steps {
+  padding-left: 0;
+  padding-right: 20px;
+}
+
+.msg-body[dir="rtl"] .msg-quote {
+  border-left: 0;
+  border-right: 3px solid var(--blue);
+  border-radius: 6px 0 0 6px;
+}
+
+html[data-theme="dark"] .lang-picker {
+  background: var(--surface-inset);
+  border-color: var(--border);
+}
+
+html[data-theme="dark"] .lang-picker select,
+html[data-theme="dark"] .lang-picker option,
+html[data-theme="dark"] .lang-picker optgroup {
+  background: var(--surface-inset);
+  color: var(--text);
+}
+
+@media (max-width: 640px) {
+  .toolbar-right-group {
+    width: 100%;
+    flex-wrap: wrap;
+  }
+  .lang-picker {
+    flex: 1 1 140px;
+    min-width: 0;
+  }
+  .lang-picker select {
+    width: 100%;
+    max-width: none;
+  }
+}
+
+
