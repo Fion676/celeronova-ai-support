@@ -22,6 +22,34 @@
   let sessionId = `web-${Math.random().toString(36).slice(2, 10)}`;
   let pendingFile = null;
   let pendingDataUrl = "";
+  let chatMessages = [];
+
+  // Dark / Light theme toggle (persisted in localStorage, defaults to system preference)
+  const btnTheme = $("#btn-theme");
+  const themeIcon = $("#theme-icon");
+  const themeLabel = $("#theme-label");
+
+  function applyTheme(theme) {
+    const mode = theme === "dark" ? "dark" : "light";
+    document.documentElement.setAttribute("data-theme", mode);
+    if (themeIcon) themeIcon.innerHTML = mode === "dark" ? "&#9728;&#65039;" : "&#127769;";
+    if (themeLabel) themeLabel.textContent = mode === "dark" ? "Light" : "Dark";
+    if (btnTheme) {
+      btnTheme.setAttribute("aria-pressed", String(mode === "dark"));
+      btnTheme.title = mode === "dark" ? "Switch to light theme" : "Switch to dark theme";
+    }
+  }
+
+  applyTheme(document.documentElement.getAttribute("data-theme") || "light");
+  if (btnTheme) {
+    btnTheme.addEventListener("click", () => {
+      const next = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
+      applyTheme(next);
+      try {
+        localStorage.setItem("celeronova-theme", next);
+      } catch {}
+    });
+  }
 
   function esc(str) {
     return String(str ?? "")
@@ -680,6 +708,25 @@
 
       appendAssistantMsg(data, query);
       if (data.trace) renderTrace(data.trace);
+
+      chatMessages.push({
+        role: "user",
+        text: query,
+        deviceTag: customName || "",
+        hasImage: Boolean(fileToSend),
+      });
+      chatMessages.push({
+        role: "assistant",
+        originalQuery: query,
+        data,
+      });
+      if (window.CeleronovaHistory && typeof window.CeleronovaHistory.saveConversation === "function") {
+        window.CeleronovaHistory.saveConversation({
+          sessionId,
+          deviceName: customName || "",
+          messages: chatMessages,
+        });
+      }
     } catch (err) {
       if (statusNote) statusNote.remove();
       appendAssistantMsg({ status: "not_found", answer_intro: `Error: ${err.message || "Could not reach backend server."}`, steps: [], citations: [] }, query);
@@ -696,6 +743,16 @@
     askCeleronova(q);
   });
 
+  function renderWelcomeBubble() {
+    chatFeed.innerHTML = `
+      <div class="msg msg-assistant">
+        <div class="msg-avatar">C</div>
+        <div class="msg-body">
+          <p class="msg-intro">New chat started. Describe your problem in plain words, enter an error code, or attach/paste a screenshot of the error!</p>
+        </div>
+      </div>`;
+  }
+
   btnClear.addEventListener("click", async () => {
     try {
       await fetch("/api/session/reset", {
@@ -705,19 +762,39 @@
       });
     } catch {}
     sessionId = `web-${Math.random().toString(36).slice(2, 10)}`;
+    chatMessages = [];
     customDeviceInput.value = "";
     clearAttachment();
-    chatFeed.innerHTML = `
-      <div class="msg msg-assistant">
-        <div class="msg-avatar">C</div>
-        <div class="msg-body">
-          <p class="msg-intro">New chat started. Describe your problem in plain words, enter an error code, or attach/paste a screenshot of the error!</p>
-        </div>
-      </div>`;
+    renderWelcomeBubble();
     traceLatency.textContent = "—";
     traceContent.className = "trace-empty";
     traceContent.innerHTML = `<p>Send any text or image question to inspect OCR, memory &amp; RAG trace.</p>`;
   });
+
+  window.CeleronovaChatUI = {
+    restoreChat({ sessionId: savedId, deviceName, messages }) {
+      sessionId = savedId || `web-${Math.random().toString(36).slice(2, 10)}`;
+      customDeviceInput.value = deviceName || "";
+      clearAttachment();
+      chatMessages = Array.isArray(messages) ? [...messages] : [];
+      chatFeed.innerHTML = "";
+      if (!chatMessages.length) {
+        renderWelcomeBubble();
+        return;
+      }
+      chatMessages.forEach((m) => {
+        if (m.role === "user") {
+          appendUserMsg(m.text || (m.hasImage ? "[Photo attached in earlier session]" : ""), m.deviceTag || "", "");
+        } else if (m.role === "assistant" && m.data) {
+          appendAssistantMsg(m.data, m.originalQuery || "");
+        }
+      });
+      traceLatency.textContent = "Restored";
+      traceContent.className = "trace-empty";
+      traceContent.innerHTML = `<p>Restored saved chat (<strong>${chatMessages.length}</strong> messages). Ask a follow-up question to continue troubleshooting!</p>`;
+      scrollFeed();
+    },
+  };
 
   async function loadBrands() {
     try {

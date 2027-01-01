@@ -136,6 +136,29 @@ def health():
     }
 
 
+@app.get("/api/firebase-config")
+def get_firebase_config():
+    """Return public Firebase Web SDK configuration (no server secrets)."""
+    if not FB_CFG_PATH.exists():
+        return {"enabled": False}
+    try:
+        cfg = json.loads(FB_CFG_PATH.read_text(encoding="utf-8"))
+        public_keys = (
+            "apiKey",
+            "appId",
+            "authDomain",
+            "messagingSenderId",
+            "projectId",
+            "storageBucket",
+            "firestoreDatabaseId",
+        )
+        data = {k: cfg[k] for k in public_keys if k in cfg and cfg[k]}
+        data["enabled"] = bool(data.get("apiKey") and data.get("projectId") and data.get("firestoreDatabaseId"))
+        return data
+    except Exception:
+        return {"enabled": False}
+
+
 @app.get("/api/brands")
 def get_brands():
     return {

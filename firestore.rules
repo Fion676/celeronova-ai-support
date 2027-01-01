@@ -2,23 +2,92 @@ rules_version = '2';
 
 // Assumed Data Model:
 //   Collection /feedback/{feedbackId} -> server-owned troubleshooting rating records
-//   Fields: created_at (string <= 64, required), query (string <= 600, required),
-//           model_id (string <= 120, optional), doc_id (string <= 120, optional),
-//           status (string <= 40, optional), rating ('helpful' | 'unhelpful', required),
-//           comment (string <= 400, optional)
+//     Fields: created_at (string <= 64, required), query (string <= 600, required),
+//             model_id (string <= 120, optional), doc_id (string <= 120, optional),
+//             status (string <= 40, optional), rating ('helpful' | 'unhelpful', required),
+//             comment (string <= 400, optional)
+//
+//   Collection /chats/{chatId} (ID: 4..80 chars [a-zA-Z0-9_-]+) -> private user chat history
+//     Fields: ownerId (string 1..128, required, immutable),
+//             title (string 1..160, required),
+//             deviceName (string <= 160, required),
+//             lastMessage (string <= 300, required),
+//             messageCount (int 0..200, required),
+//             messagesJson (string 2..180000, required),
+//             createdAt (timestamp, required, immutable),
+//             updatedAt (timestamp, required)
 //
 // Access Matrix:
 //   Collection /feedback/{feedbackId} ->
-//     get, list: server only (FastAPI backend via Cloud Run IAM / Admin credentials)
-//     create, update, delete: server only (browser clients have zero direct Firestore access)
+//     get, list, create, update, delete: server only (FastAPI backend via Cloud Run IAM)
+//   Collection /chats/{chatId} ->
+//     get, list: owner only (resource.data.ownerId == request.auth.uid)
+//     create: owner only (request.resource.data.ownerId == request.auth.uid) + schema/size check
+//     update: owner only (resource.data.ownerId == request.auth.uid) + immutable ownerId/createdAt + schema/size check
+//     delete: owner only (resource.data.ownerId == request.auth.uid)
 //   All other paths -> denied by default.
 
 service cloud.firestore {
   match /databases/{database}/documents {
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function hasRequiredFields(fields) {
+      return request.resource.data.keys().hasAll(fields);
+    }
+
+    function hasOnlyAllowedFields(fields) {
+      return request.resource.data.keys().hasOnly(fields);
+    }
+
+    function areImmutableFieldsUnchanged(fields) {
+      return !request.resource.data.diff(resource.data).affectedKeys().hasAny(fields);
+    }
+
+    function isValidChatId(chatId) {
+      return chatId is string
+        && chatId.size() >= 4
+        && chatId.size() <= 80
+        && chatId.matches("^[a-zA-Z0-9_-]+$");
+    }
+
+    function isValidChat(data) {
+      return hasRequiredFields([
+          'ownerId', 'title', 'deviceName', 'lastMessage',
+          'messageCount', 'messagesJson', 'createdAt', 'updatedAt'
+        ])
+        && hasOnlyAllowedFields([
+          'ownerId', 'title', 'deviceName', 'lastMessage',
+          'messageCount', 'messagesJson', 'createdAt', 'updatedAt'
+        ])
+        && data.ownerId is string && data.ownerId.size() >= 1 && data.ownerId.size() <= 128
+        && data.title is string && data.title.size() >= 1 && data.title.size() <= 160
+        && data.deviceName is string && data.deviceName.size() <= 160
+        && data.lastMessage is string && data.lastMessage.size() <= 300
+        && data.messageCount is int && data.messageCount >= 0 && data.messageCount <= 200
+        && data.messagesJson is string && data.messagesJson.size() >= 2 && data.messagesJson.size() <= 180000
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
     // Server-owned collection: accessed solely by the FastAPI backend.
-    // All direct browser client reads and writes are denied.
     match /feedback/{feedbackId} {
       allow read, write: if false;
+    }
+
+    // Private per-user chat history saved only when the user optionally signs in with Google.
+    match /chats/{chatId} {
+      allow get, list: if isAuthenticated() && resource.data.ownerId == request.auth.uid;
+      allow create: if isAuthenticated()
+        && isValidChatId(chatId)
+        && request.resource.data.ownerId == request.auth.uid
+        && isValidChat(request.resource.data);
+      allow update: if isAuthenticated()
+        && resource.data.ownerId == request.auth.uid
+        && isValidChat(request.resource.data)
+        && areImmutableFieldsUnchanged(['ownerId', 'createdAt']);
+      allow delete: if isAuthenticated() && resource.data.ownerId == request.auth.uid;
     }
 
     // Default deny for every other collection or document path.

@@ -1,10 +1,20 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="light">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Celeronova v7.0 — On-Demand Universal Device Support AI</title>
   <meta name="description" content="Ask Celeronova about any phone, laptop, gaming PC, AMD/NVIDIA/Intel chip, Windows/macOS issue, recent/niche bugs, or appliance error code in plain words." />
+  <script>
+    (() => {
+      try {
+        const saved = localStorage.getItem("celeronova-theme");
+        const prefDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+        const theme = saved === "dark" || saved === "light" ? saved : (prefDark ? "dark" : "light");
+        document.documentElement.setAttribute("data-theme", theme);
+      } catch {}
+    })();
+  </script>
   <link rel="stylesheet" href="/static/styles.css" />
 </head>
 <body>
@@ -18,11 +28,40 @@
         </div>
       </div>
 
-      <nav class="tabs" role="tablist" aria-label="Workspace views">
-        <button class="tab-btn active" role="tab" aria-selected="true" data-tab="chat" id="tab-chat">Chat</button>
-        <button class="tab-btn" role="tab" aria-selected="false" data-tab="kb" id="tab-kb">Tutorials &amp; Brands</button>
-        <button class="tab-btn" role="tab" aria-selected="false" data-tab="eval" id="tab-eval">Evaluation</button>
-      </nav>
+      <div class="topbar-right">
+        <nav class="tabs" role="tablist" aria-label="Workspace views">
+          <button class="tab-btn active" role="tab" aria-selected="true" data-tab="chat" id="tab-chat">Chat</button>
+          <button class="tab-btn" role="tab" aria-selected="false" data-tab="history" id="tab-history">History <span id="history-count-badge" class="tab-badge hidden">0</span></button>
+          <button class="tab-btn" role="tab" aria-selected="false" data-tab="kb" id="tab-kb">Tutorials &amp; Brands</button>
+          <button class="tab-btn" role="tab" aria-selected="false" data-tab="eval" id="tab-eval">Evaluation</button>
+        </nav>
+
+        <div class="topbar-actions">
+          <button type="button" class="topbar-pill" id="btn-theme" aria-label="Switch color theme" title="Toggle light / dark theme">
+            <span id="theme-icon" aria-hidden="true">&#127769;</span>
+            <span id="theme-label">Dark</span>
+          </button>
+
+          <div id="auth-slot" class="auth-slot">
+            <button type="button" class="topbar-pill auth-signin-btn" id="btn-auth-signin" title="Optional: sign in with Google to save chat history">
+              <svg class="google-icon" viewBox="0 0 24 24" aria-hidden="true">
+                <path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.54-.19-2.27H12v4.51h6.47c-.29 1.48-1.14 2.73-2.4 3.58v3h3.86c2.26-2.09 3.56-5.17 3.56-8.82z"/>
+                <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.86-3c-1.08.72-2.45 1.16-4.07 1.16-3.13 0-5.78-2.11-6.73-4.96H1.29v3.09C3.26 21.3 7.31 24 12 24z"/>
+                <path fill="#FBBC05" d="M5.27 14.29c-.25-.72-.38-1.49-.38-2.29s.14-1.57.38-2.29V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.98-3.09z"/>
+                <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.98 3.09c.95-2.85 3.6-4.96 6.73-4.96z"/>
+              </svg>
+              <span>Sign in</span>
+            </button>
+
+            <div class="auth-user-pill hidden" id="auth-user-pill">
+              <img id="auth-avatar" class="auth-avatar hidden" alt="" referrerpolicy="no-referrer" />
+              <span id="auth-avatar-fallback" class="auth-avatar-fallback" aria-hidden="true">U</span>
+              <span id="auth-user-name" class="auth-user-name">Account</span>
+              <button type="button" class="auth-signout-btn" id="btn-auth-signout" title="Sign out">Sign out</button>
+            </div>
+          </div>
+        </div>
+      </div>
     </div>
   </header>
 
@@ -46,7 +85,10 @@
               />
               <datalist id="device-suggestions"></datalist>
             </div>
-            <button type="button" class="btn-ghost" id="btn-clear-chat">New chat</button>
+            <div class="toolbar-right-group">
+              <span id="save-status-pill" class="save-status-pill hidden" aria-live="polite">Saved</span>
+              <button type="button" class="btn-ghost" id="btn-clear-chat">New chat</button>
+            </div>
           </div>
 
           <div class="chat-feed" id="chat-feed" aria-live="polite">
@@ -138,7 +180,50 @@
       </div>
     </section>
 
-    <!-- TAB 2: TUTORIALS & BRANDS -->
+    <!-- TAB 2: OPTIONAL SAVED CHAT HISTORY -->
+    <section class="panel" id="panel-history" role="tabpanel" aria-labelledby="tab-history">
+      <div id="history-signed-out" class="history-empty-card">
+        <div class="history-icon" aria-hidden="true">&#128338;</div>
+        <h2>Save Your Troubleshooting History <span class="optional-tag">Optional</span></h2>
+        <p class="history-desc">
+          Sign in with your Google account to save your chats and reopen them later on any device.
+          <strong>You do not have to sign in</strong> to use Celeronova — chatting, photo/camera uploads, and Dark/Light themes work freely without an account.
+        </p>
+        <div class="history-cta-row">
+          <button type="button" class="btn-google-cta" id="btn-history-signin">
+            <svg class="google-icon" viewBox="0 0 24 24" aria-hidden="true">
+              <path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.54-.19-2.27H12v4.51h6.47c-.29 1.48-1.14 2.73-2.4 3.58v3h3.86c2.26-2.09 3.56-5.17 3.56-8.82z"/>
+              <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.86-3c-1.08.72-2.45 1.16-4.07 1.16-3.13 0-5.78-2.11-6.73-4.96H1.29v3.09C3.26 21.3 7.31 24 12 24z"/>
+              <path fill="#FBBC05" d="M5.27 14.29c-.25-.72-.38-1.49-.38-2.29s.14-1.57.38-2.29V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.98-3.09z"/>
+              <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.98 3.09c.95-2.85 3.6-4.96 6.73-4.96z"/>
+            </svg>
+            <span>Sign in with Google</span>
+          </button>
+          <button type="button" class="btn-ghost" id="btn-continue-guest">Continue without signing in</button>
+        </div>
+        <div id="auth-error-box" class="auth-error-box hidden" role="alert">
+          <p id="auth-error-text"></p>
+          <a id="auth-open-browser" class="btn-ghost hidden" target="_blank" rel="noopener noreferrer">Open in Browser to Sign In</a>
+        </div>
+      </div>
+
+      <div id="history-signed-in" class="hidden">
+        <div class="history-header">
+          <div>
+            <h2>Your Saved Chats</h2>
+            <p class="muted" id="history-subtitle">Conversations auto-save privately to your account while signed in.</p>
+          </div>
+          <div class="history-header-actions">
+            <span class="history-sync-state" id="history-sync-state">Synced</span>
+            <button type="button" class="btn-primary" id="btn-history-new-chat">+ New chat</button>
+          </div>
+        </div>
+        <div id="history-error-banner" class="auth-error-box hidden" role="alert"></div>
+        <div id="history-list" class="history-grid"></div>
+      </div>
+    </section>
+
+    <!-- TAB 3: TUTORIALS & BRANDS -->
     <section class="panel" id="panel-kb" role="tabpanel" aria-labelledby="tab-kb">
       <div class="feedback-log-section" style="margin-top:0;margin-bottom:16px;">
         <div class="feedback-log-head">
@@ -165,7 +250,7 @@
       <div class="kb-grid" id="tut-grid"></div>
     </section>
 
-    <!-- TAB 3: EVALUATION -->
+    <!-- TAB 4: EVALUATION -->
     <section class="panel" id="panel-eval" role="tabpanel" aria-labelledby="tab-eval">
       <div class="eval-header">
         <div>
@@ -209,6 +294,14 @@
     <span>Student prototype — not an official endorsement of any listed brand.</span>
   </footer>
 
+  <!-- Auth banner toast for sign-in / popup errors when user clicks header button from Chat tab -->
+  <div id="auth-toast" class="auth-toast hidden" role="status" aria-live="polite">
+    <span id="auth-toast-text"></span>
+    <a id="auth-toast-link" class="auth-toast-link hidden" target="_blank" rel="noopener noreferrer">Open in Browser</a>
+    <button type="button" id="auth-toast-close" class="auth-toast-close" aria-label="Dismiss">&times;</button>
+  </div>
+
   <script src="/static/app.js"></script>
+  <script type="module" src="/static/auth_history.js"></script>
 </body>
 </html>

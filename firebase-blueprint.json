@@ -42,12 +42,75 @@
         }
       },
       "required": ["created_at", "query", "rating"]
+    },
+    "ChatSession": {
+      "title": "Saved Troubleshooting Chat Session",
+      "description": "Private troubleshooting chat transcript saved only when a user optionally signs in with Google.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the user who owns this saved chat (immutable)",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "title": {
+          "type": "string",
+          "description": "Short conversation title derived from the first query or device",
+          "minLength": 1,
+          "maxLength": 160
+        },
+        "deviceName": {
+          "type": "string",
+          "description": "Optional device, brand, chip, or appliance name entered by the user",
+          "maxLength": 160
+        },
+        "lastMessage": {
+          "type": "string",
+          "description": "Short preview snippet of the latest message for the History list",
+          "maxLength": 300
+        },
+        "messageCount": {
+          "type": "integer",
+          "description": "Total number of messages saved in the session (0 to 200)",
+          "minimum": 0,
+          "maximum": 200
+        },
+        "messagesJson": {
+          "type": "string",
+          "description": "JSON-serialized array of user and assistant turns (excluding raw image data URLs)",
+          "minLength": 2,
+          "maxLength": 180000
+        },
+        "createdAt": {
+          "type": "timestamp",
+          "description": "Firestore timestamp when the chat session was first saved (immutable)"
+        },
+        "updatedAt": {
+          "type": "timestamp",
+          "description": "Firestore timestamp of the latest saved turn"
+        }
+      },
+      "required": [
+        "ownerId",
+        "title",
+        "deviceName",
+        "lastMessage",
+        "messageCount",
+        "messagesJson",
+        "createdAt",
+        "updatedAt"
+      ]
     }
   },
   "firestore": {
     "/feedback/{feedbackId}": {
       "schema": "FeedbackEntry",
       "description": "Server-owned troubleshooting feedback collection written and queried exclusively by the FastAPI backend."
+    },
+    "/chats/{chatId}": {
+      "schema": "ChatSession",
+      "description": "Owner-only troubleshooting chat history saved when a user optionally signs in with Google."
     }
   }
 }
