@@ -59,14 +59,31 @@
   function renderDeviceIntelCard(intel) {
     if (!intel || typeof intel !== "object") return "";
     const thumb = safeUrl(intel.image_url || intel.imageUrl || intel.thumbnail_url);
-    const summary = intel.summary ? String(intel.summary).slice(0, 280) : "";
+    const title = intel.exact_model || intel.device_query || "Verified Device Lookup";
+    const cat = intel.device_category && intel.device_category !== "device" ? String(intel.device_category).toUpperCase() : "";
+    const brandTag = [intel.brand, cat].filter(Boolean).join(" · ");
+    const specs = intel.specs && typeof intel.specs === "object" ? intel.specs : {};
+    const specPills = [
+      specs.os || intel.os_or_platform,
+      specs.chipset,
+      specs.release_year,
+    ].filter(Boolean).map((v) => `<span class="intel-pill">${esc(v)}</span>`).join("");
+    const facts = Array.isArray(intel.verified_facts) ? intel.verified_facts : [];
+    const summary = intel.summary ? String(intel.summary).slice(0, 260) : "";
     const guides = Array.isArray(intel.guides) ? intel.guides : [];
     const extLinks = Array.isArray(intel.external_links || intel.externalLinks) ? (intel.external_links || intel.externalLinks) : [];
     const sources = Array.isArray(intel.sources) ? intel.sources : [];
     const hasGuide = Boolean(intel.has_verified_internal_guide);
-    const notice = intel.internal_notice || (!hasGuide
-      ? "No verified internal schematic on file — open the official OEM manual or external teardown search below."
-      : "");
+    const isPureSw = Boolean(intel.is_pure_software);
+    const notice = isPureSw
+      ? ""
+      : (intel.internal_notice || (!hasGuide
+          ? "No verified internal schematic on file — open the official OEM manual or external teardown search below."
+          : ""));
+
+    const factsHtml = facts.length
+      ? `<div class="intel-facts"><div class="intel-facts-lbl">Verified Device Facts</div><ul>${facts.map((f) => `<li>${esc(f)}</li>`).join("")}</ul></div>`
+      : "";
 
     const guidesHtml = guides.length
       ? `<ul class="intel-guides">${guides.map((g) =>
@@ -83,16 +100,21 @@
 
     const badgesHtml = sources.map((s) => renderSourceAttributionBadge(s)).join("");
 
-    if (!thumb && !summary && !guidesHtml && !linksHtml && !notice) return "";
+    if (!thumb && !summary && !factsHtml && !guidesHtml && !linksHtml && !notice) return "";
     return `
       <div class="intel-card">
         <div class="intel-head">
-          ${thumb ? `<img class="intel-thumb" src="${esc(thumb)}" alt="${esc(intel.device_query || "Device photo")}" loading="lazy" referrerpolicy="no-referrer" />` : ""}
+          ${thumb ? `<img class="intel-thumb" src="${esc(thumb)}" alt="${esc(title)}" loading="lazy" referrerpolicy="no-referrer" />` : ""}
           <div class="intel-meta">
-            <div class="intel-title">${esc(intel.device_query || "Verified Device Lookup")}</div>
-            ${summary ? `<p class="intel-summary">${esc(summary)}${intel.summary && intel.summary.length > 280 ? "…" : ""}</p>` : ""}
+            <div class="intel-title-row">
+              <div class="intel-title">${esc(title)}</div>
+              ${brandTag ? `<span class="intel-cat-badge">${esc(brandTag)}</span>` : ""}
+            </div>
+            ${specPills ? `<div class="intel-pills">${specPills}</div>` : ""}
+            ${summary ? `<p class="intel-summary">${esc(summary)}${intel.summary && intel.summary.length > 260 ? "…" : ""}</p>` : ""}
           </div>
         </div>
+        ${factsHtml}
         ${guidesHtml}
         ${notice ? `<div class="intel-notice">&#9432; ${esc(notice)}</div>` : ""}
         ${linksHtml}

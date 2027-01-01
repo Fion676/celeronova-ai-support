@@ -91,6 +91,38 @@ _HAZARD_RULES: List[Dict[str, Any]] = [
             "Hand off to certified e-waste or authorized repair handling immediately.",
         ],
     },
+    {
+        "category": "PC_PSU_HIGH_VOLTAGE",
+        "pattern": re.compile(
+            r"\b((?:pc|computer|atx|desktop)\s+psu\s+(?:capacitor|cap|open|repair|internal|wiring|hv)|"
+            r"power\s+supply\s+(?:primary\s+)?capacitor|open(?:ing)?\s+(?:a\s+|the\s+)?(?:pc\s+)?psu)\b",
+            re.IGNORECASE,
+        ),
+        "message": (
+            "PC power supply (PSU) primary bulk capacitors hold lethal high-voltage DC charges even after unplugging."
+        ),
+        "external_safe_checks": [
+            "Do not open the PSU metal enclosure.",
+            "Verify wall outlet power, PSU rear I/O switch, and modular cable seating externally only.",
+            "Replace a faulty PSU as a complete sealed unit or escalate to a certified technician.",
+        ],
+    },
+    {
+        "category": "LASER_PRINTER_FUSER_HAZARD",
+        "pattern": re.compile(
+            r"\b(laser\s+printer\s+(?:fuser|corona|transfer\s+roller|high[\s-]?voltage|hv)|"
+            r"fuser\s+(?:burn|heating\s+element|repair|open|disassembl|wiring|thermistor))\b",
+            re.IGNORECASE,
+        ),
+        "message": (
+            "Laser printer fuser assemblies reach severe burn temperatures and operate near high-voltage corona/transfer rails."
+        ),
+        "external_safe_checks": [
+            "Power off and unplug the printer, then allow it to cool completely before clearing only external paper trays.",
+            "Do not touch internal fuser rollers or disassemble high-voltage charging modules.",
+            "Escalate fuser replacement or persistent fuser error codes to an authorized service center.",
+        ],
+    },
 ]
 
 

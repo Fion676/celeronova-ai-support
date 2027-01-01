@@ -75,7 +75,8 @@ class TestSpecAdapters(unittest.TestCase):
         with patch.dict(os.environ, {}, clear=True):
             rec = fetch_verified_spec_or_fallback("MysteryBrand", "Z-1000", adapters=[]).to_dict()
         self.assertFalse(rec["verified"])
-        self.assertEqual(rec["source_url"], "https://eprel.ec.europa.eu/")
+        self.assertIn("MysteryBrand", rec["source_url"])
+        self.assertIn("official+support+manual", rec["source_url"].replace("%20", "+"))
 
     def test_eprel_returns_none_without_api_key(self):
         with patch.dict(os.environ, {}, clear=True):

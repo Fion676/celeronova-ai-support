@@ -1,23 +1,26 @@
-"""Cached multi-source commercial-safe device resolver for Celeronova v8.5.
+"""Parallel cached open-world device resolver for Celeronova v8.6.
 
-Merges RepairWikiAdapter (CC BY 3.0 fault diagnostics) WITH WikimediaAdapter
-(real image_url + CC0/CC BY-SA 4.0 specs) and optional EPRELAdapter (when EPREL_API_KEY set),
-so a Repair Wiki hit still displays the real device image. Never stops on the first match.
+- Accepts ParsedDevice (from device_parser.py) so live APIs receive ONLY clean exact_model.
+- Runs RepairWikiAdapter, WikimediaAdapter, and EPRELAdapter CONCURRENTLY (ThreadPoolExecutor, 3.5s timeout).
+- Merges Repair.wiki (CC BY 3.0) diagnostics WITH Wikimedia (CC0/CC BY-SA 4.0) image_url & specs.
+- Pure software/gaming errors skip hardware teardown links and suppress the no-internal-schematic banner.
 """
 
 from __future__ import annotations
 
+from concurrent.futures import ThreadPoolExecutor, as_completed
 from typing import Any, Dict, List, Optional, Sequence
 
+from device_parser import ParsedDevice, parse_device_query
 from spec_adapters import (
     EPRELAdapter,
+    MS_LEARN_URL,
     OEMLinkRegistryAdapter,
     RepairWikiAdapter,
     SpecSourceAdapter,
     VerifiedRecord,
     WikimediaAdapter,
     build_oem_deep_links,
-    join_brand_query,
 )
 from ttl_cache import TTL_QUERY_S, cache_get, cache_set, normalize_cache_key
 
@@ -26,15 +29,76 @@ NO_INTERNAL_NOTICE = (
 )
 
 
+def _run_adapter(
+    adapter: SpecSourceAdapter,
+    clean_model: str,
+    brand: str,
+    category: str,
+    model_family: str,
+    symptom: str,
+) -> Optional[VerifiedRecord]:
+    try:
+        return adapter.lookup(
+            clean_model,
+            brand=brand,
+            category=category,
+            model_family=model_family,
+            symptom=symptom,
+        )
+    except TypeError:
+        # Backward compatibility with simple mock adapters implementing lookup(query, brand=, category=)
+        return adapter.lookup(clean_model, brand=brand, category=category)
+    except Exception:
+        return None
+
+
 def resolve_device_intel(
     query: str,
     brand: str = "",
     category: str = "",
     adapters: Optional[Sequence[SpecSourceAdapter]] = None,
+    parsed: Optional[ParsedDevice] = None,
 ) -> Dict[str, Any]:
-    """Return merged, cached device overview, image_url, guides, external_links & license-tagged sources."""
-    clean_q = join_brand_query(brand, query)
-    ck = normalize_cache_key(f"intel:{category}", clean_q)
+    """Return merged, parallel-fetched, cached device intel with license-tagged sources."""
+    p = parsed or parse_device_query(query=query, custom_device=f"{brand}".strip() if brand and brand.lower() not in query.lower() else "")
+    exact_model = p.exact_model or ""
+    eff_brand = brand or p.brand
+    eff_cat = category or p.device_category
+    eff_family = p.model_family or ""
+    eff_symptom = p.symptom or ""
+
+    # Safeguard #3: pure software/gaming error with no hardware model
+    if p.is_pure_software and not exact_model:
+        sw_links = build_oem_deep_links(brand="microsoft", query=p.error_code or p.symptom, category=eff_cat, is_pure_software=True)
+        return {
+            "device_query": p.error_code or "Software / OS Error",
+            "exact_model": "",
+            "brand": eff_brand,
+            "device_category": eff_cat,
+            "os_or_platform": p.os_or_platform,
+            "is_pure_software": True,
+            "parsed_device": p.to_dict(),
+            "summary": None,
+            "image_url": None,
+            "specs": {},
+            "guides": [],
+            "external_links": sw_links,
+            "sources": [
+                {
+                    "source_name": "Microsoft Learn / Official Docs",
+                    "source_url": MS_LEARN_URL,
+                    "license": "Official Docs",
+                    "verified": False,
+                    "last_checked": "",
+                    "attribution_required": "Software/OS diagnostic guidance — verify error details in official documentation.",
+                }
+            ],
+            "has_verified_internal_guide": False,
+            "internal_notice": None,
+        }
+
+    lookup_q = exact_model or query.strip()
+    ck = normalize_cache_key(f"intel_v2:{eff_cat}", f"{lookup_q}|{eff_family}|{eff_symptom}")
     cached = cache_get(ck)
     if cached is not None:
         return cached
@@ -44,6 +108,18 @@ def resolve_device_intel(
         if adapters is not None
         else [RepairWikiAdapter(), WikimediaAdapter(), EPRELAdapter()]
     )
+
+    records: List[VerifiedRecord] = []
+    if active_adapters:
+        with ThreadPoolExecutor(max_workers=min(3, len(active_adapters))) as pool:
+            futs = [
+                pool.submit(_run_adapter, ad, lookup_q, eff_brand, eff_cat, eff_family, eff_symptom)
+                for ad in active_adapters
+            ]
+            for fut in as_completed(futs):
+                rec = fut.result()
+                if rec and rec.verified:
+                    records.append(rec)
 
     sources: List[Dict[str, Any]] = []
     guides: List[Dict[str, Any]] = []
@@ -59,18 +135,10 @@ def resolve_device_intel(
             seen_urls.add(url)
             external_links.append({"label": label, "url": url})
 
-    # Always iterate ALL adapters so RepairWiki diagnostics merge with Wikimedia image_url & specs
-    for adapter in active_adapters:
-        try:
-            rec: Optional[VerifiedRecord] = adapter.lookup(clean_q, brand=brand, category=category)
-        except Exception:
-            continue
-        if not rec or not rec.verified:
-            continue
-
+    # Prefer Wikimedia summary/image_url + Repair.wiki diagnostics merged together
+    for rec in sorted(records, key=lambda r: 0 if "Wikipedia" in r.source_name or "Wikidata" in r.source_name else 1):
         d = rec.data or {}
         sources.append(rec.to_dict())
-
         if not image_url and rec.image_url:
             image_url = rec.image_url
         if not summary and d.get("summary"):
@@ -92,16 +160,22 @@ def resolve_device_intel(
                 }
             )
 
-    for lk in build_oem_deep_links(brand=brand, query=clean_q, category=category):
+    for lk in build_oem_deep_links(brand=eff_brand, query=lookup_q, category=eff_cat, is_pure_software=False):
         _add_link(lk["label"], lk["url"])
 
     if not sources:
-        fallback = OEMLinkRegistryAdapter().lookup(clean_q, brand=brand, category=category)
+        fallback = OEMLinkRegistryAdapter().lookup(lookup_q, brand=eff_brand, category=eff_cat)
         if fallback:
             sources.append(fallback.to_dict())
 
     result: Dict[str, Any] = {
-        "device_query": clean_q,
+        "device_query": lookup_q,
+        "exact_model": exact_model or lookup_q,
+        "brand": eff_brand,
+        "device_category": eff_cat,
+        "os_or_platform": p.os_or_platform,
+        "is_pure_software": False,
+        "parsed_device": p.to_dict(),
         "summary": summary,
         "image_url": image_url,
         "specs": specs,

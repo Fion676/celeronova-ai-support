@@ -16,6 +16,7 @@ from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
+from device_parser import clean_device_label, parse_device_query
 from device_resolver import resolve_device_intel
 from eval import run_evaluation
 from image_ocr import extract_text_from_image, tesseract_available
@@ -24,6 +25,7 @@ from safety_guardrails import build_escalation_response, check_safety_hazard
 from spec_adapters import fetch_verified_spec_or_fallback
 from tech_rundown import build_technician_notes
 from translator import LANGUAGES, prepare_query, translate_response
+from universal_tutorial import build_universal_tutorial
 
 BASE_DIR = Path(__file__).resolve().parent
 DATA_DIR = BASE_DIR / "data"
@@ -37,9 +39,9 @@ from brand_knowledge import BRAND_PROFILES
 from error_tutorials import ERROR_ALIASES, ERROR_TUTORIALS
 
 app = FastAPI(
-    title="Celeronova — On-Demand Universal Device AI (RAG + Commercial-Safe Verified Resolver)",
-    description="SIC 2.0-17 AI Capstone v8.5: $0 commercial-safe Repair.wiki (CC BY 3.0), Wikimedia (CC0/CC BY-SA 4.0), EPREL, OEM deep-links & deterministic safety guardrails.",
-    version="8.5.1",
+    title="Celeronova — Universal Open-World Tech Support AI ($0 Commercial-Safe)",
+    description="SIC 2.0-17 AI Capstone v8.6: Open-world parser, parallel Wikimedia+Repair.wiki+EPREL resolver, grounded tutorials & deterministic safety guardrails.",
+    version="8.6.0",
 )
 
 
@@ -137,7 +139,7 @@ class FeedbackRequest(BaseModel):
 def health():
     return {
         "status": "ok",
-        "version": "8.5.1",
+        "version": "8.6.0",
         "project": engine.kb["metadata"]["project"],
         "engine_mode": "live_gemini_rag" if engine.live_llm_ready else "offline_hybrid_rag",
         "live_llm_ready": engine.live_llm_ready,
@@ -236,7 +238,13 @@ def resolve_device_endpoint(
     if not pre.allowed:
         sid = engine.get_or_create_session(None).session_id
         return build_escalation_response(pre, sid, phase="pre_check")
-    return resolve_device_intel(query=query, brand=brand, category=category)
+    parsed = parse_device_query(query=query, custom_device=brand if brand and brand.lower() not in query.lower() else "")
+    return resolve_device_intel(
+        query=parsed.exact_model or query,
+        brand=brand or parsed.brand,
+        category=category or parsed.device_category,
+        parsed=parsed,
+    )
 
 
 def _response_text_for_postcheck(resp: dict) -> str:
@@ -248,6 +256,19 @@ def _response_text_for_postcheck(resp: dict) -> str:
         else:
             parts.append(str(st))
     return " ".join(parts)
+
+
+def _is_generic_boilerplate(resp: dict) -> bool:
+    intro = str(resp.get("answer_intro") or "")
+    dev = str(resp.get("device_name") or "")
+    cites = " ".join(str(c.get("doc_id") or "") for c in (resp.get("citations") or []))
+    return (
+        "any smartphone" in dev.lower()
+        or "xiaomi / redmi / poco" in dev.lower()
+        or "GP.3" in cites
+        or "universal connectivity reset" in intro.lower()
+        or resp.get("mode") in ("clarify", "fallback", "missing_device")
+    )
 
 
 def _attach_audience(
@@ -262,20 +283,54 @@ def _attach_audience(
     if query_text:
         resp["user_query"] = query_text
     tut = resp.get("tutorial")
-    dev = custom_device or resp.get("device_name") or resp.get("model") or ""
-    cat = category_id or resp.get("category_id") or (tut or {}).get("category") or ""
+    raw_dev = custom_device or resp.get("device_name") or resp.get("model") or ""
+    parsed = parse_device_query(query=query_text or raw_dev, custom_device=custom_device or "")
+    # Eliminate bucket names and "Brand (Brand)" duplication in response device_name
+    if parsed.exact_model:
+        resp["device_name"] = parsed.exact_model
+    elif raw_dev:
+        cleaned = clean_device_label(raw_dev)
+        if cleaned:
+            resp["device_name"] = cleaned
+
+    cat = category_id or parsed.device_category or resp.get("category_id") or (tut or {}).get("category") or ""
     intel = resolve_device_intel(
-        query=dev or query_text or (tut or {}).get("title", ""),
-        brand="",
+        query=parsed.exact_model or query_text or raw_dev,
+        brand=parsed.brand,
         category=cat,
+        parsed=parsed,
     )
+
+    # Upgrade generic boilerplate to grounded model/OS-tailored walkthrough
+    needs_universal = bool(
+        parsed.exact_model
+        and not parsed.is_pure_software
+        and (
+            _is_generic_boilerplate(resp)
+            or parsed.device_category in ("router", "printer", "console", "camera", "wearable")
+            or (parsed.error_code or "").upper() == "5B00"
+        )
+    )
+    utut = build_universal_tutorial(parsed.to_dict(), intel) if needs_universal else None
+    if utut:
+        resp["answer_intro"] = utut["intro"]
+        resp["steps"] = utut["steps"]
+        resp["mode"] = "universal_tailored"
+        if resp.get("status") in ("clarify", "fallback", "missing_device", None):
+            resp["status"] = "ok"
+        resp["detected_error_code"] = parsed.error_code or resp.get("detected_error_code")
+        intel["verified_facts"] = utut.get("verified_facts") or []
+    elif intel.get("summary"):
+        intel["verified_facts"] = [str(intel["summary"])[:240]]
+
+    resp["parsed_device"] = parsed.to_dict()
     resp["device_intel"] = intel
     primary_source = (intel.get("sources") or [None])[0]
-    if aud == "technician":
-        code = resp.get("detected_error_code") or (tut or {}).get("code") or ""
+    if aud == "technician" and not parsed.is_pure_software:
+        code = parsed.error_code or resp.get("detected_error_code") or (tut or {}).get("code") or ""
         resp["technician_notes"] = build_technician_notes(
             tut,
-            device_name=dev,
+            device_name=parsed.exact_model or raw_dev,
             category_id=cat,
             error_code=code,
             query_text=query_text,
@@ -283,8 +338,8 @@ def _attach_audience(
         if primary_source:
             resp["technician_notes"]["source_metadata"] = primary_source
     resp["source_metadata"] = primary_source or fetch_verified_spec_or_fallback(
-        brand="",
-        model_query=dev or query_text or (tut or {}).get("title", ""),
+        brand=parsed.brand,
+        model_query=parsed.exact_model or query_text or raw_dev,
         category=cat,
     ).to_dict()
     return resp
