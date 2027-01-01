@@ -3672,3 +3672,112 @@ html[data-theme="dark"] .safety-escalate-head {
   justify-content: flex-end;
 }
 
+/* v8.4: License pill & multi-source Device Intel card */
+.sab-lic {
+  padding: 1px 6px;
+  border-radius: 5px;
+  font-size: 10px;
+  font-weight: 700;
+  background: var(--tok-bg);
+  color: var(--tok-fg);
+}
+
+.intel-card {
+  margin: 10px 0;
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--border-strong);
+  background: var(--surface-alt);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.intel-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.intel-thumb {
+  width: 64px;
+  height: 64px;
+  object-fit: contain;
+  border-radius: 8px;
+  background: #ffffff;
+  border: 1px solid var(--border);
+  flex-shrink: 0;
+}
+
+.intel-meta {
+  min-width: 0;
+  flex: 1;
+}
+
+.intel-title {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text);
+  margin-bottom: 2px;
+}
+
+.intel-summary {
+  margin: 0;
+  font-size: 11.8px;
+  line-height: 1.4;
+  color: var(--text-secondary);
+}
+
+.intel-guides {
+  margin: 0;
+  padding-left: 16px;
+  font-size: 12px;
+}
+
+.intel-guides a {
+  color: var(--blue-accent);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.intel-guides a:hover {
+  text-decoration: underline;
+}
+
+.intel-notice {
+  padding: 6px 9px;
+  border-radius: 7px;
+  border: 1px dashed var(--border-strong);
+  background: var(--surface);
+  font-size: 11.3px;
+  color: var(--text-secondary);
+}
+
+.intel-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.intel-btn {
+  display: inline-flex;
+  align-items: center;
+  padding: 5px 10px;
+  border-radius: 7px;
+  border: 1px solid var(--border-strong);
+  background: var(--surface);
+  color: var(--blue-accent);
+  font-size: 11.5px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.intel-btn:hover {
+  border-color: var(--blue-accent);
+}
+
+.intel-sources .sab-badge {
+  margin: 4px 0 0;
+}
+
+

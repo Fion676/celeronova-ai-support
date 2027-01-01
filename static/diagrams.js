@@ -1388,7 +1388,7 @@
       ]};
     }
     if (cat === "phone" || /phone|iphone|galaxy|xiaomi|redmi|honor|huawei|pixel|nothing|fairphone|redmagic|oneplus|blackberry/.test(dev)) {
-      return { tpl: "smartphone_external", fig: "FIG-PH-GEN", title: "Smartphone External Inspection Points", hl: ["usbc", "keys", "charger"], pins: [
+      return { tpl: "smartphone_external", fig: "FIG-PH-GEN", title: "Smartphone External Inspection Points (External Only)", hl: ["usbc", "keys", "charger"], pins: [
         { x: 344, y: 142, lx: 396, ly: 158, label: "Force restart (Power / Vol Down)" },
         { x: 495, y: 86, lx: 422, ly: 44, label: "Inspect USB-C port (dry, lint-free)" },
         { x: 495, y: 200, lx: 582, ly: 200, label: "Test certified original charger" },

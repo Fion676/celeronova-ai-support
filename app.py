@@ -16,6 +16,7 @@ from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
+from device_resolver import resolve_device_intel
 from eval import run_evaluation
 from image_ocr import extract_text_from_image, tesseract_available
 from rag_engine import CeleronovaRAGEngine
@@ -36,9 +37,9 @@ from brand_knowledge import BRAND_PROFILES
 from error_tutorials import ERROR_ALIASES, ERROR_TUTORIALS
 
 app = FastAPI(
-    title="Celeronova — On-Demand Universal Device AI (RAG + Vision/OCR)",
-    description="SIC 2.0-17 AI Capstone v8.3: Verified external data adapters, strict source citations, deterministic safety guardrails.",
-    version="8.3.0",
+    title="Celeronova — On-Demand Universal Device AI (RAG + Commercial-Safe Verified Resolver)",
+    description="SIC 2.0-17 AI Capstone v8.5: $0 commercial-safe Repair.wiki (CC BY 3.0), Wikimedia (CC0/CC BY-SA 4.0), EPREL, OEM deep-links & deterministic safety guardrails.",
+    version="8.5.0",
 )
 
 
@@ -136,7 +137,7 @@ class FeedbackRequest(BaseModel):
 def health():
     return {
         "status": "ok",
-        "version": "8.3.0",
+        "version": "8.5.0",
         "project": engine.kb["metadata"]["project"],
         "engine_mode": "live_gemini_rag" if engine.live_llm_ready else "offline_hybrid_rag",
         "live_llm_ready": engine.live_llm_ready,
@@ -225,6 +226,19 @@ def lookup_verified_spec(
     return fetch_verified_spec_or_fallback(brand=brand, model_query=query, category=category).to_dict()
 
 
+@app.get("/api/device/resolve")
+def resolve_device_endpoint(
+    query: str = Query(..., min_length=1),
+    brand: str = Query(default=""),
+    category: str = Query(default=""),
+):
+    pre = check_safety_hazard(f"{brand} {query}".strip())
+    if not pre.allowed:
+        sid = engine.get_or_create_session(None).session_id
+        return build_escalation_response(pre, sid, phase="pre_check")
+    return resolve_device_intel(query=query, brand=brand, category=category)
+
+
 def _response_text_for_postcheck(resp: dict) -> str:
     parts = [str(resp.get("answer_intro") or "")]
     for st in resp.get("steps") or []:
@@ -250,6 +264,13 @@ def _attach_audience(
     tut = resp.get("tutorial")
     dev = custom_device or resp.get("device_name") or resp.get("model") or ""
     cat = category_id or resp.get("category_id") or (tut or {}).get("category") or ""
+    intel = resolve_device_intel(
+        query=dev or query_text or (tut or {}).get("title", ""),
+        brand="",
+        category=cat,
+    )
+    resp["device_intel"] = intel
+    primary_source = (intel.get("sources") or [None])[0]
     if aud == "technician":
         code = resp.get("detected_error_code") or (tut or {}).get("code") or ""
         resp["technician_notes"] = build_technician_notes(
@@ -259,13 +280,13 @@ def _attach_audience(
             error_code=code,
             query_text=query_text,
         )
-        resp["source_metadata"] = resp["technician_notes"].get("source_metadata")
-    else:
-        resp["source_metadata"] = fetch_verified_spec_or_fallback(
-            brand="",
-            model_query=dev or query_text or (tut or {}).get("title", ""),
-            category=cat,
-        ).to_dict()
+        if primary_source:
+            resp["technician_notes"]["source_metadata"] = primary_source
+    resp["source_metadata"] = primary_source or fetch_verified_spec_or_fallback(
+        brand="",
+        model_query=dev or query_text or (tut or {}).get("title", ""),
+        category=cat,
+    ).to_dict()
     return resp
 
 

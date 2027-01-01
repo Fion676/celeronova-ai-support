@@ -938,7 +938,10 @@
     const safetyBannerHtml = window.CeleronovaCompliance
       ? window.CeleronovaCompliance.renderSafetyEscalationBanner(data.safety_check)
       : "";
-    const sourceBadgeHtml = window.CeleronovaCompliance
+    const deviceIntelHtml = window.CeleronovaCompliance && data.device_intel
+      ? window.CeleronovaCompliance.renderDeviceIntelCard(data.device_intel)
+      : "";
+    const sourceBadgeHtml = !deviceIntelHtml && window.CeleronovaCompliance
       ? window.CeleronovaCompliance.renderSourceAttributionBadge(data.source_metadata || (tn && tn.source_metadata))
       : "";
 
@@ -949,6 +952,7 @@
         ${langWarn}
         ${safetyBannerHtml}
         <div class="msg-prose">${fmtText(data.answer_intro)}</div>
+        ${deviceIntelHtml}
         ${sourceBadgeHtml}
         ${tutMetaHtml}
         ${techCardHtml}

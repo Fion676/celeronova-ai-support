@@ -602,7 +602,7 @@ MODEL_BENCH_NOTES: List[tuple[str, Dict[str, Any]]] = [
             "bench_tip": "Check exact model in Settings → About phone (GR83Y mmWave US vs GEC77/GWVK6 regional). Pixel 9 Pro uses rear-entry design with pull tabs.",
             "compatible_parts": {
                 "batteries": [
-                    "4700 mAh typical (4558 mAh min) Li-ion — verify exact printed OEM battery code & check genuine parts via iFixit/Google official store before ordering.",
+                    "4700 mAh typical (4558 mAh min) Li-ion — verify exact printed OEM battery code & check genuine parts via Google official store before ordering.",
                 ],
                 "sockets_boards": [
                     "USB-C port is typically soldered onto the mainboard on recent Pixels — confirm before attempting a 'sub-board swap'!",

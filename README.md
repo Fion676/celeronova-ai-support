@@ -1,4 +1,4 @@
-# Celeronova v8.3.0 — Universal Device, Gaming & Software Support AI (RAG + Blueprints + Verified Adapters + Safety Guardrails)
+# Celeronova v8.5.0 — Universal Device, Gaming & Software Support AI (RAG + $0 Commercial-Safe Adapters + Safety Guardrails)
 
 **Samsung Innovation Campus (SIC 2.0-17) · AI Capstone Project**
 
@@ -11,7 +11,7 @@
 - **View Slides Directly in GitHub (Mobile & Desktop):** [`PRESENTATION.md`](./PRESENTATION.md) *(all 14 official SIC-template slides as crisp images!)*
 - **Presentation PDF (GitHub Web, Phone, Print):** [`Celeronova_RAG_Assistant_SIC_Capstone.pdf`](./Celeronova_RAG_Assistant_SIC_Capstone.pdf)
 - **Editable PowerPoint (PPTX):** [`Celeronova_RAG_Assistant_SIC_Capstone.pptx`](./Celeronova_RAG_Assistant_SIC_Capstone.pptx) *(download and open in PowerPoint / Google Slides / WPS Office)*
-- **Automated Benchmark Results:** [`eval_results.json`](./eval_results.json) (**120 / 120 passed — 100.0%**, avg `18.3 ms` offline RAG) · **Unit Tests:** `python3 -m unittest tests/test_verified_architecture.py -v` (**10/10 OK**)
+- **Automated Benchmark Results:** [`eval_results.json`](./eval_results.json) (**120 / 120 passed — 100.0%**) · **Unit Tests:** `python3 -m unittest discover -s tests -v`
 
 ### Team Members & Roles
 1. **Aryan Sharma** — **Team Leader**: Coordinates the team and ensures everyone participates
@@ -26,7 +26,7 @@
 Customers struggle to troubleshoot phones, tablets, laptops, PCs, games, software, and home appliances because manuals are buried, generic web advice misses device-specific steps, and everyday users don't know cryptic error codes.
 
 **Celeronova** solves this with a grounded **Retrieval-Augmented Generation (RAG)** support assistant built for **both Normal Users (layman) and Technicians**:
-- **Verified Data Adapters & Fail-Closed Citations (`spec_adapters.py`, v8.3):** Unified `SpecSourceAdapter` supporting `iFixit` (`IFIXIT_API_KEY` Bearer), `TechSpecs / MobileAPI` (`TECHSPECS_API_KEY` / `MOBILEAPI_KEY`), `EU EPREL` (`EPREL_API_URL`), and official OEM deep-links (`OEMLinkRegistryAdapter`). Every response returns `{ source_name, source_url, verified, last_checked }` via a reusable `SourceAttributionBadge` — failing closed to an official OEM portal link rather than fabricating specs.
+- **100% Commercial-Safe $0 Data Stack (`spec_adapters.py` + `device_resolver.py`, v8.5):** Merges `Repair.wiki` (`CC BY 3.0` fault diagnostics), `Wikimedia` (Wikidata `CC0` + Wikipedia `CC BY-SA 4.0` real product `image_url` & specs), optional `EU EPREL` (via server-side `EPREL_API_KEY`, skipped silently when unset), and official OEM deep-links (plus browser-only `"Search External Teardowns"`). Backed by a SQLite TTL cache (`ttl_cache.py`: `14d` public sources, `24h` normalized queries). Zero paid or non-commercial API dependencies.
 - **Deterministic Safety Middleware (`safety_guardrails.py`, v8.3):** Pre-check & post-check interceptor (`check_safety_hazard()`) runs **before** RAG/LLM calls on `/api/chat` and `/api/chat/image` to force `ESCALATE_CERTIFIED_TECH` with external safe checks only for refrigerant/gas leaks, 110–240 V mains/inverter boards, microwave HV capacitors, and swollen/punctured lithium-ion batteries.
 - **One-Time Terms & Liability Gate (`static/compliance_ui.js`, v8.3):** Requires users to acknowledge safety & OEM-verification terms once (persisted in `localStorage`).
 - **Dual Mode + Model-Accurate Blueprints (v8.0–v8.2):** Toggle between **Normal User** and **Technician** modes with external + internal teardown schematics covering all **27 `BRAND_PROFILES`**, **OPPO Find X10 / Pro Max**, and **Tablets (`Galaxy Tab S9`, `iPad Air 11" M3`)**, plus `GET /api/specs/lookup`.

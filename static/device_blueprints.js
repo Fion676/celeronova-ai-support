@@ -296,18 +296,6 @@
       cam: "bb_qwerty", chip: "Snapdragon 660",
       internalStyle: "android_compact",
     },
-    {
-      id: "generic_android",
-      brand: "Smartphone",
-      name: "Representative Android Layout",
-      sku: "VERIFY SKU",
-      match: /$^/,
-      h: 160.0, w: 75.0, t: 8.4, wt: 200, batt: "Verify OEM code",
-      r: 16, finish: "#475569", finishDark: "#1e293b", frame: "#94a3b8",
-      cam: "square_tl", chip: "Verify SoC",
-      internalStyle: "android_standard",
-      isRepresentative: true,
-    },
   ];
 
   // Quick lookup for non-phone realistic dual-view blueprints (Laptops, Tablets, Washers)
@@ -579,8 +567,7 @@
     for (const m of PHONE_MODELS) {
       if (m.match.test(t)) return m;
     }
-    const generic = PHONE_MODELS.find((x) => x.id === "generic_android") || PHONE_MODELS[PHONE_MODELS.length - 1];
-    return { ...generic, isRepresentative: true, queriedText: t };
+    return null;
   }
 
   function resolveDevice(deviceText) {
@@ -817,12 +804,9 @@
 
     if (isPhone) {
       const m = resolvePhone(txt);
-      const dispName = m.isRepresentative
-        ? `Illustrative Smartphone Layout (verify exact model)`
-        : `${m.name.toLowerCase().startsWith(m.brand.toLowerCase()) ? m.name : m.brand + " " + m.name} (${m.h}×${m.w}×${m.t} mm)`;
-      const discText = m.isRepresentative
-        ? `&#9432; Representative silhouette — your exact model isn't in our measured silhouette catalog yet. Always verify exact model/SKU &amp; printed battery code in <code>Settings &rarr; About</code> before ordering parts.`
-        : `&#9432; Representative ${esc(m.name)} layout — verify exact regional SKU &amp; OEM part label before ordering replacements.`;
+      if (!m) return "";
+      const dispName = `${m.name.toLowerCase().startsWith(m.brand.toLowerCase()) ? m.name : m.brand + " " + m.name} (${m.h}×${m.w}×${m.t} mm)`;
+      const discText = `&#9432; Representative ${esc(m.name)} layout — verify exact regional SKU &amp; OEM part label before ordering replacements.`;
       return `
         <figure class="bp-card bp-model-card" data-bp-kind="phone" data-model-id="${esc(m.id)}" data-bp-view="${esc(view)}">
           <div class="bp-head">

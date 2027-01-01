@@ -1,4 +1,4 @@
-"""Tests for deterministic safety guardrails, SpecSourceAdapter, and 2-fixture contract."""
+"""Tests for deterministic safety guardrails, commercial-safe adapters, and 2-fixture contract."""
 
 from __future__ import annotations
 
@@ -14,13 +14,7 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from safety_guardrails import check_safety_hazard
-from spec_adapters import (
-    EPRELAdapter,
-    IFixitAdapter,
-    OEMLinkRegistryAdapter,
-    TechSpecsAdapter,
-    fetch_verified_spec_or_fallback,
-)
+from spec_adapters import EPRELAdapter, OEMLinkRegistryAdapter, fetch_verified_spec_or_fallback
 from verified_fixtures import FIXTURE_CATEGORIES, MOCK_FIXTURES
 
 
@@ -63,22 +57,22 @@ class TestSafetyGuardrails(unittest.TestCase):
 class TestSpecAdapters(unittest.TestCase):
     def test_fail_closed_oem_fallback_has_required_fields(self):
         with patch.dict(os.environ, {}, clear=True):
-            rec = fetch_verified_spec_or_fallback("Samsung", "Unknown Future Phone X99").to_dict()
-        for key in ("source_name", "source_url", "verified", "last_checked"):
+            rec = fetch_verified_spec_or_fallback("Samsung", "Unknown Future Phone X99", adapters=[]).to_dict()
+        for key in ("source_name", "source_url", "license", "verified", "last_checked", "external_links"):
             self.assertIn(key, rec)
         self.assertFalse(rec["verified"])
-        self.assertEqual(rec["source_url"], "https://www.samsung.com/support/")
+        self.assertEqual(rec["license"], "Official OEM")
+        self.assertEqual(rec["source_url"], "https://www.samsung.com/in/support/self-repair/")
+        self.assertTrue(any(l["label"] == "Search External Teardowns" for l in rec["external_links"]))
 
     def test_unknown_brand_falls_back_to_eprel(self):
         with patch.dict(os.environ, {}, clear=True):
-            rec = fetch_verified_spec_or_fallback("MysteryBrand", "Z-1000").to_dict()
+            rec = fetch_verified_spec_or_fallback("MysteryBrand", "Z-1000", adapters=[]).to_dict()
         self.assertFalse(rec["verified"])
         self.assertEqual(rec["source_url"], "https://eprel.ec.europa.eu/")
 
-    def test_adapters_return_none_without_api_keys(self):
+    def test_eprel_returns_none_without_api_key(self):
         with patch.dict(os.environ, {}, clear=True):
-            self.assertIsNone(IFixitAdapter().lookup("iPhone 16"))
-            self.assertIsNone(TechSpecsAdapter().lookup("iPhone 16"))
             self.assertIsNone(EPRELAdapter().lookup("LG Washer", category="washer"))
 
     def test_oem_registry_deep_link_only(self):
@@ -86,6 +80,7 @@ class TestSpecAdapters(unittest.TestCase):
         self.assertIsNotNone(rec)
         self.assertFalse(rec.verified)
         self.assertEqual(rec.source_url, "https://psref.lenovo.com/")
+        self.assertTrue(any(l["label"] == "Search External Teardowns" for l in rec.external_links))
 
 
 class TestFixturesContract(unittest.TestCase):

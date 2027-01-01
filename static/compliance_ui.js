@@ -24,13 +24,14 @@
 
   /**
    * Reusable SourceAttributionBadge component.
-   * Accepts { source_name / sourceName, source_url / sourceUrl, verified, last_checked / lastChecked, attribution_required / attributionRequired, safety_warnings / safetyWarnings }
+   * Accepts { source_name, source_url, license, verified, last_checked, attribution_required, safety_warnings }
    */
   function renderSourceAttributionBadge(meta) {
     if (!meta || typeof meta !== "object") return "";
     const name = meta.source_name || meta.sourceName || "Official OEM Support Portal";
     const url = safeUrl(meta.source_url || meta.sourceUrl);
     const verified = Boolean(meta.verified);
+    const license = meta.license || "";
     const checkedRaw = meta.last_checked || meta.lastChecked || "";
     const checkedShort = checkedRaw ? String(checkedRaw).slice(0, 10) : "";
     const attr = meta.attribution_required || meta.attributionRequired || "";
@@ -44,9 +45,58 @@
     return `
       <div class="sab-badge ${statusCls}" role="note" aria-label="Source attribution">
         <span class="sab-pill">${statusLbl}</span>
+        ${license ? `<span class="sab-lic">${esc(license)}</span>` : ""}
         ${linkHtml}
         ${checkedShort ? `<span class="sab-date">Checked ${esc(checkedShort)}</span>` : ""}
         ${attr ? `<span class="sab-attr">${esc(attr)}</span>` : ""}
+      </div>`;
+  }
+
+  /**
+   * Multi-source resolved device card: real thumbnail/overview/guides,
+   * license-tagged attribution badges, and external iFixit / OEM manual buttons.
+   */
+  function renderDeviceIntelCard(intel) {
+    if (!intel || typeof intel !== "object") return "";
+    const thumb = safeUrl(intel.image_url || intel.imageUrl || intel.thumbnail_url);
+    const summary = intel.summary ? String(intel.summary).slice(0, 280) : "";
+    const guides = Array.isArray(intel.guides) ? intel.guides : [];
+    const extLinks = Array.isArray(intel.external_links || intel.externalLinks) ? (intel.external_links || intel.externalLinks) : [];
+    const sources = Array.isArray(intel.sources) ? intel.sources : [];
+    const hasGuide = Boolean(intel.has_verified_internal_guide);
+    const notice = intel.internal_notice || (!hasGuide
+      ? "No verified internal schematic on file — open the official OEM manual or external teardown search below."
+      : "");
+
+    const guidesHtml = guides.length
+      ? `<ul class="intel-guides">${guides.map((g) =>
+          `<li><a href="${esc(safeUrl(g.source_url))}" target="_blank" rel="noopener noreferrer">${esc(g.title)} &#8599;</a> <span class="sab-lic">${esc(g.source_name)}${g.license ? " · " + esc(g.license) : ""}</span></li>`
+        ).join("")}</ul>`
+      : "";
+
+    const linksHtml = extLinks.length
+      ? `<div class="intel-links">${extLinks.map((lk) => {
+          const u = safeUrl(lk.url);
+          return u ? `<a class="intel-btn" href="${esc(u)}" target="_blank" rel="noopener noreferrer">${esc(lk.label)} &#8599;</a>` : "";
+        }).join("")}</div>`
+      : "";
+
+    const badgesHtml = sources.map((s) => renderSourceAttributionBadge(s)).join("");
+
+    if (!thumb && !summary && !guidesHtml && !linksHtml && !notice) return "";
+    return `
+      <div class="intel-card">
+        <div class="intel-head">
+          ${thumb ? `<img class="intel-thumb" src="${esc(thumb)}" alt="${esc(intel.device_query || "Device photo")}" loading="lazy" referrerpolicy="no-referrer" />` : ""}
+          <div class="intel-meta">
+            <div class="intel-title">${esc(intel.device_query || "Verified Device Lookup")}</div>
+            ${summary ? `<p class="intel-summary">${esc(summary)}${intel.summary && intel.summary.length > 280 ? "…" : ""}</p>` : ""}
+          </div>
+        </div>
+        ${guidesHtml}
+        ${notice ? `<div class="intel-notice">&#9432; ${esc(notice)}</div>` : ""}
+        ${linksHtml}
+        ${badgesHtml ? `<div class="intel-sources">${badgesHtml}</div>` : ""}
       </div>`;
   }
 
@@ -130,6 +180,7 @@
 
   window.CeleronovaCompliance = {
     renderSourceAttributionBadge,
+    renderDeviceIntelCard,
     renderSafetyEscalationBanner,
     initTermsGate,
   };
