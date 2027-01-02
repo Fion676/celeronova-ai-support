@@ -196,7 +196,13 @@ def resolve_device_intel(
         _add_link(lk["label"], lk["url"])
 
     if not sources:
-        fallback = OEMLinkRegistryAdapter().lookup(lookup_q, brand=eff_brand, category=eff_cat)
+        fallback = OEMLinkRegistryAdapter().lookup(
+            lookup_q,
+            brand=eff_brand,
+            category=eff_cat,
+            is_pure_software=is_sw_symptom,
+            os_or_platform=p.os_or_platform,
+        )
         if fallback:
             sources.append(fallback.to_dict())
 

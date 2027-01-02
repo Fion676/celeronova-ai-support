@@ -543,6 +543,16 @@ class TestUniversalOpenWorld(unittest.TestCase):
         self.assertNotIn("gpu driver", gi_txt)
         self.assertIsInstance(r_gi.get("tutorial_meta"), dict)
 
+        # 4. OEMLinkRegistryAdapter omits teardown/ifixit links for software/gaming lag queries
+        oem_sw = spec_adapters.OEMLinkRegistryAdapter().lookup(
+            "ASUS TUF Gaming A16",
+            brand="ASUS",
+            category="laptop",
+            is_pure_software=True,
+            os_or_platform="Windows 11",
+        )
+        self.assertNotIn("ifixit", json.dumps(oem_sw.to_dict()).lower())
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -691,6 +691,8 @@ class OEMLinkRegistryAdapter(SpecSourceAdapter):
         category: str = "",
         model_family: str = "",
         symptom: str = "",
+        is_pure_software: bool = False,
+        os_or_platform: str = "",
     ) -> Optional[VerifiedRecord]:
         hay = f"{brand} {query}".lower().strip()
         matched_key = next((k for k in OEM_PORTALS if k in hay), None)
@@ -700,7 +702,13 @@ class OEMLinkRegistryAdapter(SpecSourceAdapter):
             if matched_key
             else "Official Manufacturer Support Lookup"
         )
-        links = build_oem_deep_links(brand=brand, query=query, category=category)
+        links = build_oem_deep_links(
+            brand=brand,
+            query=query,
+            category=category,
+            is_pure_software=is_pure_software,
+            os_or_platform=os_or_platform,
+        )
         return VerifiedRecord(
             source_name=label,
             source_url=oem_url,
