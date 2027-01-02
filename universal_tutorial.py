@@ -9,6 +9,7 @@ Outputs are cached in ttl_cache.py by normalized (exact_model, symptom, error_co
 
 from __future__ import annotations
 
+import re
 from typing import Any, Dict, List, Optional
 
 from device_parser import clean_device_label
@@ -24,11 +25,70 @@ def _tailored_steps(
     symptom: str,
     error_code: Optional[str],
     has_internal_guide: bool,
+    app_or_game: str = "",
 ) -> List[Dict[str, Any]]:
     sym_l = (symptom or "").lower()
+    os_l = (os_name or "").lower()
+    mod_l = (model_label or "").lower()
     code_u = (error_code or "").upper()
     is_wifi = any(k in sym_l for k in ("wi-fi", "wifi", "internet", "network", "disconnect", "red light", "red internet"))
     is_power = any(k in sym_l for k in ("turn on", "charge", "charging", "boot", "dead", "power"))
+    is_app_lag = bool(app_or_game) or any(k in sym_l for k in ("lag", "fps", "stutter", "choppy", "frame drop"))
+
+    if is_app_lag and (category in ("pc", "laptop", "tablet", "phone") or app_or_game):
+        app_lbl = app_or_game or "the game/app"
+        is_ipados_ios = ("ipados" in os_l or "ios" in os_l or "ipad" in mod_l or "iphone" in mod_l)
+        is_macos = ("macos" in os_l or "macbook" in mod_l or re.search(r"\b(imac|mac\s+mini|mac\s+studio)\b", mod_l))
+        is_windows = ("windows" in os_l or category in ("pc", "laptop")) and not is_macos and not is_ipados_ios
+
+        if is_windows:
+            is_lap = category == "laptop" or "laptop" in mod_l
+            pwr_title = f"Plug in {model_label} & switch to Best Performance power mode" if is_lap else f"Set Windows power plan to High / Best Performance on {model_label}"
+            pwr_detail = (
+                "Keep the laptop connected to its original AC adapter during play — battery mode throttles CPU/GPU clocks heavily. In Windows Settings → System → Power & battery, select Best performance."
+                if is_lap
+                else "Open Windows Settings → System → Power & battery (or Control Panel → Power Options) and select Best performance / High performance."
+            )
+            return [
+                {"step": 1, "title": f"Force {app_lbl} onto the dedicated GPU (dGPU)", "detail": f"Open Windows Settings → System → Display → Graphics → select {app_lbl} → Options → choose High performance (NVIDIA/AMD dGPU) instead of integrated graphics."},
+                {"step": 2, "title": pwr_title, "detail": pwr_detail},
+                {"step": 3, "title": "Clean-update GPU drivers (NVIDIA / AMD / Intel)", "detail": "Install the latest official GPU driver via NVIDIA App, AMD Adrenalin, or Intel Arc Control, then reboot once to rebuild shader caches."},
+                {"step": 4, "title": "Check thermals, vents & background load", "detail": "Close heavy browser tabs/overlays (Discord hardware accel, recorders) in Task Manager, clear dust from intake vents, and check CPU/GPU temps aren't hitting thermal throttling."},
+                {"step": 5, "title": f"Tune in-game FPS cap & render scale in {app_lbl}", "detail": f"Inside {app_lbl} Graphics settings, drop Render Scale (1.0x → 0.8x), Shadows, or Volumetric Fog one tier and lock FPS to match your monitor/panel refresh rate for smooth frame pacing."},
+            ]
+
+        if is_ipados_ios:
+            os_lbl = "iPadOS" if ("ipad" in mod_l or "ipados" in os_l) else "iOS"
+            return [
+                {"step": 1, "title": f"Turn off Low Power Mode on {model_label}", "detail": f"Open Settings → Battery and disable Low Power Mode ({os_lbl} lowers CPU/GPU clocks and display frame rate when active)."},
+                {"step": 2, "title": "Check storage headroom & close background apps", "detail": f"Open Settings → General → {'iPad' if os_lbl == 'iPadOS' else 'iPhone'} Storage and keep at least 15–20 GB free for shader caching and game assets; swipe away heavy background apps."},
+                {"step": 3, "title": "Cool the device & remove thick cases", "detail": "Playing while fast-charging or inside thick sleeves causes thermal throttling. Unplug briefly, remove the case, and let the device cool for 5 minutes before relaunching."},
+                {"step": 4, "title": f"Lower in-game graphics preset in {app_lbl}", "detail": f"In {app_lbl} Settings → Graphics, step Resolution / Shadow Quality / Frame Rate down one tier (e.g., Medium + 60 FPS) to eliminate stutter during heavy scenes."},
+                {"step": 5, "title": f"Update {app_lbl} & {os_lbl}", "detail": f"Check the App Store for {app_lbl} patches and Settings → General → Software Update for {os_lbl} updates."},
+            ]
+
+        if is_macos:
+            return [
+                {"step": 1, "title": f"Check Activity Monitor memory pressure on {model_label}", "detail": "Open Activity Monitor → Memory and CPU tabs; quit high-RAM background apps (browsers, Docker, VMs) if Memory Pressure turns yellow or red."},
+                {"step": 2, "title": "Disable Low Power Mode & plug in power", "detail": "Open System Settings → Battery and turn Low Power Mode off so macOS lets the chip sustain boost clocks."},
+                {"step": 3, "title": "Check thermals & airflow", "detail": "Place the Mac on a hard flat surface (avoid beds/blankets), unplug unnecessary hubs if hot, and give it a few minutes to cool if throttling."},
+                {"step": 4, "title": f"Check native vs compatibility mode for {app_lbl}", "detail": f"Confirm whether {app_lbl} is running natively on Apple Silicon or via Rosetta/compatibility layer, update both macOS and {app_lbl}, and lower in-game graphics presets/resolution."},
+            ]
+
+        # Android / One UI phone or tablet
+        is_oneui = "one ui" in os_l or "samsung" in mod_l
+        perf_step = (
+            f"On {model_label} ({os_name or 'One UI'}), open Game Booster / Performance Profile and turn off Power saving mode (disable Game Optimization throttling restrictions during play)."
+            if is_oneui
+            else f"Disable Battery Saver on {model_label} ({os_name or 'Android'}) and switch your phone/tablet to Performance / Gaming Mode if available."
+        )
+        return [
+            {"step": 1, "title": f"Disable Battery Saver & check Game Mode on {model_label}", "detail": perf_step},
+            {"step": 2, "title": "Check display refresh rate & close background apps", "detail": "Verify Motion smoothness / Refresh rate in Display settings matches your game target (60 Hz or 120 Hz) and close heavy background apps/floating overlays."},
+            {"step": 3, "title": "Let the device cool & remove thick cases", "detail": "Avoid gaming while fast-charging; remove insulating cases if warm and pause 5 minutes to prevent thermal throttling."},
+            {"step": 4, "title": f"Clear {app_lbl} cache & check free storage", "detail": f"Open Settings → Apps → {app_lbl} → Storage → Clear cache (do NOT clear data unless account is linked) and keep 15–20 GB free."},
+            {"step": 5, "title": f"Tune graphics in {app_lbl} & update {os_name or 'Android'}", "detail": f"Lower Rendering Quality / Shadow Quality one tier, test 60 FPS, and install pending {app_lbl} and {os_name or 'Android'} updates."},
+        ]
 
     if category == "router":
         return [
@@ -118,8 +178,9 @@ def build_universal_tutorial(
     os_name = "" if raw_os.lower().startswith("verify os") else raw_os
     symptom = (parsed.get("symptom") or "").strip()
     error_code = parsed.get("error_code")
+    app_or_game = (parsed.get("app_or_game") or "").strip()
 
-    ck = normalize_cache_key("utut_v2", f"{exact_model}|{symptom}|{error_code or ''}|{intel.get('has_verified_internal_guide')}")
+    ck = normalize_cache_key("utut_v3", f"{exact_model}|{app_or_game}|{category}|{os_name}|{symptom}|{error_code or ''}|{intel.get('has_verified_internal_guide')}")
     cached = cache_get(ck)
     if cached is not None:
         return cached
@@ -139,22 +200,32 @@ def build_universal_tutorial(
         symptom=symptom,
         error_code=error_code,
         has_internal_guide=bool(intel.get("has_verified_internal_guide")),
+        app_or_game=app_or_game,
     )
 
-    intro = f"**{exact_model}**"
-    if error_code:
-        intro += f" — Error **`{error_code}`**"
-    if symptom and not error_code:
-        intro += f" — {symptom}"
-    os_note = f" ({os_name})" if os_name else ""
-    intro += (
-        f"\n\nTailored safe diagnostic walkthrough{os_note}. "
-        "Verified external facts are separated below from model/OS-tailored safe checks — "
-        "no internal voltages, pinouts, screw sizes, battery part codes, or unverified service codes are assumed."
-    )
+    if app_or_game:
+        os_note = f" ({os_name})" if os_name else ""
+        intro = (
+            f"**{app_or_game}** on **{exact_model}** — {symptom or 'performance issue'}\n\n"
+            f"Platform-tailored safe diagnostic walkthrough{os_note} — no hardware disassembly assumed."
+        )
+        title = f"{app_or_game} on {exact_model}"
+    else:
+        intro = f"**{exact_model}**"
+        if error_code:
+            intro += f" — Error **`{error_code}`**"
+        if symptom and not error_code:
+            intro += f" — {symptom}"
+        os_note = f" ({os_name})" if os_name else ""
+        intro += (
+            f"\n\nTailored safe diagnostic walkthrough{os_note}. "
+            "Verified external facts are separated below from model/OS-tailored safe checks — "
+            "no internal voltages, pinouts, screw sizes, battery part codes, or unverified service codes are assumed."
+        )
+        title = f"{exact_model} — {error_code or symptom or 'Diagnostic Walkthrough'}"
 
     result = {
-        "title": f"{exact_model} — {error_code or symptom or 'Diagnostic Walkthrough'}",
+        "title": title,
         "intro": intro,
         "verified_facts": verified_facts,
         "steps": steps,

@@ -225,9 +225,10 @@ def build_oem_deep_links(
     query: str = "",
     category: str = "",
     is_pure_software: bool = False,
+    os_or_platform: str = "",
 ) -> List[Dict[str, str]]:
     clean_model = join_brand_query(brand, query)
-    hay = f"{brand} {query} {category}".lower()
+    hay = f"{brand} {query} {category} {os_or_platform}".lower()
     links: List[Dict[str, str]] = []
     seen: set[str] = set()
 
@@ -236,8 +237,19 @@ def build_oem_deep_links(
             seen.add(url)
             links.append({"label": label, "url": url})
 
+    is_apple = any(x in hay for x in ("apple", "iphone", "ipad", "ipados", "macbook", "macos", "ios"))
+    is_windows = any(x in hay for x in ("windows", "microsoft", "directx", "0x8007", "0x887a", "van-", "van ", "bsod", "vcruntime", "nvlddmkm", "amdkmdag"))
+
     if is_pure_software or category in ("software", "gaming"):
-        _add("Microsoft Learn Error Docs", MS_LEARN_URL)
+        if is_apple:
+            _add("Apple Official Support", "https://support.apple.com/")
+        elif is_windows:
+            _add("Microsoft Learn Error Docs", MS_LEARN_URL)
+        elif brand:
+            _add(
+                f"{brand} Official Support" if brand.lower() in OEM_PORTALS else "Official Manufacturer Support",
+                resolve_oem_url(brand, query),
+            )
         return links
 
     if clean_model:
@@ -247,10 +259,12 @@ def build_oem_deep_links(
     for key, items in OEM_DEEP_LINKS.items():
         if (
             key in hay
-            or (key == "apple" and any(x in hay for x in ("iphone", "ipad", "macbook")))
+            or (key == "apple" and is_apple)
             or (key == "dell" and "alienware" in hay)
             or (key == "zte" and "nubia" in hay)
         ):
+            if key in ("windows", "microsoft") and not is_windows:
+                continue
             for it in items:
                 _add(it["label"], it["url"])
 

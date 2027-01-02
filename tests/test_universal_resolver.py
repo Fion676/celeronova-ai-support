@@ -211,6 +211,55 @@ class TestUniversalOpenWorld(unittest.TestCase):
             self.assertEqual(r_neg.get("status"), "clarify")
             self.assertIn("which device or brand", (r_neg.get("answer_intro") or "").lower())
 
+    def test_cross_platform_gaming_and_oem_links(self):
+        import app as app_mod
+
+        # 1. Windows laptop (ASUS TUF)
+        p_tuf = parse_device_query("Honkai Star Rail is lagging on my ASUS TUF laptop")
+        self.assertEqual(p_tuf.device_category, "laptop")
+        self.assertIn("Windows", p_tuf.os_or_platform)
+        ut_tuf = build_universal_tutorial(p_tuf.to_dict(), {"specs": {}, "guides": [], "has_verified_internal_guide": False})
+        txt_tuf = " ".join(s["title"] + " " + s["detail"] for s in ut_tuf["steps"]).lower()
+        self.assertIn("dgpu", txt_tuf)
+        self.assertIn("gpu driver", txt_tuf)
+        self.assertNotIn("game booster", txt_tuf)
+
+        # 2. iPad Air (iPadOS) — must NOT hit GT.1 or Microsoft Learn
+        p_ipad = parse_device_query("Honkai Star Rail is lagging on my iPad Air")
+        self.assertEqual(p_ipad.device_category, "tablet")
+        self.assertEqual(p_ipad.os_or_platform, "iPadOS")
+        ipad_links = spec_adapters.build_oem_deep_links(brand=p_ipad.brand, query=p_ipad.exact_model, category=p_ipad.device_category, is_pure_software=True, os_or_platform=p_ipad.os_or_platform)
+        self.assertTrue(any("support.apple.com" in l["url"] for l in ipad_links))
+        self.assertFalse(any("microsoft.com" in l["url"] for l in ipad_links))
+        with patch.object(app_mod, "resolve_device_intel", return_value=None):
+            r_ipad = app_mod.chat(app_mod.ChatRequest(query="Honkai Star Rail is lagging on my iPad Air", audience="user"))
+        self.assertEqual(r_ipad.get("mode"), "universal_tailored")
+        txt_ipad = " ".join(s["title"] + " " + s["detail"] for s in r_ipad["steps"]).lower()
+        self.assertIn("low power mode", txt_ipad)
+        self.assertNotIn("windows", txt_ipad)
+        self.assertNotIn("game booster", txt_ipad)
+        self.assertNotIn("gt.1", (r_ipad.get("answer_intro") or "").lower())
+
+        # 3. Generic Windows 11 PC — category="pc", os="Windows 11"
+        p_pc = parse_device_query("Honkai Star Rail is lagging on my Windows 11 PC")
+        self.assertEqual(p_pc.device_category, "pc")
+        self.assertEqual(p_pc.os_or_platform, "Windows 11")
+        pc_links = spec_adapters.build_oem_deep_links(brand=p_pc.brand, query=p_pc.exact_model, category=p_pc.device_category, is_pure_software=True, os_or_platform=p_pc.os_or_platform)
+        self.assertTrue(any("learn.microsoft.com" in l["url"] for l in pc_links))
+        ut_pc = build_universal_tutorial(p_pc.to_dict(), {"specs": {}, "guides": [], "has_verified_internal_guide": False})
+        txt_pc = " ".join(s["title"] + " " + s["detail"] for s in ut_pc["steps"]).lower()
+        self.assertIn("dgpu", txt_pc)
+        self.assertIn("render scale", txt_pc)
+        self.assertNotIn("game booster", txt_pc)
+
+        # 4. macOS check
+        p_mac = parse_device_query("Honkai Star Rail is lagging on my MacBook Pro")
+        self.assertEqual(p_mac.os_or_platform, "macOS")
+        ut_mac = build_universal_tutorial(p_mac.to_dict(), {"specs": {}, "guides": [], "has_verified_internal_guide": False})
+        txt_mac = " ".join(s["title"] + " " + s["detail"] for s in ut_mac["steps"]).lower()
+        self.assertIn("activity monitor", txt_mac)
+        self.assertNotIn("game booster", txt_mac)
+
 
 if __name__ == "__main__":
     unittest.main()

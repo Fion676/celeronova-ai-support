@@ -232,6 +232,7 @@ SYMPTOM_STRIP_RE = re.compile(
     r"error\s*(?:code)?\s*[a-z0-9_-]+|code\s+[a-z0-9_-]+|"
     r"black\s+screen|green\s+line|blue\s+screen|no\s+signal|no\s+power|no\s+sound|no\s+internet|"
     r"slow\s+charging|fast\s+drain|battery\s+drain|overheating|stuck\s+(?:on|at)\b.*|"
+    r"lag(?:ging|s)?|stutter(?:ing|s)?|crash(?:ing|es)?|freez(?:ing|es)?|fps\s+drops?|low\s+fps|slow|"
     r"issue|issues|problem|problems|error|fix|broken|dead|help|pls|please|tutorial|guide"
     r")\b.*$",
     re.IGNORECASE,
@@ -248,7 +249,8 @@ CATEGORY_RULES: List[Tuple[str, str]] = [
     ("washer", r"\b(washing\s+machine|washer|ecobubble|front[\s-]?load|top[\s-]?load|dryer)\b"),
     ("appliance", r"\b(fridge|refrigerator|dishwasher|microwave|air\s+conditioner|\bac\b|purifier|heater|oven|kettle|vacuum|roomba)\b"),
     ("tablet", r"\b(ipad|tablet|galaxy\s+tab|tab\s+s\d|tab\s+a\d|surface\s+pro|matepad|xiaomi\s+pad|lenovo\s+tab)\b"),
-    ("laptop", r"\b(laptop|notebook|macbook|chromebook|thinkpad|legion|loq|ideapad|yoga|tuf|rog|zenbook|vivobook|xps|inspiron|latitude|alienware|predator|nitro|aspire|katana|stealth|pavilion|omen|victus|envy|elitebook|desktop|\bpc\b|rtx|gtx|radeon|ryzen|core\s*i\d)\b"),
+    ("pc", r"\b(windows\s+(?:10|11)\s+pc|desktop(?:\s+pc)?|gaming\s+pc|custom\s+pc|tower\s+pc|workstation|\brtx\s*\d{3,4}(?:\s*ti|\s*super)?\s*(?:pc|desktop)?\b|\bgtx\s*\d{3,4}\s*(?:pc|desktop)?\b|\bpc\b)\b"),
+    ("laptop", r"\b(laptop|notebook|macbook|chromebook|thinkpad|legion|loq|ideapad|yoga|tuf|rog|zenbook|vivobook|xps|inspiron|latitude|alienware|predator|nitro|aspire|katana|stealth|pavilion|omen|victus|envy|elitebook|ryzen|core\s*i\d)\b"),
     ("phone", r"\b(phone|smartphone|iphone|galaxy\s+[smazf]|redmi|poco|xiaomi|oppo|find\s*x|reno|oneplus|vivo|iqoo|realme|pixel|nothing|fairphone|redmagic|nubia|zte|axon|blade|tecno|infinix|motorola|moto|edge\s+\d|honor|huawei|pura|mate\s+\d|nokia|blackberry|xperia|pixel)\b"),
 ]
 
@@ -338,23 +340,49 @@ def _infer_category(text: str, is_pure_software: bool, has_model: bool) -> str:
 
 def _infer_brand_and_os(model_text: str, category: str) -> Tuple[str, str]:
     low = (model_text or "").lower()
+    if "ipad" in low:
+        return "Apple", "iPadOS"
+    if "macbook" in low or re.search(r"\b(imac|mac\s+mini|mac\s+studio|mac\s+pro)\b", low):
+        return "Apple", "macOS"
+    if "iphone" in low:
+        return "Apple", "iOS"
+    if "surface pro" in low or re.search(r"\bsurface\s+(go|book|laptop)\b", low):
+        return "Microsoft", "Windows 11"
+    if category == "pc" and not any(k in low for k in ("dell", "hp", "lenovo", "asus", "acer", "msi", "alienware", "apple")):
+        if "windows 11" in low:
+            return "Microsoft", "Windows 11"
+        if "windows 10" in low:
+            return "Microsoft", "Windows 10"
+        if re.search(r"\b(rtx|gtx)\b", low):
+            return "NVIDIA", "Windows 10/11"
+        if "amd" in low or "radeon" in low or "ryzen" in low:
+            return "AMD", "Windows 10/11"
+        return "PC", "Windows 10/11"
     for key, (canon, os_name) in BRAND_CANON.items():
         if re.search(rf"\b{re.escape(key)}\b", low):
             if category == "printer" and key in ("hp", "canon", "epson", "brother"):
                 return canon, f"{canon} Printer Firmware"
             if category == "router":
                 return canon, f"{canon} Router Firmware (WebUI)"
-            if category == "laptop" and key == "asus":
+            if category in ("laptop", "pc") and key == "asus":
                 return "ASUS", "Windows 11"
+            if category == "tablet" and key == "samsung":
+                return "Samsung", "One UI (Android)"
+            if category in ("laptop", "pc"):
+                if "windows 11" in low:
+                    return canon, "Windows 11"
+                if "windows 10" in low:
+                    return canon, "Windows 10"
             return canon, os_name
     # Open-world fallback: take leading capitalized/alphanumeric token as brand!
     toks = (model_text or "").split()
     if toks and re.match(r"^[A-Za-z][A-Za-z0-9-]{1,18}$", toks[0]):
         inferred = toks[0] if toks[0].isupper() or "-" in toks[0] else toks[0].title()
         default_os = {
-            "phone": "Android / Mobile OS",
-            "tablet": "Android / Tablet OS",
-            "laptop": "Windows / Linux / macOS",
+            "phone": "Android",
+            "tablet": "Android",
+            "pc": "Windows 10/11",
+            "laptop": "Windows 10/11",
             "router": "Router Firmware (WebUI)",
             "printer": "Printer Firmware",
             "console": "Console OS",
@@ -446,7 +474,7 @@ def parse_device_query(query: str, custom_device: str = "") -> ParsedDevice:
         raw_dev = normalize_typos(m_app.group("dev").strip(" ,.-:?!"))
         raw_dev_low = raw_dev.lower()
         has_known_app = raw_app.lower().strip() in APP_GAME_CANON or any(k in raw_app.lower() for k in APP_GAME_CANON) or bool(re.search(r"\b(game|app)\b", norm[: m_app.start("dev")], re.IGNORECASE))
-        has_hw_hint = any(k in raw_dev_low for k in BRAND_CANON) or bool(re.search(r"\b(galaxy|iphone|ipad|macbook|pixel|laptop|phone|pc|tablet|switch|ps\d|xbox)\b", raw_dev_low))
+        has_hw_hint = any(k in raw_dev_low for k in BRAND_CANON) or bool(re.search(r"\b(galaxy|iphone|ipad|macbook|pixel|laptop|phone|pc|desktop|workstation|surface|rtx|gtx|tablet|switch|ps\d|xbox)\b", raw_dev_low))
         if has_known_app and has_hw_hint:
             app_or_game = _canon_app_name(raw_app)
             extracted_dev_from_app = clean_device_label(raw_dev)

@@ -423,27 +423,29 @@ def _attach_audience(
     if parsed.app_or_game:
         resp["app_or_game"] = parsed.app_or_game
 
-    # Fall through directly to universal/app-on-device tutorial when exact_model or brand is valid
-    # and legacy RAG returned missing_device/boilerplate/empty steps (never strand user on NEED MORE DETAIL!)
+    # Route directly to universal_tutorial.py when:
+    # - app_or_game is present (prevents GT.1 mismatch on tablets like iPad Air!), OR
+    # - legacy RAG returned missing_device/boilerplate/empty steps, OR
+    # - specialized open-world hardware category (router/printer/console/camera/wearable/5B00)
     needs_fallback = bool(
         has_valid_dev
         and not parsed.is_pure_software
         and (
-            _is_generic_boilerplate(resp)
+            bool(parsed.app_or_game and not is_physical_symptom(parsed.symptom))
+            or _is_generic_boilerplate(resp)
             or not (resp.get("steps") or [])
             or parsed.device_category in ("router", "printer", "console", "camera", "wearable")
             or (parsed.error_code or "").upper() == "5B00"
         )
     )
-    utut = None
-    if needs_fallback:
-        if parsed.app_or_game:
-            utut = _build_app_on_device_tutorial(parsed)
-        elif parsed.exact_model or parsed.brand:
-            utut = build_universal_tutorial(
-                {**parsed.to_dict(), "exact_model": parsed.exact_model or parsed.brand},
-                intel or {},
-            )
+    utut = (
+        build_universal_tutorial(
+            {**parsed.to_dict(), "exact_model": parsed.exact_model or parsed.brand},
+            intel or {},
+        )
+        if needs_fallback and (parsed.exact_model or parsed.brand)
+        else None
+    )
     if utut:
         resp["answer_intro"] = utut["intro"]
         resp["steps"] = utut["steps"]
