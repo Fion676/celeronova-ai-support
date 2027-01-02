@@ -275,12 +275,68 @@ def _is_generic_boilerplate(resp: dict) -> bool:
     )
 
 
+_STOP_DEVICE_TOKENS = {
+    "it", "this", "that", "they", "them", "he", "she", "we", "device",
+    "phone", "laptop", "pc", "computer", "machine", "thing", "screen",
+    "battery", "app", "game", "system",
+}
+
+
+def _sanitize_parsed(parsed):
+    if parsed.exact_model and parsed.exact_model.strip().lower() in _STOP_DEVICE_TOKENS:
+        parsed.exact_model = ""
+    if parsed.brand and parsed.brand.strip().lower() in _STOP_DEVICE_TOKENS:
+        parsed.brand = ""
+    return parsed
+
+
+def _build_app_on_device_tutorial(parsed) -> dict:
+    model = clean_device_label(parsed.exact_model or parsed.brand or "your device")
+    app_name = parsed.app_or_game or "the app/game"
+    os_name = (parsed.os_or_platform or "").strip()
+    os_note = f" ({os_name})" if os_name and not os_name.lower().startswith("verify os") else ""
+    sym = parsed.symptom or "performance issue"
+    is_ios = "ios" in os_name.lower() or "iphone" in model.lower()
+    is_oneui = "one ui" in os_name.lower() or "samsung" in model.lower()
+    is_lag = any(k in sym.lower() for k in ("lag", "fps", "stutter", "slow", "choppy"))
+    if is_lag:
+        cache_step = (
+            f"Settings → General → iPhone Storage → {app_name} → Offload App (reinstall keeps save data)"
+            if is_ios
+            else f"Settings → Apps → {app_name} → Storage → Clear cache (do NOT tap Clear data unless account is linked)"
+        )
+        perf_step = (
+            f"On {model} ({os_name or 'One UI'}), open Game Booster / Performance Profile and turn off Power saving mode (also disable Game Optimization throttling or Priority Mode restrictions during play)."
+            if is_oneui
+            else f"Disable Battery Saver / Low Power Mode on {model}{os_note}, close background apps, and turn off screen recording or overlays."
+        )
+        steps = [
+            {"step": 1, "title": f"Restart {model} & check thermals", "detail": f"Close {app_name}, restart {model}, remove thick gaming cases if warm, and wait 5 minutes to cool before relaunching — thermal throttling is the #1 cause of sudden FPS drops on flagship phones."},
+            {"step": 2, "title": f"Lower in-game graphics & check FPS cap in {app_name}", "detail": f"Inside {app_name} Settings → Graphics, drop Rendering Quality / Shadow Quality one tier and test 60 FPS (or Medium) instead of max settings to stabilize frame pacing."},
+            {"step": 3, "title": f"Disable Battery Saver & check game mode{os_note}", "detail": perf_step},
+            {"step": 4, "title": f"Clear {app_name} cache & free storage", "detail": f"Open {cache_step}, and keep at least 15–20 GB of free internal storage for shader compilation and streaming assets."},
+            {"step": 5, "title": "Update game, GPU drivers/OS & verify network ping", "detail": f"Install pending {app_name} and {os_name or 'OS'} updates, and test on 5 GHz Wi-Fi vs mobile data to separate network ping spikes from GPU frame drops."},
+        ]
+    else:
+        steps = [
+            {"step": 1, "title": f"Force-close & restart {model}", "detail": f"Force-stop {app_name}, restart {model}{os_note}, and reopen the app."},
+            {"step": 2, "title": f"Clear {app_name} cache", "detail": f"Clear cached files for {app_name} in Settings (keep account linked before ever clearing app data)."},
+            {"step": 3, "title": f"Update {app_name} & {os_name or 'OS'}", "detail": f"Install the latest {app_name} patch and any pending {os_name or 'system'} updates."},
+            {"step": 4, "title": "Check storage & official support", "detail": f"Verify free storage (10–20 GB recommended) and check official {parsed.brand or 'manufacturer'} / game support if the issue persists."},
+        ]
+    return {
+        "intro": f"**{app_name}** on **{model}** — {sym}\n\nTailored software & performance walkthrough{os_note} — no hardware disassembly or USB-C checks needed.",
+        "steps": steps,
+    }
+
+
 def _attach_audience(
     resp: dict,
     audience: str,
     custom_device: Optional[str],
     category_id: Optional[str] = None,
     query_text: str = "",
+    pre_parsed=None,
 ) -> dict:
     aud = "technician" if str(audience or "").lower() == "technician" else "user"
     resp["audience"] = aud
@@ -331,9 +387,10 @@ def _attach_audience(
         }
         return resp
 
-    parsed = parse_device_query(query=query_text or raw_dev, custom_device=custom_device or "")
+    parsed = _sanitize_parsed(pre_parsed or parse_device_query(query=query_text or raw_dev, custom_device=custom_device or ""))
+    has_valid_dev = bool(parsed.exact_model or parsed.brand)
     # Single source of truth for display_device_name everywhere
-    display_dev = clean_device_label(parsed.exact_model or parsed.brand or raw_dev)
+    display_dev = clean_device_label(parsed.exact_model or parsed.brand or raw_dev) if has_valid_dev or raw_dev else ""
     if display_dev:
         prev_rag_dev = str(resp.get("device_name") or "").strip()
         resp["device_name"] = display_dev
@@ -354,7 +411,7 @@ def _attach_audience(
         brand=parsed.brand,
         category=cat,
         parsed=parsed,
-    )
+    ) if (has_valid_dev or parsed.is_pure_software) else None
 
     is_sw_sym = bool(
         parsed.is_pure_software
@@ -366,19 +423,27 @@ def _attach_audience(
     if parsed.app_or_game:
         resp["app_or_game"] = parsed.app_or_game
 
-    # Upgrade generic boilerplate to grounded model/OS-tailored walkthrough
-    needs_universal = bool(
-        intel
-        and parsed.exact_model
+    # Fall through directly to universal/app-on-device tutorial when exact_model or brand is valid
+    # and legacy RAG returned missing_device/boilerplate/empty steps (never strand user on NEED MORE DETAIL!)
+    needs_fallback = bool(
+        has_valid_dev
         and not parsed.is_pure_software
-        and not parsed.app_or_game
         and (
             _is_generic_boilerplate(resp)
+            or not (resp.get("steps") or [])
             or parsed.device_category in ("router", "printer", "console", "camera", "wearable")
             or (parsed.error_code or "").upper() == "5B00"
         )
     )
-    utut = build_universal_tutorial(parsed.to_dict(), intel) if needs_universal else None
+    utut = None
+    if needs_fallback:
+        if parsed.app_or_game:
+            utut = _build_app_on_device_tutorial(parsed)
+        elif parsed.exact_model or parsed.brand:
+            utut = build_universal_tutorial(
+                {**parsed.to_dict(), "exact_model": parsed.exact_model or parsed.brand},
+                intel or {},
+            )
     if utut:
         resp["answer_intro"] = utut["intro"]
         resp["steps"] = utut["steps"]
@@ -386,7 +451,13 @@ def _attach_audience(
         if resp.get("status") in ("clarify", "fallback", "missing_device", None):
             resp["status"] = "ok"
         resp["detected_error_code"] = parsed.error_code or resp.get("detected_error_code")
-        intel["verified_facts"] = utut.get("verified_facts") or []
+        if session_obj is not None:
+            session_obj.device_name = display_dev or session_obj.device_name
+            session_obj.active_steps = [s["detail"] if isinstance(s, dict) else str(s) for s in utut["steps"]]
+            session_obj.active_title = f"{parsed.app_or_game or display_dev} — {parsed.symptom or 'Troubleshooting'}"
+            session_obj.step_cursor = 0
+        if intel is not None and "verified_facts" in utut:
+            intel["verified_facts"] = utut.get("verified_facts") or []
     elif intel:
         # Keep summary cleanly in ONE place (verified_facts only — compliance_ui.js won't duplicate it)
         vf = []
@@ -434,14 +505,19 @@ def chat(req: ChatRequest):
         sid = req.session_id or engine.get_or_create_session(None).session_id
         return translate_response(build_escalation_response(en_pre, sid, phase="pre_check"), lang_ctx)
 
+    q_en = lang_ctx["english_query"] or req.query
+    parsed_pre = None if (not req.custom_device and is_followup_query(q_en)) else _sanitize_parsed(
+        parse_device_query(query=q_en, custom_device=req.custom_device or "")
+    )
     resp = engine.answer(
-        lang_ctx["english_query"],
+        q_en,
         selected_model=req.model_id or None,
         selected_category=req.category_id or None,
         custom_device=req.custom_device or None,
         session_id=req.session_id or None,
         ocr_info=req.ocr_info,
         target_language_name=lang_ctx["target_info"]["label"],
+        parsed_device=parsed_pre.to_dict() if parsed_pre else None,
     )
     post = check_safety_hazard(_response_text_for_postcheck(resp))
     if not post.allowed:
@@ -454,7 +530,8 @@ def chat(req: ChatRequest):
         req.audience or "user",
         req.custom_device,
         req.category_id,
-        query_text=lang_ctx["english_query"] or req.query,
+        query_text=q_en,
+        pre_parsed=parsed_pre,
     )
     return translate_response(resp, lang_ctx)
 

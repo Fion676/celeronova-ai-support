@@ -187,6 +187,30 @@ class TestUniversalOpenWorld(unittest.TestCase):
         self.assertTrue(trunc.endswith("."))
         self.assertNotIn("featuring alternative v", trunc)
 
+    def test_s26_ultra_nubia_z70_and_missing_device_guard(self):
+        import app as app_mod
+
+        with patch.object(app_mod, "resolve_device_intel", return_value=None):
+            r_s26 = app_mod.chat(app_mod.ChatRequest(query="My honkai star rail is lagging in my Samsung s26 ultra", audience="user"))
+            self.assertNotEqual(r_s26.get("mode"), "missing_device")
+            self.assertNotEqual(r_s26.get("status"), "clarify")
+            self.assertNotIn("which device or brand", (r_s26.get("answer_intro") or "").lower())
+            self.assertEqual(r_s26.get("device_name"), "Samsung Galaxy S26 Ultra")
+            self.assertEqual(r_s26.get("app_or_game"), "Honkai: Star Rail")
+            self.assertGreaterEqual(len(r_s26.get("steps") or []), 3)
+
+            r_zte = app_mod.chat(app_mod.ChatRequest(query="ZTE Nubia Z70 Ultra overheating", audience="user"))
+            self.assertNotEqual(r_zte.get("mode"), "missing_device")
+            self.assertNotEqual(r_zte.get("status"), "clarify")
+            self.assertNotIn("which device or brand", (r_zte.get("answer_intro") or "").lower())
+            self.assertEqual(r_zte.get("device_name"), "ZTE Nubia Z70 Ultra")
+            self.assertGreaterEqual(len(r_zte.get("steps") or []), 3)
+
+            r_neg = app_mod.chat(app_mod.ChatRequest(query="it is lagging", audience="user"))
+            self.assertEqual(r_neg.get("mode"), "missing_device")
+            self.assertEqual(r_neg.get("status"), "clarify")
+            self.assertIn("which device or brand", (r_neg.get("answer_intro") or "").lower())
+
 
 if __name__ == "__main__":
     unittest.main()

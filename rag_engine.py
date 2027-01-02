@@ -1691,6 +1691,7 @@ class CeleronovaRAGEngine:
         image_mime: Optional[str] = None,
         ocr_info: Optional[Dict[str, Any]] = None,
         target_language_name: Optional[str] = None,
+        parsed_device: Optional[Dict[str, Any]] = None,
     ) -> Dict[str, Any]:
         t0 = time.perf_counter()
         query_clean = (query or "").strip()
@@ -1824,8 +1825,20 @@ class CeleronovaRAGEngine:
                 },
             }
 
-        # 5. If neither device, brand, nor error code is given yet -> ask which device (remembering issue!)
-        if not dev["model_id"] and not brands and not err_code:
+        # 5. If neither device, brand, error code, nor parsed_device is given yet -> ask which device (remembering issue!)
+        _stop_devs = {"it", "this", "that", "they", "them", "he", "she", "we", "device", "phone", "laptop", "pc", "computer", "machine", "thing", "screen", "battery", "app", "game"}
+        p_model = str((parsed_device or {}).get("exact_model") or "").strip()
+        p_brand = str((parsed_device or {}).get("brand") or "").strip()
+        p_cat = str((parsed_device or {}).get("device_category") or "").strip().lower()
+        p_valid_model = p_model if p_model.lower() not in _stop_devs else ""
+        p_valid_brand = p_brand if p_brand.lower() not in _stop_devs else ""
+        has_parsed_device = bool(p_valid_model or p_valid_brand or p_cat in ("software", "gaming"))
+        if has_parsed_device and not dev["model_id"] and not brands:
+            device_label = p_valid_model or p_valid_brand or device_label
+            if p_cat in ("phone", "tablet", "laptop", "appliance", "tv", "audio", "gaming", "software"):
+                dev["category_id"] = p_cat
+
+        if not dev["model_id"] and not brands and not err_code and not has_parsed_device:
             session.pending_query = query_clean
             session.history.append({"role": "user", "text": query_clean})
             session.history.append({"role": "assistant", "text": "Asked which device/brand."})
