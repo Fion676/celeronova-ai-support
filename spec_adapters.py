@@ -294,7 +294,24 @@ def _http_get_json(url: str, headers: Optional[Dict[str, str]] = None, timeout_s
         return json.loads(resp.read().decode("utf-8"))
 
 
-def _is_relevant_wiki_hit(title: str, description: str, extract: str, brand: str, model_query: str) -> bool:
+def _normalize_wiki_tokens(text: str) -> List[str]:
+    cleaned = re.sub(r"[()\[\]{},.:;/_-]+", " ", (text or "").lower())
+    return [t for t in re.findall(r"[a-z0-9]{2,}", cleaned) if len(t) >= 2]
+
+
+def _normalize_wiki_phrase(text: str) -> str:
+    return " ".join(_normalize_wiki_tokens(text))
+
+
+def _is_relevant_wiki_hit(
+    title: str,
+    description: str,
+    extract: str,
+    brand: str,
+    model_query: str,
+    wikibase_item: str = "",
+    timeout_s: float = DEFAULT_TIMEOUT_S,
+) -> bool:
     """Safeguard #1: reject disambiguation pages, people, places, shows, or unrelated hits."""
     if not title:
         return False
@@ -302,11 +319,12 @@ def _is_relevant_wiki_hit(title: str, description: str, extract: str, brand: str
     if DISQUALIFY_WIKI_RE.search(f"{title} {description or ''}"):
         return False
     has_tech = bool(TECH_RELEVANCE_RE.search(combined))
-    title_low = title.lower()
+    title_norm = _normalize_wiki_phrase(title)
+    title_toks = set(_normalize_wiki_tokens(title))
     brand_low = (brand or "").lower().strip()
-    brand_match = bool(brand_low and brand_low in title_low)
-    model_toks = [t.lower() for t in re.findall(r"[a-zA-Z0-9]{2,}", model_query or "") if len(t) >= 2]
-    overlap = sum(1 for t in model_toks if t in title_low)
+    brand_match = bool(brand_low and brand_low in title_norm)
+    model_toks = _normalize_wiki_tokens(model_query)
+    overlap = sum(1 for t in model_toks if t in title_toks or t in title_norm)
     # Require BOTH tech context (or exact multi-token brand+model match) AND some query overlap
     if not has_tech and not (brand_match and overlap >= 2):
         return False
@@ -466,8 +484,10 @@ class WikimediaAdapter(SpecSourceAdapter):
             snippet = re.sub(r"<[^>]+>", "", str(hit.get("snippet") or "")).strip()
             if not title or DISQUALIFY_WIKI_RE.search(f"{title} {snippet}"):
                 continue
-            model_toks = [t.lower() for t in re.findall(r"[a-zA-Z0-9]{2,}", term or "") if len(t) >= 2]
-            if model_toks and not any(t in title.lower() for t in model_toks) and not (brand and brand.lower() in title.lower()):
+            title_norm = _normalize_wiki_phrase(title)
+            title_toks = set(_normalize_wiki_tokens(title))
+            model_toks = _normalize_wiki_tokens(term)
+            if model_toks and not any(t in title_toks or t in title_norm for t in model_toks) and not (brand and brand.lower() in title_norm):
                 continue
             wp_title = urllib.parse.quote(title.replace(" ", "_"), safe="_()")
             wp = _http_get_json(f"https://en.wikipedia.org/api/rest_v1/page/summary/{wp_title}", timeout_s=self.timeout_s)
@@ -521,7 +541,7 @@ class WikimediaAdapter(SpecSourceAdapter):
         clean = query.strip()
         if not clean:
             return None
-        ck = normalize_cache_key("wikimedia_v2", f"{clean}|{model_family}")
+        ck = normalize_cache_key("wikimedia_v3", f"{clean}|{model_family}")
         cached = cache_get(ck)
         if cached is not None:
             return VerifiedRecord(**cached) if cached else None

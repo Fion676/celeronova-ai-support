@@ -56,13 +56,16 @@ FOLLOWUP_EXACT_RE = re.compile(
     r"that\s+(?:didn'?t|did\s+not)\s+(?:work|help)|"
     r"that\s+fixed\s+it!?|fixed\s+it!?|it\s+worked!?|thanks?|thank\s+you|"
     r"yes|no|yeah|nope|yep|ok|okay|sure|continue|go\s+on|more|what\s+next|now\s+what|"
-    r"explain\s+step\s+\d+(?:\s+simply)?|"
+    r"explain\s+step(?:\s+\d+)?(?:\s+simply)?|"
+    r"how\s+can\s+i\s+prevent\s+(?:this|it)(?:\s+next\s+time|\s+from\s+happening(?:\s+again)?)?\??|"
+    r"how\s+to\s+prevent\s+(?:this|it)(?:\s+next\s+time)?\??|"
     r"what\s+tools\s+do\s+i\s+need\??|"
     r"how\s+long\s+will\s+(?:this|it)\s+take\??|"
-    r"how\s+do\s+i\s+know\s+it'?s\s+fixed\??|"
+    r"how\s+do\s+i\s+know\s+(?:if\s+)?it'?s\s+fixed\??|"
     r"will\s+i\s+lose\s+(?:my\s+)?data\??|"
     r"should\s+i\s+take\s+it\s+to\s+a\s+technician\??|"
-    r"how\s+much\s+does\s+repair\s+cost\??"
+    r"how\s+much\s+does\s+repair\s+cost\??|"
+    r"how\s+do\s+i\s+back\s*up\s+(?:my\s+)?files(?:\s+before\s+taking\s+it\s+in)?\??"
     r")[\s.!?]*$",
     re.IGNORECASE,
 )
@@ -127,12 +130,26 @@ PHYSICAL_SYMPTOM_RE = re.compile(
     re.IGNORECASE,
 )
 
+_META_FOLLOWUP_RE = re.compile(
+    r"(?:how\s+can\s+i\s+prevent\s+this\s+next\s+time|"
+    r"what\s+tools\s+do\s+i\s+need|"
+    r"how\s+long\s+will\s+(?:this|it)\s+take|"
+    r"how\s+do\s+i\s+know\s+(?:if\s+)?it'?s\s+fixed|"
+    r"explain\s+step\b|"
+    r"should\s+i\s+take\s+it\s+to\s+a\s+technician|"
+    r"that\s+fixed\s+it)",
+    re.IGNORECASE,
+)
+
+
 def is_followup_query(query: str) -> bool:
     """Detect conversational follow-ups BEFORE parsing or calling live adapters."""
     q = " ".join((query or "").strip().split())
     if not q:
         return True
     if FOLLOWUP_EXACT_RE.match(q):
+        return True
+    if _META_FOLLOWUP_RE.search(q):
         return True
     low = q.lower().strip(" .!?—–-")
     # Short follow-ups referencing prior turn without introducing a hardware brand/model
@@ -226,8 +243,9 @@ SYMPTOM_STRIP_RE = re.compile(
     r"\b(?:"
     r"wi-?fi\s+(?:issue|problem|drop\w*|disconnect\w*|not\s+working|missing|keeps?\s+dropping|slow|no\s+internet)|"
     r"red\s+internet\s+light|red\s+light|orange\s+light|blinking\s+light|solid\s+red|"
-    r"not\s+(?:charging|turning\s+on|booting|powering\s+on|working|connecting|draining|printing|cooling|heating|scanning|responding)|"
-    r"won'?t\s+(?:turn\s+on|charge|boot|connect|print|drain|start|pair|update|open|load)|"
+    r"not\s+(?:charging|turning\s+on|booting|powering\s+on|working|connecting|draining|printing|cooling|heating|spinning|scanning|responding)|"
+    r"won'?t\s+(?:turn\s+on|charge|boot|connect|print|drain|spin|start|pair|update|open|load)|"
+    r"pipe\s+leak(?:age|s|ing)?|water\s+leak(?:age|s|ing)?|drain\s+leak(?:age|s|ing)?|hose\s+leak(?:age|s|ing)?|leak(?:age|s|ing)?|vibrat(?:ing|ion|es)|"
     r"keeps?\s+(?:restarting|crashing|freezing|disconnecting|shutting\s+down|overheating)|"
     r"error\s*(?:code)?\s*[a-z0-9_-]+|code\s+[a-z0-9_-]+|"
     r"black\s+screen|green\s+line|blue\s+screen|no\s+signal|no\s+power|no\s+sound|no\s+internet|"
@@ -570,9 +588,21 @@ def parse_device_query(query: str, custom_device: str = "") -> ParsedDevice:
             cand_model = "TP-Link" + cand_model[7:]
 
     # Special crisp casing for common series words & Samsung Galaxy S/A/M/Z models
-    for word, proper in (("galaxy", "Galaxy"), ("note", "Note"), ("pro", "Pro"), ("max", "Max"), ("ultra", "Ultra"), ("plus", "Plus"), ("axon", "Axon"), ("pixma", "PIXMA"), ("archer", "Archer"), ("tuf", "TUF"), ("rog", "ROG")):
+    for word, proper in (
+        ("galaxy", "Galaxy"), ("note", "Note"), ("pro", "Pro"), ("max", "Max"),
+        ("ultra", "Ultra"), ("plus", "Plus"), ("axon", "Axon"), ("pixma", "PIXMA"),
+        ("archer", "Archer"), ("tuf", "TUF"), ("rog", "ROG"),
+        ("washing machine", "Washing Machine"), ("air conditioner", "Air Conditioner"),
+        ("air purifier", "Air Purifier"), ("dishwasher", "Dishwasher"),
+        ("refrigerator", "Refrigerator"), ("microwave", "Microwave"),
+    ):
         cand_model = re.sub(rf"\b{word}\b", proper, cand_model, flags=re.IGNORECASE)
     cand_model = re.sub(r"\b([sazmf])(\d{2})\b", lambda m: m.group(1).upper() + m.group(2), cand_model)
+    cand_model = re.sub(r"\bm(\d{1,2})\b", lambda m: "M" + m.group(1), cand_model, flags=re.IGNORECASE)
+    cand_model = re.sub(r"\br(\d{1,2})\b", lambda m: "R" + m.group(1), cand_model, flags=re.IGNORECASE)
+    cand_model = re.sub(r"\ba(\d{2}[a-z]?)\b", lambda m: "A" + m.group(1).upper(), cand_model, flags=re.IGNORECASE)
+    cand_model = re.sub(r"\bipad\b", "iPad", cand_model, flags=re.IGNORECASE)
+    cand_model = re.sub(r"\biphone\b", "iPhone", cand_model, flags=re.IGNORECASE)
     cand_model = clean_device_label(cand_model)
 
     model_family = _extract_model_family(cand_model, brand) if cand_model else ""

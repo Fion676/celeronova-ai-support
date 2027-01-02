@@ -20,7 +20,7 @@ from typing import Any, Dict, List, Optional
 
 ACCURACY_DISCLAIMER = (
     "Educational reference only — not an official manufacturer service manual or CAD file. "
-    "Hardware revisions, connector pinouts, voltages (120 V vs 230 V AC), and spare-part SKUs vary by "
+    "Hardware revisions, connector pinouts, regional electrical ratings, and spare-part SKUs vary by "
     "region and production batch. Always verify exact model/SKU on the device label and follow OEM "
     "service procedures before ordering parts or opening equipment."
 )
@@ -887,91 +887,88 @@ MODEL_BENCH_NOTES: List[tuple[str, Dict[str, Any]]] = [
         },
     ),
 
-    # --- Washing Machines & Home Appliances ---
+    # --- Washing Machines & Home Appliances (EXTERNAL CHECKS ONLY — no mains/OEM SKU guesses) ---
     (
         r"lg.*wash|wash.*lg|\blg\b",
         {
-            "model_label": "LG Front-Load Direct Drive Washer (filter BOTTOM-LEFT)",
-            "dimensions": "Standard EU/IN ~600 × 850 × 565 mm (verify model nameplate)",
-            "key_parts": "Front-LEFT coin trap & drain pump, Direct Drive BLDC stator + Hall/RPS sensor, inlet solenoids, door lock",
-            "bench_tip": "ALWAYS check voltage rating on the pump sticker before measuring or ordering: 120 VAC (North America) vs 230 VAC (India/EU) have completely different coil resistances!",
+            "model_label": "LG Washing Machine — External Checks Only",
+            "dimensions": "Verify exact model & serial nameplate inside door rim or rear panel",
+            "key_parts": "External water inlet hose & tap, drain hose standpipe, door gasket, accessible front lint/drain trap, OEM Smart Diagnosis / ThinQ code",
+            "bench_tip": "CAUTION — EXTERNAL CHECKS ONLY. Never perform live mains voltage, winding resistance, or internal PCB checks without certified appliance training. Look up exact parts only via the official LG support portal using the full model/serial sticker.",
             "compatible_parts": {
                 "batteries": [
-                    "N/A (AC mains appliance — verify 120 V / 60 Hz vs 230 V / 50 Hz nameplate!).",
+                    "N/A (AC mains appliance — external visual checks only; verify parts via official LG portal).",
                 ],
                 "sockets_boards": [
-                    "Drain Pump Motor (120 VAC NA models): 4681EA2001T (80 W — cross-replaces 4681EA1007G, 4681EA1007D, 4681EA2001D, 4681EA2001N, 4681EA2001U, LP2001T, 2003273, AP5328388). India/EU 230 V models require 230 V pump SKU!",
-                    "Rotor Position / Hall Sensor (LE fix): 6501KW2002A (cross-replaces 1268238, AP4440680; verify clip length — some models need 6501KW2001B!).",
-                    "Front-Load Door Lock reference: EBF61315801 (confirm exact model suffix).",
+                    "No hardcoded OEM part numbers — look up exact regional SKUs using the full model & serial nameplate on LG Official Support.",
                 ],
                 "upgrades_alts": [
-                    "Reuse original volute pump housing when swapping motor-only drain pump cartridges to save cost.",
+                    "Inspect external inlet hose washers, drain hose routing, and front drain trap before escalating.",
                 ],
-                "fault_cause_chain": "OE no drain → clean bottom-LEFT trap → check impeller & hose kink → verify pump coil Ω (open/OL = replace) → check PCB Triac AC output.",
+                "fault_cause_chain": "Error code / leak → turn off water tap & unplug → inspect external hoses, door gasket & lint trap → log code on LG portal → escalate internal/electrical/motor work to certified technician.",
             },
         },
     ),
     (
         r"samsung.*wash|ecobubble|wash.*samsung|addwash",
         {
-            "model_label": "Samsung EcoBubble Front-Load Washer (filter BOTTOM-RIGHT)",
-            "dimensions": "Standard ~600 × 850 × 550 mm (verify model nameplate)",
-            "key_parts": "Front-RIGHT debris filter & pump, Digital Inverter PCB (resin-sealed), NTC thermistor, door interlock, MEMS balance sensor",
-            "bench_tip": "CHECK NAMEPLATE VOLTAGE: NA 120 V pump DC31-00054A measures ~14 Ω winding. India/EU 230 V Askoll-style synchronous pumps typically read ~150–250 Ω!",
+            "model_label": "Samsung Washing Machine — External Checks Only",
+            "dimensions": "Verify exact model & serial nameplate inside door rim or rear panel",
+            "key_parts": "External water inlet hose, drain hose, door gasket, accessible front debris filter cap, official Samsung error code",
+            "bench_tip": "CAUTION — EXTERNAL CHECKS ONLY. Escalate all internal pump, motor, wiring, or PCB diagnostics to a certified technician. Look up regional part codes strictly on the official Samsung portal.",
             "compatible_parts": {
                 "batteries": [
-                    "N/A (AC mains appliance — match 120 V vs 230 V supply & drain-pump watt rating).",
+                    "N/A (AC mains appliance — external visual checks only; verify parts via official Samsung portal).",
                 ],
                 "sockets_boards": [
-                    "Drain Pump (120 VAC NA models): DC31-00054A / AP4202690 (~14 Ω winding verified; inspect impeller shaft for cracked magnet!).",
-                    "India/EU 230 V models: match exact DC31-/DC97- code printed on original pump & EcoBubble housing.",
+                    "No hardcoded OEM part numbers — verify exact regional SKUs by full model/serial sticker on Samsung Official Support.",
                 ],
                 "upgrades_alts": [
-                    "Check harness spade terminals for moisture corrosion before condemning main PCB or pump.",
+                    "Inspect external hose clamps, rubber washers, and debris filter cap before escalating.",
                 ],
-                "fault_cause_chain": "5E/5C no drain → clear bottom-RIGHT filter → check hose & standpipe → measure pump winding (14 Ω 120V / ~150–250 Ω 230V) → test PCB output.",
+                "fault_cause_chain": "Error code / leak → turn off tap & unplug → inspect external hoses, door seal & accessible debris trap → look up code on OEM portal → escalate internal work to certified technician.",
             },
         },
     ),
     (
         r"bosch|siemens",
         {
-            "model_label": "Bosch / Siemens Front-Load / Dishwasher (filter BOTTOM-RIGHT)",
-            "dimensions": "Standard 600 × 848 × 590 mm (verify E-Nr inside door rim!)",
-            "key_parts": "Lower-RIGHT pump cap + emergency hose, AquaStop inlet solenoid, base-pan styrofoam float microswitch",
-            "bench_tip": "Always record the exact E-Nr and FD code laser-etched inside the door rim — Bosch/Siemens parts change mid-generation.",
+            "model_label": "Bosch / Siemens Appliance — External Checks Only",
+            "dimensions": "Verify exact E-Nr and FD nameplate inside door rim",
+            "key_parts": "External supply/drain hoses, door gasket, accessible removable filter trap, official E-Nr error code lookup",
+            "bench_tip": "CAUTION — EXTERNAL CHECKS ONLY. Always record the E-Nr and FD code for official OEM lookup; escalate any internal pump, heater, sealed-system, or electrical fault to a certified technician.",
             "compatible_parts": {
                 "batteries": [
-                    "N/A (AC mains appliance — verify E-Nr label & 230 V/50 Hz vs 120 V/60 Hz).",
+                    "N/A (AC mains appliance — external visual checks only; verify E-Nr label on OEM portal).",
                 ],
                 "sockets_boards": [
-                    "Order exact drain pump, AquaStop hose, or base float switch by E-Nr lookup — do NOT cross-swap visually similar pumps across series.",
+                    "No hardcoded OEM part numbers — look up exact parts strictly by E-Nr on the official Bosch/Siemens support portal.",
                 ],
                 "upgrades_alts": [
-                    "Check impeller radial play before reassembly; worn bushings stall intermittently under hot water load.",
+                    "Inspect external hoses, door seal, and accessible removable filters first.",
                 ],
-                "fault_cause_chain": "E18 / E15 → drain via emergency tube → clear lower-RIGHT pump cap → inspect AquaStop base pan → test pump winding & float switch.",
+                "fault_cause_chain": "Error code → turn off water/power → check external hoses, gasket & removable filter → OEM E-Nr lookup → escalate internal/electrical work to certified technician.",
             },
         },
     ),
     (
         r"whirlpool|ifb|haier|miele|panasonic|godrej|voltas|daikin|blue\s*star|washer|washing\s*machine|dryer|fridge|refrigerator|\bac\b|air\s*cond|microwave|dishwasher|purifier|appliance",
         {
-            "model_label": "Home Appliance (AC / Fridge / Washer / Dishwasher / Microwave)",
+            "model_label": "Home Appliance — External Checks Only",
             "dimensions": "Verify exact model & serial nameplate (inside door rim, side sticker, or rear rating plate)",
-            "key_parts": "AC mains PCB (relay/triac), NTC thermistors, inlet/drain valves or compressor/defrost fan, door interlock, earth chassis bond",
-            "bench_tip": "SAFETY FIRST: Always check 120 V / 60 Hz vs 230 V / 50 Hz rating plate. Never open sealed refrigerant loops (AC/fridge) or microwave HV capacitor/magnetron cavities without certified HV/HVAC training!",
+            "key_parts": "External power cord/outlet, user-removable filters, external hoses & door seals, OEM error code lookup",
+            "bench_tip": "CAUTION — EXTERNAL CHECKS ONLY. Never open sealed refrigerant loops (AC/fridge), microwave HV enclosures, or mains electrical/PCB compartments. Escalate internal work to a certified technician.",
             "compatible_parts": {
                 "batteries": [
-                    "N/A (AC mains appliance — match regional voltage, frequency & thermal-fuse ratings exactly!).",
+                    "N/A (AC mains appliance — external checks only).",
                 ],
                 "sockets_boards": [
-                    "Order pumps, valves, sensors, relays, or PCBs strictly by full nameplate model + serial/E-Nr/service code — visual matches often hide incompatible coil voltages!",
+                    "No hardcoded OEM part numbers — verify parts strictly by exact model + serial nameplate on the official manufacturer support portal.",
                 ],
                 "upgrades_alts": [
-                    "Clean accessible air/lint/drain filters & inspect rubber hoses/gaskets before replacing electronic modules.",
+                    "Clean only user-removable exterior filters & inspect visible hoses/gaskets before calling service.",
                 ],
-                "fault_cause_chain": "Error code → external filter/tap/airflow/breaker check → unplug & discharge → verify thermistor/coil Ω against nameplate voltage → inspect PCB relay/triac.",
+                "fault_cause_chain": "Error code → unplug & shut off water if applicable → inspect external hoses/filters/seals → OEM portal lookup → mandatory certified technician escalation for internal work.",
             },
         },
     ),
@@ -1150,52 +1147,49 @@ CATEGORY_DEFAULTS: Dict[str, Dict[str, Any]] = {
         },
     },
     "appliance": {
-        "subsystem": "AC Mains / Relay-Triac Control PCB / Electromechanical Actuators & Sensors",
+        "subsystem": "CAUTION — EXTERNAL CHECKS ONLY (Unplug, External Hoses/Filters, OEM Error-Code Portal)",
         "probable_faults": [
-            "Stalled drain pump winding, open stator coil, or jammed rotor impeller",
-            "Failed door-interlock switch, NTC thermistor drift, or fouled pressure tube",
-            "Tripped base-pan AquaStop/flood microswitch or burnt heater relay solder joint",
+            "External water supply closed, kinked drain hose, or clogged removable lint/air filter",
+            "Door gasket/latch not seating cleanly or obstructed exterior airflow vents",
+            "Potential internal electrical, PCB, motor, or sealed-system fault (certified technician required)",
         ],
         "measurements": [
-            "UNPLUG MAINS FIRST! Check nameplate voltage (120 V NA vs 230 V IN/EU): 120 V pumps ~12–20 Ω; 230 V synchronous pumps ~150–250 Ω!",
-            "Heater element typically ~20–35 Ω (>1 MΩ to earth); NTC thermistor drops Ω smoothly when warmed.",
-            "Inlet solenoid valve coil resistance: check ~2–5 kΩ (OL = open coil).",
+            "External visual check only — physically unplug appliance and shut off water tap before touching exterior hoses or removable traps.",
+            "Record exact model/serial nameplate and displayed error code for lookup on the official OEM support portal.",
+            "No mains-voltage, winding resistance, or PCB measurements — escalate internal electrical, PCB, motor, or sealed-system work to a certified technician.",
         ],
         "cli_tools": [
-            "Enter OEM diagnostic/test mode (model-specific) to cycle valves, pump, and heater",
-            "Inspect main PCB for bulging electrolytics, blown MOV varistor, or darkened relay pins",
+            "Official OEM Support Portal error-code lookup (use exact model & serial nameplate)",
         ],
-        "esd_warning": "MAINS VOLTAGE HAZARD (120/230 V AC) + WATER! Physically unplug, discharge inverter DC-bus caps ≥5 min, and verify chassis earthing post-repair.",
+        "esd_warning": "CAUTION — EXTERNAL CHECKS ONLY. Never open mains-voltage panels, sealed refrigerant loops, or microwave HV enclosures. Certified technician escalation is mandatory for any internal electrical, PCB, motor, or sealed-system work.",
         "compatible_parts": {
-            "batteries": ["N/A (AC mains appliance — ALWAYS match regional 120 V/60 Hz vs 230 V/50 Hz rating!)."],
-            "sockets_boards": ["Order pump, valve, thermistor & PCB strictly by full model/serial/E-Nr nameplate sticker."],
-            "upgrades_alts": ["Clean harness spade connectors & replace leaking shaft seals/gaskets alongside water-damaged pumps."],
-            "fault_cause_chain": "Error code → external tap/filter/hose check → drain water safely → verify winding Ω vs nameplate voltage → check PCB Triac/relay.",
+            "batteries": ["N/A (AC mains appliance — external checks only)."],
+            "sockets_boards": ["No hardcoded OEM part numbers — verify exact regional part SKUs solely via the official OEM support portal using the nameplate sticker."],
+            "upgrades_alts": ["Inspect external hoses, door seals, and user-removable filters before escalating."],
+            "fault_cause_chain": "Error code → unplug & shut off water/breaker → check external inlet hose, drain trap & removable filters → OEM portal lookup → mandatory certified technician escalation for internal work.",
         },
     },
     "washer": {
-        "subsystem": "Drain/Inlet Hydraulics · BLDC Motor / Hall Sensor · Heater & Main PCB",
+        "subsystem": "CAUTION — EXTERNAL CHECKS ONLY (Unplug, Inlet Hose/Tap, Front Drain Trap, OEM Portal)",
         "probable_faults": [
-            "Debris-jammed drain impeller, kinked hose, or open synchronous drain-pump coil",
-            "Hall/tacho sensor drop, unbalanced suspension dampers, or worn door interlock",
-            "Failed heater element / NTC drift or base-pan leak sensor activation",
+            "External water inlet hose loose, kinked, or worn rubber washer seal",
+            "Clogged accessible front drain/lint trap or improper drain hose routing",
+            "Door gasket debris, oversudsing, uneven leveling feet, or internal fault requiring certified service",
         ],
         "measurements": [
-            "UNPLUG MAINS FIRST! Drain pump Ω depends on mains voltage: 120 V NA ~12–20 Ω (e.g. DC31-00054A ≈14 Ω) vs 230 V IN/EU ~150–250 Ω!",
-            "Heater element ~20–35 Ω (>1 MΩ to ground — any leakage trips RCD/GFCI).",
-            "Hall/RPS sensor DC supply & pulse check on Direct Drive stator harness.",
+            "External visual check only — unplug mains power and shut off the wall water tap before inspecting external hoses or the front drain trap.",
+            "Verify door rubber gasket, drain hose height/kinks, and leveling feet visually.",
+            "No mains-voltage, winding resistance, or PCB checks — escalate any internal hose, pump, motor, PCB, or electrical fault to a certified technician.",
         ],
         "cli_tools": [
-            "LG front-load filter: BOTTOM-LEFT · Smart Diagnosis / QT test mode",
-            "Samsung front-load filter: BOTTOM-RIGHT · Service test mode",
-            "Bosch/Siemens filter: BOTTOM-RIGHT · verify E-Nr laser-etched inside door rim",
+            "Look up exact error code on the official OEM support portal (e.g., LG ThinQ / Samsung Support / Bosch E-Nr lookup)",
         ],
-        "esd_warning": "MAINS 120/230 V + STANDING WATER HAZARD. Physically unplug, drain residual water via emergency tube first, and verify chassis earth continuity.",
+        "esd_warning": "CAUTION — EXTERNAL CHECKS ONLY. Standing water + AC mains hazard. Physically unplug before checking external hoses or lint trap, and escalate all internal electrical, PCB, motor, or pump work to a certified technician.",
         "compatible_parts": {
-            "batteries": ["N/A (AC mains appliance — match voltage & Hz on nameplate!)."],
-            "sockets_boards": ["LG 120 V pump 4681EA2001T / Hall 6501KW2002A (verify 6501KW2001B clip variant); Samsung 120 V pump DC31-00054A. For 230 V India/EU models, use exact regional pump SKU."],
-            "upgrades_alts": ["Inspect shock absorbers/suspension rods when recurring UE/UB unbalanced errors occur on empty/balanced loads."],
-            "fault_cause_chain": "No drain → filter trap (LG=L, Samsung/Bosch=R) → drain hose kink/height → pump winding Ω → PCB Triac AC output.",
+            "batteries": ["N/A (AC mains appliance — external checks only)."],
+            "sockets_boards": ["No hardcoded OEM part numbers — verify exact regional SKUs solely via the official OEM support portal using the full model/serial nameplate."],
+            "upgrades_alts": ["Check external inlet hose washers, drain hose routing, and accessible front lint/drain trap before escalating."],
+            "fault_cause_chain": "Leak / error code → unplug & turn off water tap → inspect external inlet hose, drain trap & door gasket → OEM portal lookup → certified technician escalation for internal work.",
         },
     },
     "tv": {
@@ -1316,27 +1310,28 @@ CODE_TECH_OVERRIDES: Dict[str, Dict[str, Any]] = {
         "bench_tip": "ALWAYS export the 48-digit BitLocker recovery key before toggling fTPM/CSM/Secure Boot.",
     },
     "OE": {
-        "subsystem": "LG Front-Load Drain Path (Lower-LEFT Filter → Synchronous Pump → Standpipe)",
+        "subsystem": "CAUTION — EXTERNAL CHECKS ONLY (LG Washer Drain Path)",
         "probable_faults": [
-            "Impeller stalled by coins/hairpins inside lower-LEFT pump chamber",
-            "Open pump winding, worn rotor bushing, or PCB pump Triac open",
+            "Clogged accessible front drain lint trap or kinked external drain hose",
+            "Potential internal pump or electrical fault (certified technician required)",
         ],
         "measurements": [
-            "UNPLUG MAINS! Check nameplate voltage: 120 V NA pump (4681EA2001T) ≈12–20 Ω vs 230 V IN/EU pump ≈150–250 Ω (OL = dead winding).",
-            "Confirm standpipe height (60–100 cm typical per LG manual) to avoid siphoning.",
+            "UNPLUG & SHUT OFF WATER TAP FIRST. Inspect only the external drain hose routing and accessible front lint trap (place a shallow pan/towel underneath).",
+            "Do not test mains voltage, pump windings, or PCB outputs — escalate internal faults to a certified technician.",
         ],
-        "bench_tip": "LG front-load filter is behind the bottom-LEFT flap.",
+        "bench_tip": "LG front-load external lint trap is typically behind the bottom-LEFT access flap; confirm exact location on the official LG manual.",
     },
     "5E / 5C": {
-        "subsystem": "Samsung Front-Load Drain Path (Lower-RIGHT Filter → Pump → Pressure Tube)",
+        "subsystem": "CAUTION — EXTERNAL CHECKS ONLY (Samsung Washer Drain Path)",
         "probable_faults": [
-            "Blocked lower-RIGHT debris filter, impeller obstruction, or open pump coil",
-            "Resin-potted PCB Triac fault or clogged pressure-switch air dome",
+            "Blocked accessible front debris filter or kinked external drain hose",
+            "Potential internal pump or electrical fault (certified technician required)",
         ],
         "measurements": [
-            "UNPLUG MAINS! Check pump voltage: 120 V NA pump (DC31-00054A) ≈14 Ω vs 230 V IN/EU pump ≈150–250 Ω.",
+            "UNPLUG & SHUT OFF WATER TAP FIRST. Inspect only the external drain hose and accessible front debris filter cap.",
+            "Do not test mains voltage, pump windings, or PCB outputs — escalate internal faults to a certified technician.",
         ],
-        "bench_tip": "Samsung front-load debris filter is behind the bottom-RIGHT access panel.",
+        "bench_tip": "Samsung front-load external debris filter is typically behind the bottom-RIGHT access panel; verify on the official Samsung manual.",
     },
 }
 
@@ -1347,13 +1342,17 @@ def build_technician_notes(
     category_id: str = "",
     error_code: str = "",
     query_text: str = "",
-) -> Dict[str, Any]:
-    """Build a fact-checked, bench-ready technician rundown dict with compatible parts."""
+) -> Optional[Dict[str, Any]]:
+    """Build a fact-checked, bench-ready technician rundown dict with compatible parts.
+
+    Returns None when category cannot be verified or when a laptop rundown would leak
+    onto a non-laptop/PC device.
+    """
     cat = (category_id or (tutorial or {}).get("category") or "").lower()
     dev_l = f"{device_name or ''} {query_text or ''}".strip().lower()
     code_key = (error_code or (tutorial or {}).get("code") or "").strip()
 
-    if not cat:
+    if not cat or cat == "device":
         if re.search(r"wash|ecobubble|lg.*wash|bosch|siemens", dev_l):
             cat = "washer"
         elif re.search(r"fridge|refrigerator|\bac\b|air cond|dish|microwave|dryer|purifier", dev_l):
@@ -1370,8 +1369,17 @@ def build_technician_notes(
             cat = "tablet"
         elif re.search(r"iphone|samsung|galaxy|xiaomi|redmi|poco|huawei|honor|vivo|iqoo|oppo|find\s*x|pixel|nothing|redmagic|fairphone|oneplus|blackberry|blueberry|phone|mobile|android", dev_l):
             cat = "phone"
-        else:
+        elif re.search(r"laptop|notebook|macbook|chromebook|thinkpad|legion|loq|ideapad|yoga|tuf|rog|zenbook|vivobook|xps|inspiron|latitude|alienware|predator|nitro|aspire|katana|stealth|pavilion|omen|victus|envy|elitebook|desktop|workstation|\bpc\b", dev_l):
             cat = "laptop"
+        else:
+            return None
+
+    # Normalize pc -> laptop ONLY when strictly laptop or pc
+    lookup_cat = "laptop" if cat == "pc" else cat
+    if lookup_cat not in CATEGORY_DEFAULTS:
+        return None
+    if lookup_cat == "laptop" and cat not in ("laptop", "pc"):
+        return None
 
     # Match user-supplied device + query FIRST (so 'OPPO Find X10' overrides generic tutorial brands!)
     model_info: Optional[Dict[str, Any]] = None
@@ -1385,7 +1393,7 @@ def build_technician_notes(
         if model_info:
             break
 
-    base = dict(CATEGORY_DEFAULTS.get(cat, CATEGORY_DEFAULTS["laptop"]))
+    base = dict(CATEGORY_DEFAULTS[lookup_cat])
     override = CODE_TECH_OVERRIDES.get(code_key)
     if override:
         for k in ("subsystem", "probable_faults", "measurements", "bench_tip"):

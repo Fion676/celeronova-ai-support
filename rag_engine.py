@@ -210,6 +210,8 @@ class ConversationSession:
     active_tutorial: Optional[Dict[str, Any]] = None
     pending_query: Optional[str] = None
     step_cursor: int = 0
+    shown_step_indices: List[int] = field(default_factory=list)
+    is_software_symptom: bool = False
     failed_attempts: int = 0
     turns: int = 0
 
@@ -224,6 +226,8 @@ class ConversationSession:
             "active_doc_id": self.active_doc_id,
             "pending_query": self.pending_query,
             "step_cursor": self.step_cursor,
+            "shown_step_indices": list(self.shown_step_indices),
+            "is_software_symptom": self.is_software_symptom,
             "failed_attempts": self.failed_attempts,
             "history_len": len(self.history),
         }
@@ -1168,6 +1172,26 @@ class CeleronovaRAGEngine:
         tried_count = max(session.failed_attempts, session.step_cursor if session.step_cursor > 0 else 0)
         brands = [b["name"] for b in BRAND_PROFILES if b["id"] in session.brand_ids]
         brand_hint = brands[0] if brands else "official manufacturer"
+        if session.is_software_symptom or urgency == "soft":
+            summary_lines = [
+                f"Device: {dev}",
+                f"Issue: {issue_label}",
+                f"Details: {reason}",
+                f"Basic steps tried: {tried_count} safe software step(s)" if tried_count else "Basic steps tried: Initial software checks complete",
+                "Request: Advanced software / game performance troubleshooting or official app support.",
+            ]
+            return {
+                "recommended": True,
+                "urgency": "soft",
+                "title": "Still lagging? Advanced software / support options",
+                "badge_label": "Software / Support Options",
+                "reason": reason,
+                "device": dev,
+                "issue": issue_label,
+                "steps_tried": tried_count,
+                "what_to_tell_tech": f"Check official {brand_hint} OS updates, game patch notes, or player support forums with this summary.",
+                "copy_summary": "\n".join(summary_lines),
+            }
         summary_lines = [
             f"Device: {dev}",
             f"Issue: {issue_label}",
@@ -1480,6 +1504,21 @@ class CeleronovaRAGEngine:
             tut = session.active_tutorial or {}
             sev = (tut.get("severity") or "caution").lower()
             when_stop = tut.get("when_to_stop") or "If safe external checks don't resolve it, or if you notice swelling, heat, burning smell, or physical damage."
+            if session.is_software_symptom:
+                reason = (
+                    f"You've tried {session.failed_attempts} software check(s) on {dev_name} for {title}."
+                    if session.failed_attempts >= 2 else
+                    "This appears to be a software or game performance issue — try advanced software settings, OS/game updates, or official player support before hardware service."
+                )
+                handoff = self._make_technician_handoff(session, reason=reason, urgency="soft")
+                return finish(
+                    "answered",
+                    f"Since this is a software/gaming performance issue on **{dev_name}**, hardware service usually isn't needed. {reason}",
+                    [],
+                    ["Didn't work — next step", "How can I prevent this next time?", "That fixed it!"],
+                    escalate=False,
+                    technician_handoff=handoff,
+                )
             high_urg = (sev == "escalate") or (session.failed_attempts >= 2)
             reason = (
                 f"You've already tried {session.failed_attempts} safe step(s) without fixing {title}."
@@ -1567,6 +1606,20 @@ class CeleronovaRAGEngine:
             )
 
         if intent == "service_q":
+            if session.is_software_symptom:
+                handoff = self._make_technician_handoff(
+                    session,
+                    reason=f"User asked about support options for {title}.",
+                    urgency="soft",
+                )
+                return finish(
+                    "answered",
+                    f"For software or game lag on **{dev_name}**, check official OS/app updates, patch notes, and player support forums before paying for hardware service.",
+                    [],
+                    ["Didn't work — next step", "How can I prevent this next time?", "That fixed it!"],
+                    escalate=False,
+                    technician_handoff=handoff,
+                )
             handoff = self._make_technician_handoff(
                 session,
                 reason=f"User asked about repair/service options for {title}.",
@@ -1614,10 +1667,15 @@ class CeleronovaRAGEngine:
             tut = session.active_tutorial or {}
             meaning = tut.get("what_it_means") or ""
             tip = doc.get("tip", "") if doc else ""
+            if session.category_id in ("washer", "appliance"):
+                prev_body = f"To help prevent repeat issues on **{dev_name}**, inspect external hoses and seals periodically, clean removable lint/air filters while unplugged, avoid overloading, and keep vents clear."
+            elif session.is_software_symptom:
+                prev_body = f"To prevent repeat lag or crashes on **{dev_name}**, keep your OS and app/game updated, maintain 15–20 GB free storage, close heavy background apps, and avoid playing while fast-charging inside thick cases."
+            else:
+                prev_body = f"Keeping firmware/drivers updated, vents and ports clear of dust, and at least 10–15% storage free prevents most repeat glitches on **{dev_name}**."
             body = (
-                f"**Why this happens:** {meaning}\n\nTo prevent repeat glitches on **{dev_name}**, keep firmware/drivers updated, vents and ports clear of dust, and at least 10–15% storage free."
-                if meaning else
-                f"Keeping firmware/drivers updated, vents and ports clear of dust, and at least 10–15% storage free prevents most repeat glitches on **{dev_name}**."
+                f"**Why this happens:** {meaning}\n\n{prev_body}"
+                if meaning else prev_body
             )
             return finish(
                 "answered",
@@ -1627,37 +1685,78 @@ class CeleronovaRAGEngine:
                 tip=tip,
             )
 
-        # didnt_work — track failed_attempts & proactively trigger Technician Handoff when error goes out of hand!
+        # didnt_work — track shown_step_indices so clicking "Didn't work — next step" NEVER repeats a step!
         session.failed_attempts += 1
-        next_idx = step_num if (step_num is not None and 1 <= step_num <= len(steps)) else (session.step_cursor + 1)
-        if next_idx < len(steps):
-            session.step_cursor = next_idx
+        seen_set = set(session.shown_step_indices)
+        if step_num is not None and 1 <= step_num <= len(steps):
+            start_idx = step_num - 1
+            pick_indices = [i for i in range(start_idx, len(steps)) if i not in seen_set][:2]
+        else:
+            pick_indices = [i for i in range(len(steps)) if i not in seen_set][:2]
+
+        if pick_indices:
+            session.shown_step_indices.extend(pick_indices)
+            session.step_cursor = pick_indices[-1]
+            out_chunk = [steps[i] for i in pick_indices]
             handoff = None
             escalate_flag = False
             esc_note = None
             intro_msg = f"Got it — let's move past what you already tried on **{dev_name}** and focus on the next check from **{title}**:"
             out_status = "answered"
             if session.failed_attempts >= 2:
-                handoff = self._make_technician_handoff(
-                    session,
-                    reason=f"Issue persisted after {session.failed_attempts} failed attempts on {dev_name} — safe to try this last check, or hand off to a technician now.",
-                    urgency="high",
-                )
-                escalate_flag = True
-                esc_note = "Multiple troubleshooting attempts failed — consider taking your device to an authorized technician."
-                out_status = "escalate"
-                intro_msg = (
-                    f"Since **{title}** on **{dev_name}** still isn't fixed after **{session.failed_attempts} attempts**, it's smart to **plan a visit to an authorized technician** (summary card below!). "
-                    "Meanwhile, here's one last safe non-invasive check you can try first:"
-                )
+                if session.is_software_symptom:
+                    handoff = self._make_technician_handoff(
+                        session,
+                        reason=f"Still lagging after {session.failed_attempts} software checks on {dev_name} — try this next check, or review advanced software/support options below.",
+                        urgency="soft",
+                    )
+                    out_status = "answered"
+                    escalate_flag = False
+                    esc_note = None
+                    intro_msg = (
+                        f"Since **{title}** on **{dev_name}** is still lagging after **{session.failed_attempts} checks**, try this next software step below — "
+                        "and check the **advanced software / support options** card if it keeps happening:"
+                    )
+                else:
+                    handoff = self._make_technician_handoff(
+                        session,
+                        reason=f"Issue persisted after {session.failed_attempts} failed attempts on {dev_name} — safe to try this last check, or hand off to a technician now.",
+                        urgency="high",
+                    )
+                    escalate_flag = True
+                    esc_note = "Multiple troubleshooting attempts failed — consider taking your device to an authorized technician."
+                    out_status = "escalate"
+                    intro_msg = (
+                        f"Since **{title}** on **{dev_name}** still isn't fixed after **{session.failed_attempts} attempts**, it's smart to **plan a visit to an authorized technician** (summary card below!). "
+                        "Meanwhile, here's one last safe non-invasive check you can try first:"
+                    )
             return finish(
                 out_status,
                 intro_msg,
-                steps[next_idx:next_idx + 2],
-                [f"Explain step {next_idx + 1} simply", "Didn't work — next step", "Should I take it to a technician?", "That fixed it!"],
+                out_chunk,
+                [f"Explain step {pick_indices[0] + 1} simply", "Didn't work — next step", "Should I take it to a technician?", "That fixed it!"],
                 tip="Tell me any error code, LED blink pattern, or exact symptom you see so I can narrow it further.",
                 escalate=escalate_flag,
                 esc_note=esc_note,
+                technician_handoff=handoff,
+            )
+
+        if session.is_software_symptom:
+            handoff = self._make_technician_handoff(
+                session,
+                reason=f"All {len(steps)} basic software checks for {title} were tried without fully eliminating lag.",
+                urgency="soft",
+            )
+            return finish(
+                "answered",
+                f"You've worked through all basic software checks for **{title}** on **{dev_name}**. Since this is a software/game performance issue rather than a safety hazard, try these advanced options next:",
+                [
+                    "Check official game patch notes or community forums for known frame-pacing issues on your chip/OS version.",
+                    "Back up save data (cloud link) and test reinstalling the app/game or resetting in-game shaders.",
+                    "Contact official app/game support or check for pending OS/GPU driver updates.",
+                ],
+                ["How can I prevent this next time?", "That fixed it!"],
+                escalate=False,
                 technician_handoff=handoff,
             )
 
@@ -1903,7 +2002,20 @@ class CeleronovaRAGEngine:
                 synthesized_steps.append(s)
         else:
             if top:
+                is_gen_app = top["doc_id"] == "GEN-APP-01" or dev["category_id"] in ("appliance", "washer")
+                q_app_l = f"{device_label} {effective_query}".lower()
+                is_washer_q = bool(re.search(r"\b(washing\s+machine|washer|ecobubble|dryer|laundry)\b", q_app_l))
+                is_ac_q = bool(re.search(r"\b(air\s+conditioner|\bac\b|purifier|air\s+purifier|split\s+ac)\b", q_app_l))
+                is_fridge_q = bool(re.search(r"\b(fridge|refrigerator|freezer)\b", q_app_l))
                 for s in top["steps"]:
+                    if is_gen_app:
+                        sl = s.lower()
+                        if is_washer_q and (sl.startswith("ac / air purifier") or sl.startswith("fridge ")):
+                            continue
+                        if is_ac_q and (sl.startswith("washing machine") or sl.startswith("fridge ")):
+                            continue
+                        if is_fridge_q and (sl.startswith("washing machine") or sl.startswith("ac / air purifier")):
+                            continue
                     if s not in synthesized_steps:
                         synthesized_steps.append(s)
             for b in brands:
@@ -2027,6 +2139,14 @@ class CeleronovaRAGEngine:
         session.active_grounding_scope = scope
         session.pending_query = None
         session.step_cursor = 0
+        session.shown_step_indices = [0] if synthesized_steps else []
+        session.is_software_symptom = bool(
+            (parsed_device or {}).get("is_pure_software")
+            or (
+                bool((parsed_device or {}).get("app_or_game"))
+                and not bool(re.search(r"\b(charge|charging|charger|usb-?c|port|water|liquid|swollen|bulg|dead|crack|burn|smoke|spark)\b", str((parsed_device or {}).get("symptom") or ""), re.IGNORECASE))
+            )
+        )
         session.failed_attempts = 0
 
         technician_handoff = None

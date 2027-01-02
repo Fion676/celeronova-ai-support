@@ -218,7 +218,27 @@
     });
   }
 
+  function normalizeStepText(step) {
+    if (step == null) return "";
+    if (typeof step === "string") return step.trim();
+    if (typeof step === "object") {
+      const title = String(step.title || "").trim();
+      const body = String(step.text || step.detail || step.description || step.instruction || "").trim();
+      if (title && body) return `${title}: ${body}`;
+      if (title) return title;
+      if (body) return body;
+      if (typeof step.step === "string") return step.step.trim();
+      try {
+        return JSON.stringify(step);
+      } catch {
+        return "";
+      }
+    }
+    return String(step).trim();
+  }
+
   window.CeleronovaCompliance = {
+    normalizeStepText,
     renderSourceAttributionBadge,
     renderDeviceIntelCard,
     renderSafetyEscalationBanner,

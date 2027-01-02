@@ -260,6 +260,128 @@ class TestUniversalOpenWorld(unittest.TestCase):
         self.assertIn("activity monitor", txt_mac)
         self.assertNotIn("game booster", txt_mac)
 
+    def test_qa_six_fixes_regression(self):
+        import json
+        import app as app_mod
+        from device_parser import is_followup_query
+        from tech_rundown import build_technician_notes
+
+        # --- Fix 1: Zero [object Object] in serialized tutorial steps + unique message_id ---
+        with patch.object(app_mod, "resolve_device_intel", return_value=None):
+            r_a = app_mod.chat(app_mod.ChatRequest(query="Zenless zone zero is lagging on my iPad Pro m5", audience="user"))
+            r_b = app_mod.chat(app_mod.ChatRequest(query="Zenless zone zero is lagging on my iPad Pro m5", audience="user"))
+        self.assertNotEqual(r_a.get("message_id"), r_b.get("message_id"))
+        self.assertNotIn("[object Object]", json.dumps(r_a.get("steps") or []))
+        for st in r_a.get("steps") or []:
+            if isinstance(st, dict):
+                self.assertTrue(st.get("title") or st.get("detail") or st.get("text"))
+
+        # --- Fix 2: Prevention/meta counter-questions stay on session device, zero laptop rundown leak ---
+        for fu_q in (
+            "How can I prevent this next time?",
+            "What tools do I need?",
+            "How long will this take?",
+            "How do I know it's fixed?",
+            "Explain step 2 simply",
+            "Should I take it to a technician?",
+            "That fixed it!",
+        ):
+            self.assertTrue(is_followup_query(fu_q), fu_q)
+
+        # Follow-up after iPad query must NOT call resolve_device_intel or leak laptop rundown strings
+        with patch.object(app_mod, "resolve_device_intel") as mock_res:
+            prev_ipad = app_mod.chat(
+                app_mod.ChatRequest(query="How can I prevent this next time?", session_id=r_a["session_id"], audience="technician")
+            )
+            mock_res.assert_not_called()
+        self.assertTrue(prev_ipad.get("is_followup"))
+        self.assertEqual(prev_ipad.get("device_name"), "iPad Pro M5")
+        self.assertIsNone(prev_ipad.get("technician_notes"))
+        prev_dump = json.dumps(prev_ipad)
+        for bad in ("M.2", "DC-IN", "powercfg", "sfc /scannow", "3-cell"):
+            self.assertNotIn(bad, prev_dump)
+
+        # Unknown/device category must NOT fall back to laptop rundown
+        self.assertIsNone(build_technician_notes(None, device_name="Unknown Gadget X9", category_id="device"))
+
+        # --- Fix 3 & 4: LG washing machine pipe leakage in Technician Mode ---
+        p_lg = parse_device_query("Lg washing machine pipe leakage")
+        self.assertEqual(p_lg.brand, "LG")
+        self.assertEqual(p_lg.exact_model, "LG Washing Machine")
+        self.assertEqual(p_lg.device_category, "washer")
+        self.assertIn("pipe leakage", p_lg.symptom.lower())
+
+        with patch.object(app_mod, "resolve_device_intel", return_value=None):
+            r_lg_user = app_mod.chat(app_mod.ChatRequest(query="Lg washing machine pipe leakage", audience="user"))
+            r_lg_tech = app_mod.chat(app_mod.ChatRequest(query="Lg washing machine pipe leakage", audience="technician"))
+        for r_lg in (r_lg_user, r_lg_tech):
+            self.assertEqual(r_lg.get("status"), "caution")
+            self.assertEqual(r_lg.get("device_name"), "LG Washing Machine")
+            blob = json.dumps(r_lg)
+            for forbidden in (
+                "DC31-00054A",
+                "4681EA2001T",
+                "6501KW2002A",
+                "EBF61315801",
+                "PCB Triac",
+                "230 V",
+                "120 V",
+                "heater element",
+                "20–35",
+            ):
+                self.assertNotIn(forbidden, blob, f"Forbidden string {forbidden!r} leaked!")
+            steps_blob = json.dumps(r_lg.get("steps") or []).lower()
+            for wrong_app in ("air purifier", "fridge not cold", "thermostat mode"):
+                self.assertNotIn(wrong_app, steps_blob)
+
+        # Prevention follow-up after washer stays on LG Washing Machine
+        with patch.object(app_mod, "resolve_device_intel") as mock_res2:
+            prev_lg = app_mod.chat(
+                app_mod.ChatRequest(query="How can I prevent this next time?", session_id=r_lg_tech["session_id"], audience="technician")
+            )
+            mock_res2.assert_not_called()
+        self.assertTrue(prev_lg.get("is_followup"))
+        self.assertEqual(prev_lg.get("device_name"), "LG Washing Machine")
+        self.assertEqual(prev_lg.get("status"), "caution")
+        self.assertIsNone(prev_lg.get("technician_notes"))
+        for bad in ("M.2", "DC-IN", "powercfg"):
+            self.assertNotIn(bad, json.dumps(prev_lg))
+
+        # --- Fix 5 & 6: iPad Pro M5 casing, x15 R1 casing, Wikimedia parenthetical match, clean footer, step dedup, soft escalation ---
+        self.assertEqual(parse_device_query("Alienware x15 r1 overheating").exact_model, "Alienware x15 R1")
+        self.assertEqual(r_a.get("device_name"), "iPad Pro M5")
+        self.assertEqual(r_a.get("citations"), [])  # GEN-TAB-01 suppressed on gaming-lag walkthrough
+
+        self.assertTrue(
+            spec_adapters._is_relevant_wiki_hit(
+                "iPad Pro (M5)",
+                "Tablet computer by Apple",
+                "The iPad Pro (M5) is a tablet computer developed by Apple.",
+                "Apple",
+                "iPad Pro M5",
+            )
+        )
+
+        # Follow-ups must NOT repeat steps and must NOT trigger red SAFETY STOP / ESCALATE
+        with patch.object(app_mod, "resolve_device_intel", return_value=None):
+            r_g = app_mod.chat(app_mod.ChatRequest(query="Zenless zone zero is lagging on my iPad Pro m5", audience="user"))
+            fu1 = app_mod.chat(app_mod.ChatRequest(query="Didn't work — next step", session_id=r_g["session_id"], audience="user"))
+            fu2 = app_mod.chat(app_mod.ChatRequest(query="Didn't work — next step", session_id=r_g["session_id"], audience="user"))
+            fu3 = app_mod.chat(app_mod.ChatRequest(query="Didn't work — next step", session_id=r_g["session_id"], audience="user"))
+
+        s1 = set(fu1.get("steps") or [])
+        s2 = set(fu2.get("steps") or [])
+        self.assertTrue(s1 and s2)
+        self.assertFalse(s1 & s2, f"Repeated steps between follow-ups: {s1 & s2}")
+        for f in (fu1, fu2, fu3):
+            self.assertNotEqual(f.get("status"), "escalate")
+            self.assertFalse(f.get("escalate"))
+            ho = f.get("technician_handoff")
+            if ho:
+                self.assertEqual(ho.get("urgency"), "soft")
+                self.assertIn("Still lagging?", ho.get("title", ""))
+                self.assertNotIn("Hardware diagnosis / repair quote", ho.get("copy_summary", ""))
+
 
 if __name__ == "__main__":
     unittest.main()

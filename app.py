@@ -8,6 +8,7 @@ from __future__ import annotations
 import json
 import os
 import re
+import uuid
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Optional
@@ -42,7 +43,7 @@ from error_tutorials import ERROR_ALIASES, ERROR_TUTORIALS
 app = FastAPI(
     title="Celeronova — Universal Open-World Tech Support AI ($0 Commercial-Safe)",
     description="SIC 2.0-17 AI Capstone v8.6: Open-world parser, parallel Wikimedia+Repair.wiki+EPREL resolver, grounded tutorials & deterministic safety guardrails.",
-    version="8.6.1",
+    version="8.6.2",
 )
 
 
@@ -140,7 +141,7 @@ class FeedbackRequest(BaseModel):
 def health():
     return {
         "status": "ok",
-        "version": "8.6.1",
+        "version": "8.6.2",
         "project": engine.kb["metadata"]["project"],
         "engine_mode": "live_gemini_rag" if engine.live_llm_ready else "offline_hybrid_rag",
         "live_llm_ready": engine.live_llm_ready,
@@ -340,19 +341,23 @@ def _attach_audience(
 ) -> dict:
     aud = "technician" if str(audience or "").lower() == "technician" else "user"
     resp["audience"] = aud
+    sid = resp.get("session_id") or "sess"
+    if not resp.get("message_id"):
+        resp["message_id"] = f"{sid}-{uuid.uuid4().hex[:8]}"
     if query_text:
         resp["user_query"] = query_text
     tut = resp.get("tutorial")
-    sid = resp.get("session_id")
     session_obj = engine.sessions.get(sid) if sid else None
     raw_dev = custom_device or resp.get("device_name") or resp.get("model") or ""
 
     # Follow-up guard: detect BEFORE calling parse_device_query() for hardware or resolve_device_intel()
     followup_intents = {
-        "next_step", "followup_answered", "explain_step", "clarify_meta",
-        "confirm_fixed", "escalate_check", "counter_question", "tutorial_meta",
-        "data_safety_check", "repair_cost_check", "tools_check", "time_check",
-        "verify_fix_check", "handoff_check", "followup_reset",
+        "next_step", "followup_answered", "explain_step", "explain_step_q", "clarify_meta",
+        "confirm_fixed", "resolved", "escalate_check", "counter_question", "tutorial_meta",
+        "data_safety_check", "data_safety_q", "repair_cost_check", "service_q", "tools_check",
+        "tools_q", "time_check", "time_q", "verify_fix_check", "verify_q", "handoff_check",
+        "technician_when_q", "followup_reset", "why_happen_q", "prevention_q", "didnt_work",
+        "backup_q", "risk_if_ignore_q", "contextual_q",
     }
     is_fu = bool(
         (not custom_device and is_followup_query(query_text))
@@ -364,19 +369,23 @@ def _attach_audience(
             or resp.get("device_name")
             or raw_dev
         )
+        prior_cat = (session_obj.category_id if session_obj else "") or ""
         if prior_dev:
             resp["device_name"] = prior_dev
             resp["display_device_name"] = prior_dev
         if isinstance(resp.get("answer_intro"), str):
             resp["answer_intro"] = clean_device_label(resp["answer_intro"]) if "(" in resp["answer_intro"] and re.search(r"([A-Za-z0-9 ]+)\s*\(\s*\1\s*\)", resp["answer_intro"], re.I) else resp["answer_intro"]
         resp["is_followup"] = True
-        resp["is_software_symptom"] = True
+        resp["is_software_symptom"] = bool(session_obj.is_software_symptom) if session_obj else True
         resp["device_intel"] = None
+        resp["technician_notes"] = None
+        if prior_cat in ("washer", "appliance") and resp.get("status") != "escalate":
+            resp["status"] = "caution"
         resp["parsed_device"] = {
             "brand": "",
             "exact_model": prior_dev,
             "model_family": "",
-            "device_category": (session_obj.category_id if session_obj else "") or "",
+            "device_category": prior_cat,
             "os_or_platform": "",
             "app_or_game": "",
             "symptom": query_text,
@@ -422,10 +431,23 @@ def _attach_audience(
     resp["is_software_symptom"] = is_sw_sym
     if parsed.app_or_game:
         resp["app_or_game"] = parsed.app_or_game
+    if session_obj is not None:
+        session_obj.is_software_symptom = is_sw_sym
+        if parsed.device_category:
+            session_obj.category_id = parsed.device_category
+
+    is_home_appliance = (
+        parsed.device_category in ("washer", "appliance")
+        or cat in ("washer", "appliance")
+        or bool(re.search(r"\b(washing\s+machine|washer|dishwasher|fridge|refrigerator|\bac\b|air\s+conditioner|microwave|purifier)\b", f"{display_dev} {query_text}", re.IGNORECASE))
+    )
+    if is_home_appliance and resp.get("status") != "escalate":
+        resp["status"] = "caution"
 
     # Route directly to universal_tutorial.py when:
     # - app_or_game is present (prevents GT.1 mismatch on tablets like iPad Air!), OR
     # - legacy RAG returned missing_device/boilerplate/empty steps, OR
+    # - home appliance query (ensures strict appliance-type filtering with no AC/Fridge leakage!), OR
     # - specialized open-world hardware category (router/printer/console/camera/wearable/5B00)
     needs_fallback = bool(
         has_valid_dev
@@ -434,6 +456,7 @@ def _attach_audience(
             bool(parsed.app_or_game and not is_physical_symptom(parsed.symptom))
             or _is_generic_boilerplate(resp)
             or not (resp.get("steps") or [])
+            or (is_home_appliance and not resp.get("detected_error_code"))
             or parsed.device_category in ("router", "printer", "console", "camera", "wearable")
             or (parsed.error_code or "").upper() == "5B00"
         )
@@ -450,14 +473,25 @@ def _attach_audience(
         resp["answer_intro"] = utut["intro"]
         resp["steps"] = utut["steps"]
         resp["mode"] = "universal_tailored"
-        if resp.get("status") in ("clarify", "fallback", "missing_device", None):
+        if is_home_appliance:
+            resp["status"] = "caution"
+            resp["escalation_note"] = "CAUTION — EXTERNAL CHECKS ONLY. Escalate any internal electrical, PCB, motor, or sealed-system work to a certified technician."
+        elif resp.get("status") in ("clarify", "fallback", "missing_device", None):
             resp["status"] = "ok"
         resp["detected_error_code"] = parsed.error_code or resp.get("detected_error_code")
+        # Suppress irrelevant static RAG footer cards (e.g., GEN-TAB-01 charger advice) on dedicated gaming-lag walkthroughs
+        if parsed.app_or_game or is_sw_sym or is_home_appliance:
+            resp["citations"] = []
+            resp["tutorial"] = None
         if session_obj is not None:
             session_obj.device_name = display_dev or session_obj.device_name
-            session_obj.active_steps = [s["detail"] if isinstance(s, dict) else str(s) for s in utut["steps"]]
+            session_obj.active_steps = [
+                f"{s['title']}: {s['detail']}" if isinstance(s, dict) and s.get("title") else (s.get("detail", "") if isinstance(s, dict) else str(s))
+                for s in utut["steps"]
+            ]
             session_obj.active_title = f"{parsed.app_or_game or display_dev} — {parsed.symptom or 'Troubleshooting'}"
             session_obj.step_cursor = 0
+            session_obj.shown_step_indices = [0] if utut["steps"] else []
         if intel is not None and "verified_facts" in utut:
             intel["verified_facts"] = utut.get("verified_facts") or []
     elif intel:
@@ -475,15 +509,19 @@ def _attach_audience(
     primary_source = ((intel or {}).get("sources") or [None])[0]
     if aud == "technician" and not parsed.is_pure_software and not is_sw_sym:
         code = parsed.error_code or resp.get("detected_error_code") or (tut or {}).get("code") or ""
-        resp["technician_notes"] = build_technician_notes(
-            tut,
+        tn_built = build_technician_notes(
+            tut if not is_home_appliance else None,
             device_name=display_dev or raw_dev,
-            category_id=cat,
+            category_id="washer" if parsed.device_category == "washer" else ("appliance" if is_home_appliance else cat),
             error_code=code,
             query_text=query_text,
         )
-        if primary_source:
-            resp["technician_notes"]["source_metadata"] = primary_source
+        if tn_built is not None:
+            if primary_source:
+                tn_built["source_metadata"] = primary_source
+            resp["technician_notes"] = tn_built
+        else:
+            resp["technician_notes"] = None
     resp["source_metadata"] = primary_source or fetch_verified_spec_or_fallback(
         brand=parsed.brand,
         model_query=display_dev or query_text or raw_dev,

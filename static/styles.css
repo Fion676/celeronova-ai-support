@@ -1147,6 +1147,18 @@ body {
   color: #7f1d1d;
 }
 
+.handoff-card.handoff-soft {
+  border-color: #60a5fa;
+  background: #eff6ff;
+  color: #1e3a8a;
+}
+
+html[data-theme="dark"] .handoff-card.handoff-soft {
+  border-color: rgba(96, 165, 250, 0.45);
+  background: rgba(59, 130, 246, 0.14);
+  color: #dbeafe;
+}
+
 .handoff-head {
   display: flex;
   justify-content: space-between;
@@ -1169,6 +1181,10 @@ body {
 
 .handoff-high .handoff-badge {
   background: #dc2626;
+}
+
+.handoff-soft .handoff-badge {
+  background: #2563eb;
 }
 
 .handoff-meta {

@@ -149,9 +149,11 @@ def build_escalation_response(
     phase: str = "pre_check",
 ) -> Dict[str, Any]:
     """Build a safe fail-closed API response forcing ESCALATE_CERTIFIED_TECH."""
+    import uuid
     checks = result.external_safe_checks or []
     return {
         "session_id": session_id,
+        "message_id": f"{session_id}-{uuid.uuid4().hex[:8]}",
         "status": "escalate",
         "mode": "safety_guardrail",
         "intent": "safety_escalation",

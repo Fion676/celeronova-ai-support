@@ -108,8 +108,26 @@
       .replace(/"/g, "&quot;");
   }
 
+  function stepToText(step) {
+    if (window.CeleronovaCompliance && typeof window.CeleronovaCompliance.normalizeStepText === "function") {
+      return window.CeleronovaCompliance.normalizeStepText(step);
+    }
+    if (step == null) return "";
+    if (typeof step === "string") return step.trim();
+    if (typeof step === "object") {
+      const title = String(step.title || "").trim();
+      const body = String(step.text || step.detail || step.description || step.instruction || "").trim();
+      if (title && body) return `${title}: ${body}`;
+      if (title) return title;
+      if (body) return body;
+      if (typeof step.step === "string") return step.step.trim();
+      return "";
+    }
+    return String(step).trim();
+  }
+
   function inlineMd(str) {
-    return esc(str)
+    return esc(stepToText(str))
       .replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>")
       .replace(/\*(.+?)\*/g, "<em>$1</em>")
       .replace(/`([^`]+)`/g, '<code class="mono">$1</code>');
@@ -329,7 +347,7 @@
   }
 
   function stripMdForSpeech(str) {
-    return String(str || "")
+    return String(stepToText(str) || "")
       .replace(/`([^`]+)`/g, "$1")
       .replace(/\*\*([^*]+)\*\*/g, "$1")
       .replace(/\*([^*]+)\*/g, "$1")
@@ -806,23 +824,30 @@
         </div>`
       : "";
 
-    const stepsList = data.steps && data.steps.length ? data.steps : [];
+    const msgId = String(
+      data.message_id || `msg-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`
+    ).replace(/[^a-zA-Z0-9_-]/g, "");
+    const stepsList = (data.steps && data.steps.length ? data.steps : []).map((s) => stepToText(s)).filter(Boolean);
     const stepsHtml = stepsList.length >= 2
-      ? `<div class="step-checklist-wrap">
+      ? `<div class="step-checklist-wrap" data-msg-id="${esc(msgId)}">
           <div class="step-progress-head">
             <span class="step-progress-text">0/${stepsList.length} steps done</span>
             <button type="button" class="btn-skip-tech" title="Still not working? Skip ahead">Didn't fix it?</button>
           </div>
           <div class="step-progress-bar"><div class="step-progress-fill"></div></div>
           <ul class="step-checklist">
-            ${stepsList.map((s, idx) => `
+            ${stepsList.map((s, idx) => {
+              const stepKey = `${msgId}:${idx}`;
+              const cbId = `step-cb-${msgId}-${idx}`;
+              return `
               <li class="step-check-item">
-                <label>
-                  <input type="checkbox" class="step-cb" />
+                <label for="${esc(cbId)}">
+                  <input type="checkbox" id="${esc(cbId)}" class="step-cb" autocomplete="off" data-msg-id="${esc(msgId)}" data-step-key="${esc(stepKey)}" />
                   <span class="step-check-num">${idx + 1}.</span>
                   <span class="step-check-text">${inlineMd(s)}</span>
                 </label>
-              </li>`).join("")}
+              </li>`;
+            }).join("")}
           </ul>
         </div>`
       : (stepsList.length
@@ -838,13 +863,20 @@
       : (data.escalation_note ? `<div class="tut-stop"><strong>Next step:</strong> ${inlineMd(data.escalation_note)}</div>` : "");
 
     const ho = data.technician_handoff;
+    const hoCls = ho && ho.urgency === "high" ? "handoff-high" : (ho && ho.urgency === "soft" ? "handoff-soft" : "handoff-normal");
+    const hoBadge = ho && ho.badge_label
+      ? ho.badge_label
+      : (ho && ho.urgency === "high" ? "Technician Recommended" : (ho && ho.urgency === "soft" ? "Software / Support Options" : "Escalation Guide"));
+    const hoMeta = ho && ho.steps_tried
+      ? (ho.urgency === "soft" ? `${esc(ho.steps_tried)} check(s) tried` : `${esc(ho.steps_tried)} failed/tried step(s)`)
+      : (ho && ho.urgency === "soft" ? "Software troubleshooting options" : "Immediate hardware/safety check");
     const handoffHtml = ho && ho.recommended
-      ? `<div class="handoff-card ${ho.urgency === "high" ? "handoff-high" : "handoff-normal"}">
+      ? `<div class="handoff-card ${hoCls}">
           <div class="handoff-head">
-            <span class="handoff-badge">${ho.urgency === "high" ? "Technician Recommended" : "Escalation Guide"}</span>
-            <span class="handoff-meta">${ho.steps_tried ? `${esc(ho.steps_tried)} failed/tried step(s)` : "Immediate hardware/safety check"}</span>
+            <span class="handoff-badge">${esc(hoBadge)}</span>
+            <span class="handoff-meta">${hoMeta}</span>
           </div>
-          <div class="handoff-title">${esc(ho.title || "Take This Device to a Technician")}</div>
+          <div class="handoff-title">${esc(ho.title || (ho.urgency === "soft" ? "Still lagging? Advanced software / support options" : "Take This Device to a Technician"))}</div>
           <p class="handoff-reason">${inlineMd(ho.reason || "")}</p>
           <pre class="handoff-summary">${esc(ho.copy_summary || "")}</pre>
           <div class="handoff-actions">
@@ -999,7 +1031,7 @@
       window.CeleronovaBlueprints.wireModelCardTabs(el, () => userAudience);
     }
 
-    // Wire interactive step checklist progress bar
+    // Wire interactive step checklist progress bar (scoped by unique message_id, always starts unchecked)
     const cbs = Array.from(el.querySelectorAll(".step-cb"));
     if (cbs.length) {
       const progText = el.querySelector(".step-progress-text");
@@ -1019,11 +1051,14 @@
         }
       };
       cbs.forEach((cb) => {
+        cb.checked = false;
+        cb.closest(".step-check-item")?.classList.remove("done");
         cb.addEventListener("change", () => {
           cb.closest(".step-check-item")?.classList.toggle("done", cb.checked);
           updateProgress();
         });
       });
+      updateProgress();
       el.querySelector(".btn-skip-tech")?.addEventListener("click", () => {
         askCeleronova("Didn't work — next step", "");
       });
@@ -1032,7 +1067,7 @@
     // Wire Listen (TTS), Copy fix, and Share buttons
     const plainFix = formatPlainFix(data);
     el.querySelector(".btn-listen")?.addEventListener("click", (e) => {
-      const speechText = [data.answer_intro || "", ...(data.steps || []).map((s, i) => `Step ${i + 1}: ${s}`)].join(". ");
+      const speechText = [data.answer_intro || "", ...stepsList.map((s, i) => `Step ${i + 1}: ${s}`)].join(". ");
       toggleSpeak(e.currentTarget, speechText, data.response_language || currentLanguage());
     });
     el.querySelector(".btn-copy-fix")?.addEventListener("click", async (e) => {
@@ -1390,7 +1425,7 @@
     push("answer_intro", data.answer_intro);
     push("tip", data.tip);
     push("escalation_note", data.escalation_note);
-    (data.steps || []).forEach((s, i) => push(`step:${i}`, s));
+    (data.steps || []).forEach((s, i) => push(`step:${i}`, stepToText(s)));
     (data.suggested_followups || []).forEach((f, i) => push(`fu:${i}`, f));
     if (data.tutorial && typeof data.tutorial === "object") {
       ["title", "what_it_means", "tools_needed", "estimated_time", "data_risk", "verify_fix", "when_to_stop"].forEach((k) => push(`tut:${k}`, data.tutorial[k]));

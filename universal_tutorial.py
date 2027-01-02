@@ -151,6 +151,71 @@ def _tailored_steps(
             {"step": 4, "title": "Verify via official OEM support", "detail": "Never open sealed or mains-powered enclosures without training — use the official support & external links below."},
         ]
 
+    if category in ("washer", "appliance"):
+        app_sub = "appliance"
+        if category == "washer" or re.search(r"\b(washing\s+machine|washer|ecobubble|dryer)\b", mod_l):
+            app_sub = "washer"
+        elif re.search(r"\b(dish\s*washer)\b", mod_l):
+            app_sub = "dishwasher"
+        elif re.search(r"\b(fridge|refrigerator|freezer)\b", mod_l):
+            app_sub = "fridge"
+        elif re.search(r"\b(air\s+conditioner|\bac\b|split\s+ac|window\s+ac)\b", mod_l):
+            app_sub = "ac"
+        elif re.search(r"\b(microwave|oven)\b", mod_l):
+            app_sub = "microwave"
+        elif re.search(r"\b(purifier|air\s+purifier)\b", mod_l):
+            app_sub = "purifier"
+
+        if app_sub == "washer":
+            return [
+                {"step": 1, "title": f"Unplug {model_label} & turn off water supply", "detail": "Shut off the wall tap and unplug from the wall outlet (keep dry!) if you see water leaking near the hoses, floor, or outlet."},
+                {"step": 2, "title": "Inspect external inlet & drain hoses", "detail": "Check visible rear water inlet hose couplings, rubber washer seals, and the drain hose standpipe for kinks, loose clamps, or splits — tighten by hand only."},
+                {"step": 3, "title": "Check door gasket & accessible front drain trap", "detail": "Wipe debris from the door rubber seal/glass and, with a shallow pan and towel underneath while unplugged, check the accessible front drain lint trap cap is seated tightly."},
+                {"step": 4, "title": "Check detergent drawer & leveling feet", "detail": "Oversudsing or excessive tilt can cause leaks and vibration. Use HE detergent, verify leveling feet sit firmly, and avoid overloading."},
+                {"step": 5, "title": "Record error code & contact certified technician", "detail": f"Note any displayed code and look it up on the official {brand or 'OEM'} support portal. Escalate any internal hose, pump, motor, or electrical leak to a certified technician."},
+            ]
+        if app_sub == "dishwasher":
+            return [
+                {"step": 1, "title": f"Unplug / switch off {model_label} & shut water valve", "detail": "Cut power at the outlet/breaker and close the under-sink water supply valve if water is leaking externally."},
+                {"step": 2, "title": "Inspect external supply & drain hoses", "detail": "Check under-sink inlet and drain hose connections for drips or kinks without removing internal base panels."},
+                {"step": 3, "title": "Check door seal & bottom basket filter", "detail": "Wipe food debris from the perimeter door gasket and rinse the removable bottom tub filter under running water."},
+                {"step": 4, "title": "Record error code & escalate internal faults", "detail": f"Look up any error code on the official {brand or 'OEM'} support portal. Call a certified technician for internal leaks, pump, or electrical faults."},
+            ]
+        if app_sub == "fridge":
+            return [
+                {"step": 1, "title": f"Check power & door seals on {model_label}", "detail": "Verify the wall outlet works and inspect magnetic door gaskets for gaps, tears, or debris preventing a tight seal."},
+                {"step": 2, "title": "Clear interior airflow vents & check temperature dial", "detail": "Ensure food containers aren't blocking cold-air vents and confirm temperature settings weren't bumped."},
+                {"step": 3, "title": "Check external clearance & drain/drip awareness", "detail": "Leave manufacturer-recommended airflow clearance around exterior sides/rear. Do not open sealed refrigerant tubing or rear compressor compartments."},
+                {"step": 4, "title": "Look up error code / call certified technician", "detail": f"Check the official {brand or 'OEM'} support portal for any code. Sealed cooling-system, gas, or internal electrical faults require a certified technician."},
+            ]
+        if app_sub == "ac":
+            return [
+                {"step": 1, "title": f"Check thermostat mode & power breaker on {model_label}", "detail": "Verify Cool mode, set temperature below room temp, and check the outdoor/wall breaker switch without opening any panels."},
+                {"step": 2, "title": "Clean removable front air filter", "detail": "With power switched off, gently remove, rinse, and completely dry the accessible front mesh air filter before reinstalling."},
+                {"step": 3, "title": "Inspect exterior condensate drain & airflow clearance", "detail": "Confirm the outdoor unit vents aren't blocked by debris and the visible exterior condensate drain tube isn't kinked."},
+                {"step": 4, "title": "Record error code & escalate refrigerant/electrical work", "detail": f"Check any blink code on the official {brand or 'OEM'} portal. Never open refrigerant lines, sealed loops, or electrical panels — call a licensed HVAC technician."},
+            ]
+        if app_sub == "purifier":
+            return [
+                {"step": 1, "title": f"Unplug {model_label} & inspect power cord", "detail": "Turn off and unplug before removing any exterior cover. Confirm the wall outlet works normally."},
+                {"step": 2, "title": "Clean pre-filter & check filter life indicator", "detail": "Vacuum dust from the removable exterior pre-filter and check whether the HEPA/carbon filter has protective plastic wrap removed or needs replacement."},
+                {"step": 3, "title": "Clear intake/outlet vents & sensor window", "detail": "Wipe the external dust-sensor opening gently with a dry cotton swab and keep 30 cm clearance around vents."},
+                {"step": 4, "title": "Check official manual / certified service", "detail": f"Consult the official {brand or 'OEM'} support portal for model-specific codes or persistent motor/electrical faults."},
+            ]
+        if app_sub == "microwave":
+            return [
+                {"step": 1, "title": f"Unplug {model_label} & do not open chassis", "detail": "Microwave enclosures contain high-voltage components that retain lethal charge even unplugged. External checks only."},
+                {"step": 2, "title": "Inspect door latch & seal externally", "detail": "Check the door closes flush with no visible damage to the door mesh, frame, or hinge."},
+                {"step": 3, "title": "Test wall outlet & external ventilation", "detail": "Confirm the outlet works with a low-power lamp and exterior air vents are unobstructed."},
+                {"step": 4, "title": "Escalate any internal fault to certified service", "detail": f"For heating failure, sparking, or error codes, stop use and contact an authorized {brand or 'OEM'} service center."},
+            ]
+        return [
+            {"step": 1, "title": f"Unplug {model_label} & perform visual external check", "detail": "Switch off/unplug at the wall and check outlet power, breaker, and exterior cords or hoses safely."},
+            {"step": 2, "title": "Inspect accessible external filters, seals & clearance", "detail": "Clean only user-removable exterior filters/seals per the owner's manual without opening internal panels."},
+            {"step": 3, "title": "Record exact error code & consult OEM portal", "detail": f"Look up the exact model nameplate and displayed code on the official {brand or 'OEM'} support site."},
+            {"step": 4, "title": "Escalate internal faults to a certified technician", "detail": "Never attempt internal electrical, PCB, motor, or sealed-system work yourself."},
+        ]
+
     # Generic model/OS-tailored walkthrough (no fabricated hardware specs!)
     os_suffix = f" ({os_name})" if os_name else ""
     return [
@@ -180,7 +245,7 @@ def build_universal_tutorial(
     error_code = parsed.get("error_code")
     app_or_game = (parsed.get("app_or_game") or "").strip()
 
-    ck = normalize_cache_key("utut_v3", f"{exact_model}|{app_or_game}|{category}|{os_name}|{symptom}|{error_code or ''}|{intel.get('has_verified_internal_guide')}")
+    ck = normalize_cache_key("utut_v4", f"{exact_model}|{app_or_game}|{category}|{os_name}|{symptom}|{error_code or ''}|{intel.get('has_verified_internal_guide')}")
     cached = cache_get(ck)
     if cached is not None:
         return cached
