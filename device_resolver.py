@@ -11,7 +11,7 @@ from __future__ import annotations
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from typing import Any, Dict, List, Optional, Sequence
 
-from device_parser import ParsedDevice, parse_device_query
+from device_parser import ParsedDevice, is_followup_query, is_physical_symptom, parse_device_query
 from spec_adapters import (
     EPRELAdapter,
     MS_LEARN_URL,
@@ -21,6 +21,7 @@ from spec_adapters import (
     VerifiedRecord,
     WikimediaAdapter,
     build_oem_deep_links,
+    truncate_sentence,
 )
 from ttl_cache import TTL_QUERY_S, cache_get, cache_set, normalize_cache_key
 
@@ -58,14 +59,23 @@ def resolve_device_intel(
     category: str = "",
     adapters: Optional[Sequence[SpecSourceAdapter]] = None,
     parsed: Optional[ParsedDevice] = None,
-) -> Dict[str, Any]:
+) -> Optional[Dict[str, Any]]:
     """Return merged, parallel-fetched, cached device intel with license-tagged sources."""
+    # Follow-up guard: NEVER hit live adapters on conversational follow-ups
+    if (parsed and parsed.is_followup) or (not parsed and is_followup_query(query) and not brand):
+        return None
+
     p = parsed or parse_device_query(query=query, custom_device=f"{brand}".strip() if brand and brand.lower() not in query.lower() else "")
+    if p.is_followup:
+        return None
+
     exact_model = p.exact_model or ""
     eff_brand = brand or p.brand
     eff_cat = category or p.device_category
     eff_family = p.model_family or ""
     eff_symptom = p.symptom or ""
+    app_or_game = p.app_or_game or ""
+    is_sw_symptom = bool(p.is_pure_software or (app_or_game and not is_physical_symptom(eff_symptom)))
 
     # Safeguard #3: pure software/gaming error with no hardware model
     if p.is_pure_software and not exact_model:
@@ -76,7 +86,9 @@ def resolve_device_intel(
             "brand": eff_brand,
             "device_category": eff_cat,
             "os_or_platform": p.os_or_platform,
+            "app_or_game": app_or_game,
             "is_pure_software": True,
+            "is_software_symptom": True,
             "parsed_device": p.to_dict(),
             "summary": None,
             "image_url": None,
@@ -97,8 +109,14 @@ def resolve_device_intel(
             "internal_notice": None,
         }
 
-    lookup_q = exact_model or query.strip()
-    ck = normalize_cache_key(f"intel_v2:{eff_cat}", f"{lookup_q}|{eff_family}|{eff_symptom}")
+    # Never pass app_or_game or unvalidated freeform text to hardware adapters
+    lookup_q = exact_model.strip()
+    if not lookup_q:
+        return None
+    if app_or_game and app_or_game.lower() in lookup_q.lower():
+        return None
+
+    ck = normalize_cache_key(f"intel_v3:{eff_cat}", f"{lookup_q}|{eff_family}|{eff_symptom}|{is_sw_symptom}")
     cached = cache_get(ck)
     if cached is not None:
         return cached
@@ -142,12 +160,12 @@ def resolve_device_intel(
         if not image_url and rec.image_url:
             image_url = rec.image_url
         if not summary and d.get("summary"):
-            summary = str(d["summary"])
+            summary = truncate_sentence(str(d["summary"]), max_len=280)
         if isinstance(d.get("specs"), dict):
             specs.update(d["specs"])
         for lk in rec.external_links or []:
             _add_link(lk.get("label", ""), lk.get("url", ""))
-        if rec.source_name == "Repair.wiki":
+        if rec.source_name == "Repair.wiki" and not is_sw_symptom:
             has_verified_internal_guide = True
             guides.append(
                 {
@@ -155,12 +173,14 @@ def resolve_device_intel(
                     "source_name": rec.source_name,
                     "source_url": rec.source_url,
                     "license": rec.license,
-                    "summary": d.get("summary"),
+                    "summary": truncate_sentence(str(d.get("summary") or ""), max_len=220) if d.get("summary") else None,
                     "safety_warnings": rec.safety_warnings,
                 }
             )
 
-    for lk in build_oem_deep_links(brand=eff_brand, query=lookup_q, category=eff_cat, is_pure_software=False):
+    for lk in build_oem_deep_links(brand=eff_brand, query=lookup_q, category=eff_cat, is_pure_software=is_sw_symptom):
+        if is_sw_symptom and "teardown" in lk["label"].lower():
+            continue
         _add_link(lk["label"], lk["url"])
 
     if not sources:
@@ -170,11 +190,13 @@ def resolve_device_intel(
 
     result: Dict[str, Any] = {
         "device_query": lookup_q,
-        "exact_model": exact_model or lookup_q,
+        "exact_model": lookup_q,
         "brand": eff_brand,
         "device_category": eff_cat,
         "os_or_platform": p.os_or_platform,
+        "app_or_game": app_or_game,
         "is_pure_software": False,
+        "is_software_symptom": is_sw_symptom,
         "parsed_device": p.to_dict(),
         "summary": summary,
         "image_url": image_url,
@@ -183,7 +205,7 @@ def resolve_device_intel(
         "external_links": external_links,
         "sources": sources,
         "has_verified_internal_guide": has_verified_internal_guide,
-        "internal_notice": None if has_verified_internal_guide else NO_INTERNAL_NOTICE,
+        "internal_notice": None if (has_verified_internal_guide or is_sw_symptom) else NO_INTERNAL_NOTICE,
     }
     cache_set(ck, result, TTL_QUERY_S)
     return result

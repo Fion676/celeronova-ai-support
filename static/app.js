@@ -892,12 +892,13 @@
       data.safety_severity === "ESCALATE_CERTIFIED_TECH" ||
       data.mode === "safety_guardrail" ||
       (data.safety_check && data.safety_check.severity === "ESCALATE_CERTIFIED_TECH");
-    const hasDiagram = Boolean(!isSafetyEscalation && window.CeleronovaDiagrams && (stepsList.length || data.tutorial || data.detected_error_code));
+    const isFollowupOrSw = Boolean(data.is_followup || data.is_software_symptom);
+    const hasDiagram = Boolean(!isSafetyEscalation && !isFollowupOrSw && window.CeleronovaDiagrams && (stepsList.length || data.tutorial || data.detected_error_code));
     const diagramHtml = hasDiagram
       ? window.CeleronovaDiagrams.renderDiagramHtml(data, { compact: false })
       : "";
-    const devHint = (data.device_name || data.model || (customDeviceInput && customDeviceInput.value) || data.user_query || (data.tutorial && data.tutorial.brands) || "");
-    const modelBpHtml = !isSafetyEscalation && window.CeleronovaBlueprints
+    const devHint = (data.display_device_name || data.device_name || data.model || (customDeviceInput && customDeviceInput.value) || data.user_query || (data.tutorial && data.tutorial.brands) || "");
+    const modelBpHtml = !isSafetyEscalation && !isFollowupOrSw && window.CeleronovaBlueprints
       ? window.CeleronovaBlueprints.renderModelBlueprintCard(devHint, { audience: data.audience || userAudience })
       : "";
     const tn = data.technician_notes;

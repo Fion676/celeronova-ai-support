@@ -37,7 +37,109 @@ TYPO_REPLACEMENTS: List[Tuple[str, str]] = [
     (r"\bwi[\s-]*fi\b", "Wi-Fi"),
     (r"\bzte\s+axon\b", "ZTE Axon"),
     (r"\bcanon\s+pixma\b", "Canon PIXMA"),
+    # Normalize "Samsung s25 ultra" -> "Samsung Galaxy S25 Ultra" (avoid doubling "Galaxy Galaxy")
+    (r"\bsamsung\s+(?!galaxy\b)(s\d{2}(?:\s*(?:ultra|plus|fe|\+))?|z\s*(?:fold|flip)\s*\d?|a\d{2}[s]?|m\d{2}[s]?|f\d{2}[s]?|note\s*\d{1,2}(?:\s*ultra)?|tab\s*s\d{1,2}(?:\s*(?:ultra|plus|fe))?)\b", r"Samsung Galaxy \1"),
+    (r"\bgalaxy\s+s(\d{2})\s+ultra\b", r"Galaxy S\1 Ultra"),
+    (r"\bgalaxy\s+s(\d{2})\s+plus\b", r"Galaxy S\1 Plus"),
 ]
+
+FOLLOWUP_EXACT_RE = re.compile(
+    r"^(?:"
+    r"didn'?t\s+work(?:\s*[—–\-:,]?\s*(?:next\s+step|still\s+broken|try\s+next|nothing\s+changed))?|"
+    r"not\s+work(?:ing)?(?:\s+yet)?|"
+    r"still\s+(?:not\s+working|broken|same|happening|lagging|crashing|the\s+same|no\s+luck|nothing|fails?)|"
+    r"next\s+step(?:\s+please)?|"
+    r"try\s+(?:again|another|next(?:\s+step)?)|"
+    r"tried\s+(?:that|it|everything|both|this)(?:\s+already)?|"
+    r"already\s+tried(?:\s+that|\s+it)?|"
+    r"same\s+(?:issue|problem|error|thing)|"
+    r"that\s+(?:didn'?t|did\s+not)\s+(?:work|help)|"
+    r"that\s+fixed\s+it!?|fixed\s+it!?|it\s+worked!?|thanks?|thank\s+you|"
+    r"yes|no|yeah|nope|yep|ok|okay|sure|continue|go\s+on|more|what\s+next|now\s+what|"
+    r"explain\s+step\s+\d+(?:\s+simply)?|"
+    r"what\s+tools\s+do\s+i\s+need\??|"
+    r"how\s+long\s+will\s+(?:this|it)\s+take\??|"
+    r"how\s+do\s+i\s+know\s+it'?s\s+fixed\??|"
+    r"will\s+i\s+lose\s+(?:my\s+)?data\??|"
+    r"should\s+i\s+take\s+it\s+to\s+a\s+technician\??|"
+    r"how\s+much\s+does\s+repair\s+cost\??"
+    r")[\s.!?]*$",
+    re.IGNORECASE,
+)
+
+APP_GAME_CANON: Dict[str, str] = {
+    "honkai star rail": "Honkai: Star Rail",
+    "honkai: star rail": "Honkai: Star Rail",
+    "honkai": "Honkai: Star Rail",
+    "hsr": "Honkai: Star Rail",
+    "genshin impact": "Genshin Impact",
+    "genshin": "Genshin Impact",
+    "zenless zone zero": "Zenless Zone Zero",
+    "wuthering waves": "Wuthering Waves",
+    "call of duty mobile": "Call of Duty: Mobile",
+    "cod mobile": "Call of Duty: Mobile",
+    "codm": "Call of Duty: Mobile",
+    "call of duty": "Call of Duty",
+    "pubg mobile": "PUBG Mobile",
+    "pubg": "PUBG",
+    "bgmi": "BGMI",
+    "free fire": "Free Fire",
+    "valorant": "Valorant",
+    "fortnite": "Fortnite",
+    "minecraft": "Minecraft",
+    "roblox": "Roblox",
+    "apex legends": "Apex Legends",
+    "clash royale": "Clash Royale",
+    "clash of clans": "Clash of Clans",
+    "mobile legends": "Mobile Legends",
+    "league of legends": "League of Legends",
+    "wild rift": "League of Legends: Wild Rift",
+    "elden ring": "Elden Ring",
+    "cyberpunk 2077": "Cyberpunk 2077",
+    "gta v": "GTA V",
+    "gta 5": "GTA V",
+    "fc 24": "EA Sports FC 24",
+    "fc 25": "EA Sports FC 25",
+    "warzone": "Call of Duty: Warzone",
+    "instagram": "Instagram",
+    "whatsapp": "WhatsApp",
+    "youtube": "YouTube",
+    "netflix": "Netflix",
+    "spotify": "Spotify",
+    "discord": "Discord",
+    "telegram": "Telegram",
+    "tiktok": "TikTok",
+    "snapchat": "Snapchat",
+}
+
+APP_ON_DEVICE_RE = re.compile(
+    r"^(?P<app>.+?)\s+(?:game|app)?\s*(?:is|keeps?|won'?t|has|not|lag\w*|stutter\w*|freez\w*|crash\w*|slow|low\s+fps|fps\s+drop\w*|overheat\w*|drain\w*|not\s+opening|not\s+loading|stuck).*?\b(?:on|in|with|running\s+on)\s+(?:my\s+|the\s+)?(?P<dev>[a-zA-Z0-9][a-zA-Z0-9 +\-/]{1,60})$",
+    re.IGNORECASE,
+)
+
+GAME_LAG_RE = re.compile(
+    r"\b(lag|lagging|lags|stutter|stuttering|low\s+fps|fps\s+drop\w*|frame\s+drop\w*|choppy|unplayable|ping|packet\s+loss)\b",
+    re.IGNORECASE,
+)
+
+PHYSICAL_SYMPTOM_RE = re.compile(
+    r"\b(charge|charging|charger|usb-?c|port|cable|water|liquid|wet|moisture|drop|dropped|cracked|screen\s+damage|swollen|bulg|dead|won'?t\s+turn\s+on|not\s+turning\s+on|no\s+power|boot|power|button|hinge|bezel|speaker|mic|fan|overheat|hot|smell|burn|spark)\b",
+    re.IGNORECASE,
+)
+
+def is_followup_query(query: str) -> bool:
+    """Detect conversational follow-ups BEFORE parsing or calling live adapters."""
+    q = " ".join((query or "").strip().split())
+    if not q:
+        return True
+    if FOLLOWUP_EXACT_RE.match(q):
+        return True
+    low = q.lower().strip(" .!?—–-")
+    # Short follow-ups referencing prior turn without introducing a hardware brand/model
+    if len(low.split()) <= 4 and re.search(r"\b(next\s+step|didn'?t\s+work|still\s+broken|tried\s+that|same\s+issue|explain\s+step|not\s+working)\b", low):
+        return True
+    return False
+
 
 # Known OS/platform inference by brand/model token (open-world: defaults cleanly if unlisted)
 BRAND_CANON: Dict[str, Tuple[str, str]] = {
@@ -165,6 +267,8 @@ class ParsedDevice:
     error_code: Optional[str] = None
     is_pure_software: bool = False
     raw_query: str = ""
+    app_or_game: str = ""
+    is_followup: bool = False
 
     def to_dict(self) -> Dict[str, Any]:
         return asdict(self)
@@ -182,10 +286,8 @@ def clean_device_label(label: str) -> str:
     s = " ".join((label or "").strip().split())
     if not s or s.lower() in BUCKET_LABELS:
         return ""
-    # Fix "Brand (Brand)" or "Samsung (Samsung)"
-    m = re.match(r"^(.+?)\s*\(\s*\1\s*\)$", s, flags=re.IGNORECASE)
-    if m:
-        s = m.group(1).strip()
+    # Fix "Brand (Brand)" or "Samsung Galaxy (Samsung Galaxy)" anywhere in string
+    s = re.sub(r"\b([A-Za-z0-9][A-Za-z0-9 +\-/]{1,40}?)\s*\(\s*\1\s*\)", r"\1", s, flags=re.IGNORECASE).strip()
     # Fix duplicated leading word "Samsung Samsung ..."
     words = s.split()
     if len(words) >= 2 and words[0].lower() == words[1].lower():
@@ -263,9 +365,9 @@ def _infer_brand_and_os(model_text: str, category: str) -> Tuple[str, str]:
             "washer": "Appliance Firmware",
             "appliance": "Appliance Firmware",
             "software": "Windows / App Runtime",
-        }.get(category, "Verify OS in device settings")
+        }.get(category, "")
         return inferred, default_os
-    return "", "Verify OS in device settings"
+    return "", ""
 
 
 def _llm_parse_fallback(raw_query: str) -> Optional[Dict[str, str]]:
@@ -275,7 +377,7 @@ def _llm_parse_fallback(raw_query: str) -> Optional[Dict[str, str]]:
         return None
     prompt = (
         "Extract device and problem as strict JSON with keys: "
-        "brand, exact_model, model_family, device_category, os_or_platform, symptom, error_code. "
+        "brand, exact_model, model_family, device_category, os_or_platform, symptom, error_code, app_or_game. "
         "Return empty strings when absent. Query: " + raw_query[:300]
     )
     url = f"https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key={api_key}"
@@ -296,14 +398,74 @@ def _llm_parse_fallback(raw_query: str) -> Optional[Dict[str, str]]:
         return None
 
 
+def _canon_app_name(raw_app: str) -> str:
+    cleaned = " ".join((raw_app or "").strip().split())
+    cleaned = re.sub(r"^(?:the|my|this)\s+", "", cleaned, flags=re.IGNORECASE).strip()
+    cleaned = re.sub(r"\s+(?:game|app|application)$", "", cleaned, flags=re.IGNORECASE).strip()
+    low = cleaned.lower()
+    if low in APP_GAME_CANON:
+        return APP_GAME_CANON[low]
+    for key, canon in sorted(APP_GAME_CANON.items(), key=lambda kv: -len(kv[0])):
+        if key in low:
+            return canon
+    return cleaned
+
+
+def is_physical_symptom(symptom: str) -> bool:
+    return bool(PHYSICAL_SYMPTOM_RE.search(symptom or ""))
+
+
 def parse_device_query(query: str, custom_device: str = "") -> ParsedDevice:
     """Parse ANY user query into a clean, typo-fixed, symptom-stripped ParsedDevice."""
+    if not (custom_device or "").strip() and is_followup_query(query):
+        return ParsedDevice(
+            brand="",
+            exact_model="",
+            model_family="",
+            device_category="",
+            os_or_platform="",
+            symptom=(query or "").strip(),
+            error_code=None,
+            is_pure_software=False,
+            raw_query=(query or "").strip(),
+            app_or_game="",
+            is_followup=True,
+        )
+
     raw = " ".join(f"{custom_device or ''} {query or ''}".strip().split())
     norm = normalize_typos(raw)
     err_code = _extract_error_code(norm)
 
+    # Separate "<app/game> ... on/in/with <hardware_device>" BEFORE brand/model extraction
+    app_or_game = ""
+    extracted_dev_from_app = ""
+    extracted_sym_from_app = ""
+    m_app = APP_ON_DEVICE_RE.match(norm)
+    if m_app and not (custom_device or "").strip():
+        raw_app = m_app.group("app").strip()
+        raw_dev = normalize_typos(m_app.group("dev").strip(" ,.-:?!"))
+        raw_dev_low = raw_dev.lower()
+        has_known_app = raw_app.lower().strip() in APP_GAME_CANON or any(k in raw_app.lower() for k in APP_GAME_CANON) or bool(re.search(r"\b(game|app)\b", norm[: m_app.start("dev")], re.IGNORECASE))
+        has_hw_hint = any(k in raw_dev_low for k in BRAND_CANON) or bool(re.search(r"\b(galaxy|iphone|ipad|macbook|pixel|laptop|phone|pc|tablet|switch|ps\d|xbox)\b", raw_dev_low))
+        if has_known_app and has_hw_hint:
+            app_or_game = _canon_app_name(raw_app)
+            extracted_dev_from_app = clean_device_label(raw_dev)
+            mid_txt = norm[: m_app.start("dev")].strip()
+            if GAME_LAG_RE.search(mid_txt):
+                extracted_sym_from_app = "game lagging / low FPS"
+            else:
+                extracted_sym_from_app = re.sub(re.escape(raw_app), "", mid_txt, flags=re.IGNORECASE)
+                extracted_sym_from_app = re.sub(r"\b(?:on|in|with|running\s+on|for|game|app)\s*$", "", extracted_sym_from_app, flags=re.IGNORECASE).strip(" ,.-:?!") or "app/game issue"
+    elif not (custom_device or "").strip():
+        # Check if a known app/game name appears right before "on <device>" even with slightly different wording
+        m_simple = re.search(r"\b(honkai(?:\s*:\s*star\s*rail|\s+star\s+rail)?|genshin(?:\s+impact)?|zenless\s+zone\s+zero|wuthering\s+waves|pubg(?:\s+mobile)?|bgmi|free\s+fire|call\s+of\s+duty(?:\s+mobile)?|codm|minecraft|roblox|valorant|fortnite)\b.*?\b(?:on|in|with)\s+(?:my\s+|the\s+)?([a-zA-Z0-9][a-zA-Z0-9 +\-/]{1,55})$", norm, re.IGNORECASE)
+        if m_simple:
+            app_or_game = _canon_app_name(m_simple.group(1))
+            extracted_dev_from_app = clean_device_label(normalize_typos(m_simple.group(2).strip(" ,.-:?!")))
+            extracted_sym_from_app = "game lagging / low FPS" if GAME_LAG_RE.search(norm) else "game issue"
+
     # Check if this is purely a software/gaming error with no hardware model
-    dev_input = normalize_typos(custom_device) if custom_device else ""
+    dev_input = normalize_typos(custom_device) if custom_device else extracted_dev_from_app
     stripped = norm
     for _ in range(3):
         stripped = LEADING_FILLER_RE.sub("", stripped).strip()
@@ -317,10 +479,10 @@ def parse_device_query(query: str, custom_device: str = "") -> ParsedDevice:
         cand_model = stripped.strip(" ,.-:?!")
         symptom = ""
 
-    # If custom_device was explicitly supplied, trust it as the model candidate
+    # If custom_device or <app on device> was extracted, trust that hardware device strictly
     if dev_input:
         cand_model = clean_device_label(dev_input)
-        symptom = symptom or normalize_typos(query)
+        symptom = extracted_sym_from_app or symptom or normalize_typos(query)
 
     # Strip leading filler again from model candidate
     for _ in range(2):
@@ -328,8 +490,9 @@ def parse_device_query(query: str, custom_device: str = "") -> ParsedDevice:
     cand_model = clean_device_label(cand_model)
 
     # Strip trailing standalone error code words or stray prepositions from model name (word-boundary safe!)
-    cand_model = re.sub(r"\s+(?:error|code|has|is|was|keeps|wont|won't|not|with|showing|giving|having)\b.*$", "", cand_model, flags=re.IGNORECASE).strip()
-    cand_model = re.sub(r"\s+(?:5b\d{2}|b2\d{2}|0x[0-9a-f]{8}|van\s*-?\s*\d{3,4})$", "", cand_model, flags=re.IGNORECASE).strip()
+    if not extracted_dev_from_app:
+        cand_model = re.sub(r"\s+(?:error|code|has|is|was|keeps|wont|won't|not|with|showing|giving|having)\b.*$", "", cand_model, flags=re.IGNORECASE).strip()
+        cand_model = re.sub(r"\s+(?:5b\d{2}|b2\d{2}|0x[0-9a-f]{8}|van\s*-?\s*\d{3,4})$", "", cand_model, flags=re.IGNORECASE).strip()
     # Guard against bare software/error terms becoming a fake hardware model
     cand_stripped_sw = PURE_SOFTWARE_RE.sub("", cand_model).strip(" ,.-:?!0123456789")
     cand_stripped_sw = re.sub(r"\b(windows|update|error|code|crash|crashes|crashing|issue|problem|fix|game|gaming|app|pc)\b", "", cand_stripped_sw, flags=re.IGNORECASE).strip(" ,.-:?!")
@@ -346,13 +509,15 @@ def parse_device_query(query: str, custom_device: str = "") -> ParsedDevice:
             error_code=err_code,
             is_pure_software=True,
             raw_query=raw,
+            app_or_game=app_or_game,
+            is_followup=False,
         )
 
     # Remove generic trailing device words only if a real brand/model precedes them
     # (keep e.g. "LG washing machine" intact, drop stray "phone" after "ZTE Axon 40 Ultra phone")
     cand_model = re.sub(r"\b(\w+\s+\w+\s+\w+)\s+(?:phone|mobile|device|smartphone)\b$", r"\1", cand_model, flags=re.IGNORECASE).strip()
 
-    category = _infer_category(norm, pure_sw_only, bool(cand_model))
+    category = _infer_category(cand_model or norm, pure_sw_only, bool(cand_model))
     brand, os_name = _infer_brand_and_os(cand_model, category)
 
     # Optional lightweight LLM JSON fallback when brand/model couldn't be identified
@@ -365,6 +530,7 @@ def parse_device_query(query: str, custom_device: str = "") -> ParsedDevice:
             os_name = llm.get("os_or_platform") or os_name
             symptom = llm.get("symptom") or symptom
             err_code = llm.get("error_code") or err_code
+            app_or_game = app_or_game or (llm.get("app_or_game") or "").strip()
 
     # Canonicalize known brand casing inside exact_model (e.g. "zte axon 40 ultra" -> "ZTE Axon 40 Ultra")
     if cand_model and brand:
@@ -375,9 +541,10 @@ def parse_device_query(query: str, custom_device: str = "") -> ParsedDevice:
         elif brand.lower() == "tp-link" and cand_model.lower().startswith("tp link"):
             cand_model = "TP-Link" + cand_model[7:]
 
-    # Special crisp casing for common series words
-    for word, proper in (("note", "Note"), ("pro", "Pro"), ("max", "Max"), ("ultra", "Ultra"), ("plus", "Plus"), ("axon", "Axon"), ("pixma", "PIXMA"), ("archer", "Archer"), ("tuf", "TUF"), ("rog", "ROG")):
+    # Special crisp casing for common series words & Samsung Galaxy S/A/M/Z models
+    for word, proper in (("galaxy", "Galaxy"), ("note", "Note"), ("pro", "Pro"), ("max", "Max"), ("ultra", "Ultra"), ("plus", "Plus"), ("axon", "Axon"), ("pixma", "PIXMA"), ("archer", "Archer"), ("tuf", "TUF"), ("rog", "ROG")):
         cand_model = re.sub(rf"\b{word}\b", proper, cand_model, flags=re.IGNORECASE)
+    cand_model = re.sub(r"\b([sazmf])(\d{2})\b", lambda m: m.group(1).upper() + m.group(2), cand_model)
     cand_model = clean_device_label(cand_model)
 
     model_family = _extract_model_family(cand_model, brand) if cand_model else ""
@@ -394,4 +561,6 @@ def parse_device_query(query: str, custom_device: str = "") -> ParsedDevice:
         error_code=err_code,
         is_pure_software=False,
         raw_query=raw,
+        app_or_game=app_or_game,
+        is_followup=False,
     )

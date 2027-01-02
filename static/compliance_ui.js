@@ -56,26 +56,44 @@
    * Multi-source resolved device card: real thumbnail/overview/guides,
    * license-tagged attribution badges, and external iFixit / OEM manual buttons.
    */
+  function sentenceTruncate(text, maxLen) {
+    const s = String(text || "").replace(/\s+/g, " ").trim();
+    if (s.length <= maxLen) return s;
+    const head = s.slice(0, maxLen);
+    const re = /[.!?](?=\s|$)/g;
+    let m, lastEnd = -1;
+    while ((m = re.exec(head)) !== null) lastEnd = m.index + 1;
+    if (lastEnd >= 40) return head.slice(0, lastEnd).trim();
+    const sp = head.lastIndexOf(" ");
+    return (sp > 40 ? head.slice(0, sp).replace(/[,;:-]+$/, "") : head) + "…";
+  }
+
   function renderDeviceIntelCard(intel) {
     if (!intel || typeof intel !== "object") return "";
     const thumb = safeUrl(intel.image_url || intel.imageUrl || intel.thumbnail_url);
     const title = intel.exact_model || intel.device_query || "Verified Device Lookup";
     const cat = intel.device_category && intel.device_category !== "device" ? String(intel.device_category).toUpperCase() : "";
+    const appTag = intel.app_or_game ? String(intel.app_or_game) : "";
     const brandTag = [intel.brand, cat].filter(Boolean).join(" · ");
     const specs = intel.specs && typeof intel.specs === "object" ? intel.specs : {};
+    const rawOs = String(specs.os || intel.os_or_platform || "").trim();
+    const cleanOs = /^verify\s+os\b/i.test(rawOs) ? "" : rawOs;
     const specPills = [
-      specs.os || intel.os_or_platform,
+      cleanOs,
       specs.chipset,
       specs.release_year,
     ].filter(Boolean).map((v) => `<span class="intel-pill">${esc(v)}</span>`).join("");
-    const facts = Array.isArray(intel.verified_facts) ? intel.verified_facts : [];
-    const summary = intel.summary ? String(intel.summary).slice(0, 260) : "";
+    const rawFacts = Array.isArray(intel.verified_facts) ? intel.verified_facts : [];
+    const facts = rawFacts.length
+      ? rawFacts.map((f) => sentenceTruncate(f, 280)).filter(Boolean)
+      : (intel.summary ? [sentenceTruncate(intel.summary, 280)] : []);
+    // Render summary ONCE (inside Verified Device Facts only — never duplicated in card body)
     const guides = Array.isArray(intel.guides) ? intel.guides : [];
     const extLinks = Array.isArray(intel.external_links || intel.externalLinks) ? (intel.external_links || intel.externalLinks) : [];
     const sources = Array.isArray(intel.sources) ? intel.sources : [];
     const hasGuide = Boolean(intel.has_verified_internal_guide);
-    const isPureSw = Boolean(intel.is_pure_software);
-    const notice = isPureSw
+    const isSwOrGame = Boolean(intel.is_pure_software || intel.is_software_symptom);
+    const notice = isSwOrGame
       ? ""
       : (intel.internal_notice || (!hasGuide
           ? "No verified internal schematic on file — open the official OEM manual or external teardown search below."
@@ -100,7 +118,7 @@
 
     const badgesHtml = sources.map((s) => renderSourceAttributionBadge(s)).join("");
 
-    if (!thumb && !summary && !factsHtml && !guidesHtml && !linksHtml && !notice) return "";
+    if (!thumb && !factsHtml && !guidesHtml && !linksHtml && !notice) return "";
     return `
       <div class="intel-card">
         <div class="intel-head">
@@ -109,9 +127,9 @@
             <div class="intel-title-row">
               <div class="intel-title">${esc(title)}</div>
               ${brandTag ? `<span class="intel-cat-badge">${esc(brandTag)}</span>` : ""}
+              ${appTag ? `<span class="intel-cat-badge">${esc(appTag)}</span>` : ""}
             </div>
             ${specPills ? `<div class="intel-pills">${specPills}</div>` : ""}
-            ${summary ? `<p class="intel-summary">${esc(summary)}${intel.summary && intel.summary.length > 260 ? "…" : ""}</p>` : ""}
           </div>
         </div>
         ${factsHtml}

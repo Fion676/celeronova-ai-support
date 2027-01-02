@@ -26,21 +26,68 @@ FCC_ID_URL = "https://www.fcc.gov/oet/ea/fccid"
 MS_LEARN_URL = "https://learn.microsoft.com/en-us/windows/win32/com/com-error-codes-10"
 
 TECH_RELEVANCE_RE = re.compile(
-    r"\b(smartphone|phone|mobile|android|iphone|ios|ipad|tablet|laptop|notebook|computer|pc|macbook|"
-    r"router|wi-fi|wifi|modem|wireless|network|printer|inkjet|laser|scanner|pixma|ecotank|"
-    r"camera|dslr|mirrorless|console|playstation|xbox|nintendo|steam\s*deck|"
-    r"smartwatch|wearable|earbuds?|headphones?|speaker|tv|television|monitor|display|"
-    r"washing\s+machine|washer|dryer|refrigerator|fridge|dishwasher|air\s+conditioner|appliance|"
-    r"flagship|phablet|series|electronics|hardware|device|processor|chipset|soc|gpu|cpu)\b",
+    r"\b(smartphone|mobile\s+phone|feature\s+phone|android\s+phone|iphone|ipad|tablet\s+computer|"
+    r"laptop|notebook\s+computer|desktop\s+computer|personal\s+computer|macbook|chromebook|ultrabook|"
+    r"wi-fi\s+router|wireless\s+router|modem|inkjet\s+printer|laser\s+printer|printer|scanner|pixma|ecotank|"
+    r"dslr|mirrorless\s+camera|digital\s+camera|video\s+game\s+console|game\s+console|handheld\s+console|"
+    r"playstation|xbox|nintendo\s+switch|steam\s*deck|smartwatch|fitness\s+tracker|"
+    r"wireless\s+earbuds?|earbuds?|headphones?|soundbar|smart\s+tv|oled\s+tv|qled\s+tv|television\s+set|computer\s+monitor|"
+    r"washing\s+machine|clothes\s+dryer|refrigerator|dishwasher|air\s+conditioner|microwave\s+oven|home\s+appliance|"
+    r"electronic\s+device|consumer\s+electronics|microprocessor|processor|graphics\s+card|gpu|cpu|system\s+on\s+a\s+chip|phablet)\b",
     re.IGNORECASE,
 )
 
 DISQUALIFY_WIKI_RE = re.compile(
-    r"\b(may\s+refer\s+to|disambiguation|television\s+series|tv\s+series|film|movie|album|song|"
-    r"actor|actress|singer|footballer|athlete|politician|village|city|river|mountain|company\s+founded\s+in|"
-    r"novel|comic|character|species|genus)\b",
+    r"\b(may\s+refer\s+to|disambiguation|television\s+series|tv\s+series|teen\s+drama|mockumentary|"
+    r"video\s+game|role-playing\s+game|action\s+rpg|gacha|film|movie|album|song|single\s+by|"
+    r"band|musician|actor|actress|singer|footballer|athlete|politician|novel|anime|manga|"
+    r"comic|fictional|character|village|city|municipality|river|mountain|species|genus|company\s+founded\s+in)\b",
     re.IGNORECASE,
 )
+
+WIKIDATA_HW_CLASSES = {
+    "Q17517",    # mobile phone
+    "Q22645",    # smartphone
+    "Q155972",   # tablet computer
+    "Q3962",     # laptop
+    "Q68",       # computer
+    "Q8076",     # video game console
+    "Q5318",     # wireless router / router
+    "Q82",       # printer
+    "Q15328",    # camera
+    "Q8072",     # television? (no, Q8072 is volcano! using safe Q289779/Q125191/etc.)
+    "Q125191",   # camera/device
+    "Q289779",   # television set
+    "Q5290",     # computer monitor
+    "Q186819",   # headphones
+    "Q166142",   # software (explicitly NOT hardware) -> skipped via check
+    "Q1244442",  # smartwatch
+    "Q5300",     # CPU
+    "Q1990152",  # GPU
+    "Q1751226",  # washing machine
+    "Q37828",    # refrigerator
+    "Q212920",   # home appliance
+    "Q2858615",  # electronic device
+}
+WIKIDATA_HW_CLASSES.discard("Q8072")
+WIKIDATA_HW_CLASSES.discard("Q166142")
+
+
+def truncate_sentence(text: str, max_len: int = 260) -> str:
+    """Truncate cleanly at the last full sentence boundary — never mid-word."""
+    s = " ".join((text or "").strip().split())
+    if len(s) <= max_len:
+        return s
+    head = s[:max_len]
+    # Prefer the last sentence terminator (. ! ?) with a space or end after it
+    m = list(re.finditer(r"[.!?](?=\s|$)", head))
+    if m and m[-1].start() >= 40:
+        return head[: m[-1].end()].strip()
+    # Fallback: cut at last word boundary and add ellipsis
+    sp = head.rfind(" ")
+    if sp > 40:
+        return head[:sp].rstrip(",;:-") + "…"
+    return head.rstrip() + "…"
 
 
 def _now_iso() -> str:
@@ -403,7 +450,10 @@ class WikimediaAdapter(SpecSourceAdapter):
         for hit in hits:
             title = str(hit.get("title") or "").strip()
             snippet = re.sub(r"<[^>]+>", "", str(hit.get("snippet") or "")).strip()
-            if not _is_relevant_wiki_hit(title, snippet, snippet, brand, term):
+            if not title or DISQUALIFY_WIKI_RE.search(f"{title} {snippet}"):
+                continue
+            model_toks = [t.lower() for t in re.findall(r"[a-zA-Z0-9]{2,}", term or "") if len(t) >= 2]
+            if model_toks and not any(t in title.lower() for t in model_toks) and not (brand and brand.lower() in title.lower()):
                 continue
             wp_title = urllib.parse.quote(title.replace(" ", "_"), safe="_()")
             wp = _http_get_json(f"https://en.wikipedia.org/api/rest_v1/page/summary/{wp_title}", timeout_s=self.timeout_s)
@@ -413,11 +463,21 @@ class WikimediaAdapter(SpecSourceAdapter):
                 continue
             desc = str(wp.get("description") or "")
             extract = str(wp.get("extract") or "")
-            if not _is_relevant_wiki_hit(str(wp.get("title") or title), desc, extract, brand, term):
+            qid = str(wp.get("wikibase_item") or "")
+            if not _is_relevant_wiki_hit(
+                str(wp.get("title") or title),
+                desc,
+                extract,
+                brand,
+                term,
+                wikibase_item=qid,
+                timeout_s=self.timeout_s,
+            ):
                 continue
             thumb = (wp.get("thumbnail") or {}).get("source")
             page_url = ((wp.get("content_urls") or {}).get("desktop") or {}).get("page") or f"https://en.wikipedia.org/wiki/{wp_title}"
             specs = _extract_wiki_specs(extract, desc)
+            clean_sum = truncate_sentence(extract or desc, max_len=280) if (extract or desc) else None
             return VerifiedRecord(
                 source_name="Wikipedia + Wikidata",
                 source_url=page_url,
@@ -429,7 +489,7 @@ class WikimediaAdapter(SpecSourceAdapter):
                 external_links=[{"label": "Wikipedia Overview", "url": page_url}],
                 data={
                     "title": wp.get("title") or title,
-                    "summary": extract or desc or None,
+                    "summary": clean_sum,
                     "description": desc or None,
                     "specs": specs,
                 },

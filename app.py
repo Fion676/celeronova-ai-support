@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import json
 import os
+import re
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Optional
@@ -16,13 +17,13 @@ from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
-from device_parser import clean_device_label, parse_device_query
+from device_parser import clean_device_label, is_followup_query, is_physical_symptom, parse_device_query
 from device_resolver import resolve_device_intel
 from eval import run_evaluation
 from image_ocr import extract_text_from_image, tesseract_available
 from rag_engine import CeleronovaRAGEngine
 from safety_guardrails import build_escalation_response, check_safety_hazard
-from spec_adapters import fetch_verified_spec_or_fallback
+from spec_adapters import fetch_verified_spec_or_fallback, truncate_sentence
 from tech_rundown import build_technician_notes
 from translator import LANGUAGES, prepare_query, translate_response
 from universal_tutorial import build_universal_tutorial
@@ -41,7 +42,7 @@ from error_tutorials import ERROR_ALIASES, ERROR_TUTORIALS
 app = FastAPI(
     title="Celeronova — Universal Open-World Tech Support AI ($0 Commercial-Safe)",
     description="SIC 2.0-17 AI Capstone v8.6: Open-world parser, parallel Wikimedia+Repair.wiki+EPREL resolver, grounded tutorials & deterministic safety guardrails.",
-    version="8.6.0",
+    version="8.6.1",
 )
 
 
@@ -139,7 +140,7 @@ class FeedbackRequest(BaseModel):
 def health():
     return {
         "status": "ok",
-        "version": "8.6.0",
+        "version": "8.6.1",
         "project": engine.kb["metadata"]["project"],
         "engine_mode": "live_gemini_rag" if engine.live_llm_ready else "offline_hybrid_rag",
         "live_llm_ready": engine.live_llm_ready,
@@ -239,12 +240,15 @@ def resolve_device_endpoint(
         sid = engine.get_or_create_session(None).session_id
         return build_escalation_response(pre, sid, phase="pre_check")
     parsed = parse_device_query(query=query, custom_device=brand if brand and brand.lower() not in query.lower() else "")
-    return resolve_device_intel(
-        query=parsed.exact_model or query,
+    if parsed.is_followup:
+        return {"resolved": False, "is_followup": True, "device_intel": None}
+    intel = resolve_device_intel(
+        query=parsed.exact_model or "",
         brand=brand or parsed.brand,
         category=category or parsed.device_category,
         parsed=parsed,
     )
+    return intel if intel is not None else {"resolved": False, "device_intel": None}
 
 
 def _response_text_for_postcheck(resp: dict) -> str:
@@ -283,28 +287,91 @@ def _attach_audience(
     if query_text:
         resp["user_query"] = query_text
     tut = resp.get("tutorial")
+    sid = resp.get("session_id")
+    session_obj = engine.sessions.get(sid) if sid else None
     raw_dev = custom_device or resp.get("device_name") or resp.get("model") or ""
+
+    # Follow-up guard: detect BEFORE calling parse_device_query() for hardware or resolve_device_intel()
+    followup_intents = {
+        "next_step", "followup_answered", "explain_step", "clarify_meta",
+        "confirm_fixed", "escalate_check", "counter_question", "tutorial_meta",
+        "data_safety_check", "repair_cost_check", "tools_check", "time_check",
+        "verify_fix_check", "handoff_check", "followup_reset",
+    }
+    is_fu = bool(
+        (not custom_device and is_followup_query(query_text))
+        or str(resp.get("intent") or "").lower() in followup_intents
+    )
+    if is_fu:
+        prior_dev = clean_device_label(
+            (session_obj.device_name if session_obj and session_obj.device_name else "")
+            or resp.get("device_name")
+            or raw_dev
+        )
+        if prior_dev:
+            resp["device_name"] = prior_dev
+            resp["display_device_name"] = prior_dev
+        if isinstance(resp.get("answer_intro"), str):
+            resp["answer_intro"] = clean_device_label(resp["answer_intro"]) if "(" in resp["answer_intro"] and re.search(r"([A-Za-z0-9 ]+)\s*\(\s*\1\s*\)", resp["answer_intro"], re.I) else resp["answer_intro"]
+        resp["is_followup"] = True
+        resp["is_software_symptom"] = True
+        resp["device_intel"] = None
+        resp["parsed_device"] = {
+            "brand": "",
+            "exact_model": prior_dev,
+            "model_family": "",
+            "device_category": (session_obj.category_id if session_obj else "") or "",
+            "os_or_platform": "",
+            "app_or_game": "",
+            "symptom": query_text,
+            "error_code": None,
+            "is_pure_software": False,
+            "is_followup": True,
+            "raw_query": query_text,
+        }
+        return resp
+
     parsed = parse_device_query(query=query_text or raw_dev, custom_device=custom_device or "")
-    # Eliminate bucket names and "Brand (Brand)" duplication in response device_name
-    if parsed.exact_model:
-        resp["device_name"] = parsed.exact_model
-    elif raw_dev:
-        cleaned = clean_device_label(raw_dev)
-        if cleaned:
-            resp["device_name"] = cleaned
+    # Single source of truth for display_device_name everywhere
+    display_dev = clean_device_label(parsed.exact_model or parsed.brand or raw_dev)
+    if display_dev:
+        prev_rag_dev = str(resp.get("device_name") or "").strip()
+        resp["device_name"] = display_dev
+        resp["display_device_name"] = display_dev
+        if session_obj is not None and parsed.exact_model:
+            session_obj.device_name = display_dev
+        # Normalize RAG intro header so it matches canonical exact_model (never "Samsung Galaxy (Samsung Galaxy)")
+        if isinstance(resp.get("answer_intro"), str):
+            intro_txt = resp["answer_intro"]
+            intro_txt = re.sub(r"\b([A-Za-z0-9][A-Za-z0-9 +\-/]{1,40}?)\s*\(\s*\1\s*\)", r"\1", intro_txt, flags=re.IGNORECASE)
+            if prev_rag_dev and prev_rag_dev.lower() != display_dev.lower() and prev_rag_dev.lower() in display_dev.lower():
+                intro_txt = intro_txt.replace(f"**{prev_rag_dev}**", f"**{display_dev}**")
+            resp["answer_intro"] = intro_txt
 
     cat = category_id or parsed.device_category or resp.get("category_id") or (tut or {}).get("category") or ""
     intel = resolve_device_intel(
-        query=parsed.exact_model or query_text or raw_dev,
+        query=parsed.exact_model or "",
         brand=parsed.brand,
         category=cat,
         parsed=parsed,
     )
 
+    is_sw_sym = bool(
+        parsed.is_pure_software
+        or (intel and intel.get("is_software_symptom"))
+        or (parsed.app_or_game and not is_physical_symptom(parsed.symptom))
+    )
+    resp["is_followup"] = False
+    resp["is_software_symptom"] = is_sw_sym
+    if parsed.app_or_game:
+        resp["app_or_game"] = parsed.app_or_game
+
     # Upgrade generic boilerplate to grounded model/OS-tailored walkthrough
     needs_universal = bool(
-        parsed.exact_model
+        intel
+        and parsed.exact_model
         and not parsed.is_pure_software
+        and not parsed.app_or_game
         and (
             _is_generic_boilerplate(resp)
             or parsed.device_category in ("router", "printer", "console", "camera", "wearable")
@@ -320,17 +387,24 @@ def _attach_audience(
             resp["status"] = "ok"
         resp["detected_error_code"] = parsed.error_code or resp.get("detected_error_code")
         intel["verified_facts"] = utut.get("verified_facts") or []
-    elif intel.get("summary"):
-        intel["verified_facts"] = [str(intel["summary"])[:240]]
+    elif intel:
+        # Keep summary cleanly in ONE place (verified_facts only — compliance_ui.js won't duplicate it)
+        vf = []
+        if intel.get("summary"):
+            vf.append(truncate_sentence(str(intel["summary"]), max_len=280))
+        for g in intel.get("guides") or []:
+            if g.get("summary"):
+                vf.append(f"Repair.wiki ({g.get('title')}): {truncate_sentence(str(g['summary']), max_len=220)}")
+        intel["verified_facts"] = vf
 
     resp["parsed_device"] = parsed.to_dict()
     resp["device_intel"] = intel
-    primary_source = (intel.get("sources") or [None])[0]
-    if aud == "technician" and not parsed.is_pure_software:
+    primary_source = ((intel or {}).get("sources") or [None])[0]
+    if aud == "technician" and not parsed.is_pure_software and not is_sw_sym:
         code = parsed.error_code or resp.get("detected_error_code") or (tut or {}).get("code") or ""
         resp["technician_notes"] = build_technician_notes(
             tut,
-            device_name=parsed.exact_model or raw_dev,
+            device_name=display_dev or raw_dev,
             category_id=cat,
             error_code=code,
             query_text=query_text,
@@ -339,7 +413,7 @@ def _attach_audience(
             resp["technician_notes"]["source_metadata"] = primary_source
     resp["source_metadata"] = primary_source or fetch_verified_spec_or_fallback(
         brand=parsed.brand,
-        model_query=parsed.exact_model or query_text or raw_dev,
+        model_query=display_dev or query_text or raw_dev,
         category=cat,
     ).to_dict()
     return resp

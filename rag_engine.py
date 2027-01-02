@@ -1953,6 +1953,11 @@ class CeleronovaRAGEngine:
                 tutorial_card = None
             else:
                 brand_badge = " + ".join(b["name"] for b in brands[:3])
+                show_brand_paren = bool(
+                    brand_badge
+                    and brand_badge.lower() != device_label.lower()
+                    and brand_badge.lower() not in device_label.lower()
+                )
                 if err_code:
                     if err_code.get("match_source") == "plain_english_symptom":
                         intro = (
@@ -1963,20 +1968,30 @@ class CeleronovaRAGEngine:
                     else:
                         intro = (
                             f"Here's the step-by-step fix tutorial for **{err_code['title']}** on **{device_label}**"
-                            + (f" ({brand_badge})" if brand_badge else "")
+                            + (f" ({brand_badge})" if show_brand_paren else "")
                             + f":\n\n{err_code['what_it_means']}"
                         )
                         scope = "error_tutorial"
                 elif scope == "exact_model" and top:
                     intro = f"Here's the step-by-step fix tutorial for your **{device_label}**, grounded in *{top['title']}* ({top['section']}, p.{top['page']}):"
                 elif brands and top:
-                    intro = (
-                        f"Tailored for **{device_label}** (**{brand_badge}**), combining our verified *{top['title']}* guide "
-                        f"({top['section']}, p.{top['page']}) with **{brand_badge}**-specific checks:"
-                    )
+                    if show_brand_paren:
+                        intro = (
+                            f"Tailored for **{device_label}** (**{brand_badge}**), combining our verified *{top['title']}* guide "
+                            f"({top['section']}, p.{top['page']}) with **{brand_badge}**-specific checks:"
+                        )
+                    else:
+                        intro = (
+                            f"Tailored for **{device_label}**, combining our verified *{top['title']}* guide "
+                            f"({top['section']}, p.{top['page']}):"
+                        )
                     scope = "brand_plus_rag"
                 elif brands:
-                    intro = f"Here's specific troubleshooting guidance for **{device_label}** (**{brand_badge}**):"
+                    intro = (
+                        f"Here's specific troubleshooting guidance for **{device_label}** (**{brand_badge}**):"
+                        if show_brand_paren
+                        else f"Here's specific troubleshooting guidance for **{device_label}**:"
+                    )
                     scope = "brand_knowledge"
                 else:
                     intro = f"Here's the step-by-step fix tutorial for **{device_label}** (*{top['title']}*, {top['section']}, p.{top['page']}):"

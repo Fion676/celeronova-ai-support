@@ -1387,7 +1387,10 @@
         { x: 530, y: 76, lx: 465, ly: 52, label: "External water / hose supply" },
       ]};
     }
-    if (cat === "phone" || /phone|iphone|galaxy|xiaomi|redmi|honor|huawei|pixel|nothing|fairphone|redmagic|oneplus|blackberry/.test(dev)) {
+    const isSwSym = Boolean(data && (data.is_software_symptom || data.is_followup || (data.device_intel && (data.device_intel.is_software_symptom || data.device_intel.is_pure_software))));
+    const symTxt = String((data && (data.user_query || (data.parsed_device && data.parsed_device.symptom) || "")) || "").toLowerCase();
+    const isPhysicalSym = /\b(charge|charging|charger|usb-?c|port|cable|water|liquid|wet|moisture|drop|cracked|screen\s+damage|swollen|dead|won'?t\s+turn\s+on|not\s+turning\s+on|no\s+power|boot|power|button|hinge|bezel|speaker|mic|fan|overheat|hot|smell|burn|spark)\b/.test(symTxt);
+    if (!isSwSym && isPhysicalSym && (cat === "phone" || /phone|iphone|galaxy|xiaomi|redmi|honor|huawei|pixel|nothing|fairphone|redmagic|oneplus|blackberry/.test(dev))) {
       return { tpl: "smartphone_external", fig: "FIG-PH-GEN", title: "Smartphone External Inspection Points (External Only)", hl: ["usbc", "keys", "charger"], pins: [
         { x: 344, y: 142, lx: 396, ly: 158, label: "Force restart (Power / Vol Down)" },
         { x: 495, y: 86, lx: 422, ly: 44, label: "Inspect USB-C port (dry, lint-free)" },

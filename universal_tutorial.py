@@ -11,6 +11,8 @@ from __future__ import annotations
 
 from typing import Any, Dict, List, Optional
 
+from device_parser import clean_device_label
+from spec_adapters import truncate_sentence
 from ttl_cache import TTL_QUERY_S, cache_get, cache_set, normalize_cache_key
 
 
@@ -81,18 +83,20 @@ def _tailored_steps(
         ]
 
     if category in ("camera", "console", "wearable", "audio", "tv"):
+        os_suffix = f" ({os_name})" if os_name else ""
         return [
             {"step": 1, "title": f"Power-cycle {model_label}", "detail": "Power off completely (hold Power 10–15s if frozen), remove external accessories/cards, wait 30 seconds, and restart."},
             {"step": 2, "title": "Inspect external ports, cables & contacts", "detail": "Clean visible dust from ports/pogo pins with a dry soft brush and test with a known-good cable or charger."},
-            {"step": 3, "title": f"Check firmware / companion app ({os_name})", "detail": f"Update firmware via the official {brand or 'OEM'} utility/app and note any exact blink pattern or error code."},
+            {"step": 3, "title": f"Check firmware / companion app{os_suffix}", "detail": f"Update firmware via the official {brand or 'OEM'} utility/app and note any exact blink pattern or error code."},
             {"step": 4, "title": "Verify via official OEM support", "detail": "Never open sealed or mains-powered enclosures without training — use the official support & external links below."},
         ]
 
     # Generic model/OS-tailored walkthrough (no fabricated hardware specs!)
+    os_suffix = f" ({os_name})" if os_name else ""
     return [
-        {"step": 1, "title": f"Restart {model_label} & isolate external causes", "detail": f"Perform a clean restart ({os_name}), unplug unnecessary peripherals/accessories, and note whether the symptom ({symptom or 'issue'}) happens immediately or after sleep/load."},
+        {"step": 1, "title": f"Restart {model_label} & isolate external causes", "detail": f"Perform a clean restart{os_suffix}, unplug unnecessary peripherals/accessories, and note whether the symptom ({symptom or 'issue'}) happens immediately or after sleep/load."},
         {"step": 2, "title": "Check external ports, cables & connectivity", "detail": "Verify power/data cables are firmly seated and test a known-good wall outlet or spare cable."},
-        {"step": 3, "title": f"Update firmware / drivers / OS ({os_name})", "detail": f"Check official {brand or 'manufacturer'} software/settings for pending security, driver, or firmware updates."},
+        {"step": 3, "title": f"Update firmware / drivers / OS{os_suffix}", "detail": f"Check official {brand or 'manufacturer'} software/settings for pending security, driver, or firmware updates."},
         {"step": 4, "title": "Review official documentation", "detail": "For internal hardware faults or schematics, verify exact model/SKU and instructions via the official OEM manual or external teardown search below."},
     ]
 
@@ -102,33 +106,30 @@ def build_universal_tutorial(
     intel: Dict[str, Any],
 ) -> Optional[Dict[str, Any]]:
     """Return cached, grounded tutorial separating Verified Device Facts vs Tailored Diagnostic Steps."""
-    if parsed.get("is_pure_software"):
+    if parsed.get("is_pure_software") or parsed.get("is_followup"):
         return None
 
-    exact_model = (parsed.get("exact_model") or "").strip()
+    exact_model = clean_device_label(parsed.get("exact_model") or "")
     if not exact_model:
         return None
     brand = (parsed.get("brand") or "").strip()
     category = (parsed.get("device_category") or "device").strip()
-    os_name = (parsed.get("os_or_platform") or "Verify OS").strip()
+    raw_os = (parsed.get("os_or_platform") or "").strip()
+    os_name = "" if raw_os.lower().startswith("verify os") else raw_os
     symptom = (parsed.get("symptom") or "").strip()
     error_code = parsed.get("error_code")
 
-    ck = normalize_cache_key("utut", f"{exact_model}|{symptom}|{error_code or ''}|{intel.get('has_verified_internal_guide')}")
+    ck = normalize_cache_key("utut_v2", f"{exact_model}|{symptom}|{error_code or ''}|{intel.get('has_verified_internal_guide')}")
     cached = cache_get(ck)
     if cached is not None:
         return cached
 
     verified_facts: List[str] = []
-    specs = intel.get("specs") or {}
-    for k in ("os", "chipset", "release_year"):
-        if specs.get(k):
-            verified_facts.append(f"{k.replace('_', ' ').title()}: {specs[k]}")
     if intel.get("summary"):
-        verified_facts.append(str(intel["summary"])[:240])
+        verified_facts.append(truncate_sentence(str(intel["summary"]), max_len=280))
     for g in intel.get("guides") or []:
         if g.get("summary"):
-            verified_facts.append(f"Repair.wiki ({g.get('title')}): {str(g['summary'])[:200]}")
+            verified_facts.append(f"Repair.wiki ({g.get('title')}): {truncate_sentence(str(g['summary']), max_len=220)}")
 
     steps = _tailored_steps(
         model_label=exact_model,
@@ -145,8 +146,9 @@ def build_universal_tutorial(
         intro += f" — Error **`{error_code}`**"
     if symptom and not error_code:
         intro += f" — {symptom}"
+    os_note = f" ({os_name})" if os_name else ""
     intro += (
-        f"\n\nTailored safe diagnostic walkthrough ({os_name}). "
+        f"\n\nTailored safe diagnostic walkthrough{os_note}. "
         "Verified external facts are separated below from model/OS-tailored safe checks — "
         "no internal voltages, pinouts, screw sizes, battery part codes, or unverified service codes are assumed."
     )

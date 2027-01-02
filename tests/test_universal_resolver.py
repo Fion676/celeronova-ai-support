@@ -107,7 +107,7 @@ class TestUniversalOpenWorld(unittest.TestCase):
         utut = build_universal_tutorial(p.to_dict(), intel)
         self.assertIsNotNone(utut)
         self.assertIn("ZTE Axon 40 Ultra", utut["title"])
-        self.assertTrue(any("Android 12" in f for f in utut["verified_facts"]))
+        self.assertTrue(any("Flagship Android smartphone." in f for f in utut["verified_facts"]))
 
     def test_canon_5b00_and_router_tailored_tutorials(self):
         p_pr = parse_device_query("Canon PIXMA G3000 error 5B00")
@@ -129,6 +129,63 @@ class TestUniversalOpenWorld(unittest.TestCase):
             self.assertFalse(res.allowed, q)
             self.assertEqual(res.severity, "ESCALATE_CERTIFIED_TECH")
             self.assertEqual(res.hazard_category, cat)
+
+    def test_honkai_on_s25_ultra_separates_app_and_hardware(self):
+        import app as app_mod
+
+        q = "Honkai star rail game is lagging on Samsung s25 ultra"
+        p = parse_device_query(q)
+        self.assertEqual(p.app_or_game, "Honkai: Star Rail")
+        self.assertEqual(p.brand, "Samsung")
+        self.assertEqual(p.exact_model, "Samsung Galaxy S25 Ultra")
+        self.assertIn("lag", p.symptom.lower())
+        self.assertFalse(p.is_followup)
+
+        fake_wm = MagicMock()
+        fake_wm.lookup.return_value = spec_adapters.VerifiedRecord(
+            source_name="Wikipedia + Wikidata",
+            source_url="https://en.wikipedia.org/wiki/Samsung_Galaxy_S25",
+            license="CC BY-SA 4.0",
+            verified=True,
+            image_url="https://upload.wikimedia.org/s25.jpg",
+            data={"title": "Samsung Galaxy S25 Ultra", "summary": "Samsung Galaxy S25 Ultra is a flagship Android smartphone released in 2025.", "specs": {"os": "Android 15"}},
+        )
+        intel = device_resolver.resolve_device_intel(p.exact_model, brand=p.brand, category=p.device_category, parsed=p, adapters=[fake_wm])
+        # Never pass app_or_game to WikimediaAdapter
+        called_query = fake_wm.lookup.call_args.args[0]
+        self.assertEqual(called_query, "Samsung Galaxy S25 Ultra")
+        self.assertNotIn("honkai", called_query.lower())
+        self.assertTrue(intel["is_software_symptom"])
+        self.assertIsNone(intel["internal_notice"])
+        self.assertNotIn("Search External Teardowns", [l["label"] for l in intel["external_links"]])
+
+        with patch.object(app_mod, "resolve_device_intel", return_value=intel):
+            resp = app_mod.chat(app_mod.ChatRequest(query=q, audience="user"))
+        self.assertEqual(resp["device_name"], "Samsung Galaxy S25 Ultra")
+        self.assertEqual(resp["display_device_name"], "Samsung Galaxy S25 Ultra")
+        self.assertNotIn("Samsung Galaxy (Samsung Galaxy)", resp.get("answer_intro", ""))
+        self.assertTrue(resp.get("is_software_symptom"))
+        self.assertEqual(resp.get("app_or_game"), "Honkai: Star Rail")
+        # Follow-up must NOT call resolve_device_intel and must keep Samsung Galaxy S25 Ultra context
+        with patch.object(app_mod, "resolve_device_intel") as mock_resolve:
+            fu = app_mod.chat(app_mod.ChatRequest(query="Didn't work — next step", session_id=resp["session_id"], audience="user"))
+            mock_resolve.assert_not_called()
+        self.assertTrue(fu.get("is_followup"))
+        self.assertIsNone(fu.get("device_intel"))
+        self.assertEqual(fu.get("device_name"), "Samsung Galaxy S25 Ultra")
+        self.assertNotIn("next step", (fu.get("device_name") or "").lower())
+
+    def test_strict_hardware_only_wikimedia_filter_and_sentence_truncation(self):
+        self.assertFalse(spec_adapters._is_relevant_wiki_hit("The Next Step (TV series)", "Canadian teen drama mockumentary", "The Next Step is a television series about dancers.", "", "next step"))
+        self.assertFalse(spec_adapters._is_relevant_wiki_hit("Honkai: Star Rail", "2023 video game", "Honkai: Star Rail is a gacha role-playing video game.", "Honkai", "Honkai star rail"))
+        self.assertFalse(spec_adapters._is_relevant_wiki_hit("Galaxy City", "Municipality", "A city near a river.", "Galaxy", "Galaxy"))
+        self.assertFalse(spec_adapters._is_relevant_wiki_hit("Ultra Band", "American rock band", "A rock band featuring alternative vocals.", "Ultra", "Ultra"))
+        self.assertTrue(spec_adapters._is_relevant_wiki_hit("Samsung Galaxy S25", "Android smartphone", "The Samsung Galaxy S25 is a line of Android smartphones by Samsung.", "Samsung", "Samsung Galaxy S25 Ultra"))
+
+        long_txt = "The Samsung Galaxy S25 Ultra is a flagship Android smartphone released in 2025. It features a titanium frame and an updated camera system featuring alternative viewing angles across multiple lenses."
+        trunc = spec_adapters.truncate_sentence(long_txt, max_len=110)
+        self.assertTrue(trunc.endswith("."))
+        self.assertNotIn("featuring alternative v", trunc)
 
 
 if __name__ == "__main__":
