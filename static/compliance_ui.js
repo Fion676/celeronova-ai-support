@@ -68,61 +68,108 @@
     return (sp > 40 ? head.slice(0, sp).replace(/[,;:-]+$/, "") : head) + "…";
   }
 
-  function renderDeviceIntelCard(intel) {
+  function renderDeviceIntelCard(intel, swIntelArg) {
     if (!intel || typeof intel !== "object") return "";
+    const sw = (swIntelArg && typeof swIntelArg === "object")
+      ? swIntelArg
+      : (intel.software_intel && typeof intel.software_intel === "object" ? intel.software_intel : null);
     const thumb = safeUrl(intel.image_url || intel.imageUrl || intel.thumbnail_url);
     const title = intel.exact_model || intel.device_query || "Verified Device Lookup";
     const cat = intel.device_category && intel.device_category !== "device" ? String(intel.device_category).toUpperCase() : "";
-    const appTag = intel.app_or_game ? String(intel.app_or_game) : "";
+    const appTag = !sw && intel.app_or_game ? String(intel.app_or_game) : "";
     const brandTag = [intel.brand, cat].filter(Boolean).join(" · ");
     const specs = intel.specs && typeof intel.specs === "object" ? intel.specs : {};
     const rawOs = String(specs.os || intel.os_or_platform || "").trim();
     const cleanOs = /^verify\s+os\b/i.test(rawOs) ? "" : rawOs;
+    const isSwOrGame = Boolean(intel.is_pure_software || intel.is_software_symptom || sw);
+
     const specPills = [
+      sw && sw.engine ? sw.engine : "",
       cleanOs,
-      specs.chipset,
-      specs.release_year,
+      !sw ? specs.chipset : "",
+      sw ? (sw.genre || (sw.release_date ? String(sw.release_date).slice(0, 4) : "")) : specs.release_year,
     ].filter(Boolean).map((v) => `<span class="intel-pill">${esc(v)}</span>`).join("");
-    const rawFacts = Array.isArray(intel.verified_facts) ? intel.verified_facts : [];
-    const facts = rawFacts.length
-      ? rawFacts.map((f) => sentenceTruncate(f, 280)).filter(Boolean)
+
+    const hwFactsRaw = Array.isArray(intel.verified_facts) ? intel.verified_facts : [];
+    const hwFacts = hwFactsRaw.length
+      ? hwFactsRaw.map((f) => sentenceTruncate(f, 280)).filter(Boolean)
       : (intel.summary ? [sentenceTruncate(intel.summary, 280)] : []);
-    // Render summary ONCE (inside Verified Device Facts only — never duplicated in card body)
+    const swFactsRaw = sw && Array.isArray(sw.verified_facts) ? sw.verified_facts : [];
+    const swFacts = swFactsRaw.length
+      ? swFactsRaw.map((f) => sentenceTruncate(f, 280)).filter(Boolean)
+      : (sw && sw.summary ? [sentenceTruncate(sw.summary, 280)] : []);
+
     const guides = Array.isArray(intel.guides) ? intel.guides : [];
-    const extLinks = Array.isArray(intel.external_links || intel.externalLinks) ? (intel.external_links || intel.externalLinks) : [];
-    const sources = Array.isArray(intel.sources) ? intel.sources : [];
+    const hwExtLinks = Array.isArray(intel.external_links || intel.externalLinks) ? (intel.external_links || intel.externalLinks) : [];
+    const swExtLinks = sw && Array.isArray(sw.external_links) ? sw.external_links : [];
+    const mergedLinks = [];
+    const seenUrls = new Set();
+    const pushLink = (lk) => {
+      const u = safeUrl(lk && lk.url);
+      if (!u || seenUrls.has(u)) return;
+      if (isSwOrGame && /teardown|ifixit/i.test(String(lk.label || ""))) return;
+      seenUrls.add(u);
+      mergedLinks.push({ label: String(lk.label || "Open Link"), url: u });
+    };
+    hwExtLinks.forEach(pushLink);
+    swExtLinks.forEach(pushLink);
+
+    const hwSources = Array.isArray(intel.sources) ? intel.sources : [];
+    const swSources = sw && Array.isArray(sw.sources) ? sw.sources : [];
+    const allSources = sw ? [...swSources, ...hwSources.filter((s) => String(s.source_name || "").toLowerCase().includes("oem"))] : hwSources;
+
     const hasGuide = Boolean(intel.has_verified_internal_guide);
-    const isSwOrGame = Boolean(intel.is_pure_software || intel.is_software_symptom);
     const notice = isSwOrGame
       ? ""
       : (intel.internal_notice || (!hasGuide
           ? "No verified internal schematic on file — open the official OEM manual or external teardown search below."
           : ""));
 
-    const factsHtml = facts.length
-      ? `<div class="intel-facts"><div class="intel-facts-lbl">Verified Device Facts</div><ul>${facts.map((f) => `<li>${esc(f)}</li>`).join("")}</ul></div>`
-      : "";
+    let swRowHtml = "";
+    if (sw && sw.name) {
+      const swName = String(sw.name);
+      const swIcon = safeUrl(sw.icon_url);
+      const swLetter = esc((swName.trim()[0] || "A").toUpperCase());
+      const swSub = [sw.genre, sw.engine, sw.release_date].filter(Boolean).join(" · ");
+      const iconHtml = swIcon
+        ? `<img class="intel-sw-icon" src="${esc(swIcon)}" alt="${esc(swName)}" loading="lazy" referrerpolicy="no-referrer" onerror="this.style.display='none';if(this.nextElementSibling)this.nextElementSibling.style.display='flex';" /><span class="intel-sw-letter" style="display:none;" aria-hidden="true">${swLetter}</span>`
+        : `<span class="intel-sw-letter" aria-hidden="true">${swLetter}</span>`;
+      swRowHtml = `
+        <div class="intel-sw-row">
+          <div class="intel-sw-icon-wrap">${iconHtml}</div>
+          <div class="intel-sw-meta">
+            <div class="intel-sw-title">${esc(swName)}</div>
+            ${swSub ? `<div class="intel-sw-sub">${esc(swSub)}</div>` : ""}
+          </div>
+          <span class="intel-cat-badge">APP / GAME</span>
+        </div>`;
+    }
 
-    const guidesHtml = guides.length
+    const factsHtml = swFacts.length
+      ? `<div class="intel-facts intel-sw-facts"><div class="intel-facts-lbl">Verified Game / App Facts</div><ul>${swFacts.map((f) => `<li>${esc(f)}</li>`).join("")}</ul></div>`
+      : (hwFacts.length
+          ? `<div class="intel-facts"><div class="intel-facts-lbl">Verified Device Facts</div><ul>${hwFacts.map((f) => `<li>${esc(f)}</li>`).join("")}</ul></div>`
+          : "");
+
+    const guidesHtml = !isSwOrGame && guides.length
       ? `<ul class="intel-guides">${guides.map((g) =>
           `<li><a href="${esc(safeUrl(g.source_url))}" target="_blank" rel="noopener noreferrer">${esc(g.title)} &#8599;</a> <span class="sab-lic">${esc(g.source_name)}${g.license ? " · " + esc(g.license) : ""}</span></li>`
         ).join("")}</ul>`
       : "";
 
-    const linksHtml = extLinks.length
-      ? `<div class="intel-links">${extLinks.map((lk) => {
-          const u = safeUrl(lk.url);
-          return u ? `<a class="intel-btn" href="${esc(u)}" target="_blank" rel="noopener noreferrer">${esc(lk.label)} &#8599;</a>` : "";
-        }).join("")}</div>`
+    const linksHtml = mergedLinks.length
+      ? `<div class="intel-links">${mergedLinks.map((lk) =>
+          `<a class="intel-btn" href="${esc(lk.url)}" target="_blank" rel="noopener noreferrer">${esc(lk.label)} &#8599;</a>`
+        ).join("")}</div>`
       : "";
 
-    const badgesHtml = sources.map((s) => renderSourceAttributionBadge(s)).join("");
+    const badgesHtml = allSources.map((s) => renderSourceAttributionBadge(s)).join("");
 
-    if (!thumb && !factsHtml && !guidesHtml && !linksHtml && !notice) return "";
+    if (!thumb && !swRowHtml && !factsHtml && !guidesHtml && !linksHtml && !notice) return "";
     return `
-      <div class="intel-card">
+      <div class="intel-card${sw ? " intel-card-unified" : ""}">
         <div class="intel-head">
-          ${thumb ? `<img class="intel-thumb" src="${esc(thumb)}" alt="${esc(title)}" loading="lazy" referrerpolicy="no-referrer" />` : ""}
+          ${thumb && !sw ? `<img class="intel-thumb" src="${esc(thumb)}" alt="${esc(title)}" loading="lazy" referrerpolicy="no-referrer" onerror="this.style.display='none';" />` : ""}
           <div class="intel-meta">
             <div class="intel-title-row">
               <div class="intel-title">${esc(title)}</div>
@@ -132,6 +179,7 @@
             ${specPills ? `<div class="intel-pills">${specPills}</div>` : ""}
           </div>
         </div>
+        ${swRowHtml}
         ${factsHtml}
         ${guidesHtml}
         ${notice ? `<div class="intel-notice">&#9432; ${esc(notice)}</div>` : ""}

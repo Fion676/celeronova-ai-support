@@ -816,11 +816,12 @@
     el.className = "msg msg-assistant";
 
     const tut = data.tutorial;
-    const tutMetaHtml = tut
-      ? `<div class="tut-meta-grid">
-          <div class="tut-meta-item"><span>Tools needed</span>${esc(tut.tools_needed)}</div>
-          <div class="tut-meta-item"><span>Estimated time</span>${esc(tut.estimated_time)}</div>
-          <div class="tut-meta-item"><span>Data risk</span>${esc(tut.data_risk)}</div>
+    const tMeta = data.tutorial_meta || tut;
+    const tutMetaHtml = tMeta && (tMeta.tools_needed || tMeta.estimated_time || tMeta.data_risk)
+      ? `<div class="tut-meta-grid tut-meta-below">
+          <div class="tut-meta-item"><span>Tools needed</span>${esc(tMeta.tools_needed || "None")}</div>
+          <div class="tut-meta-item"><span>Estimated time</span>${esc(tMeta.estimated_time || "5–15 minutes")}</div>
+          <div class="tut-meta-item"><span>Data risk</span>${esc(tMeta.data_risk || "None (non-destructive)")}</div>
         </div>`
       : "";
 
@@ -976,7 +977,7 @@
       ? window.CeleronovaCompliance.renderSafetyEscalationBanner(data.safety_check)
       : "";
     const deviceIntelHtml = window.CeleronovaCompliance && data.device_intel
-      ? window.CeleronovaCompliance.renderDeviceIntelCard(data.device_intel)
+      ? window.CeleronovaCompliance.renderDeviceIntelCard(data.device_intel, data.software_intel)
       : "";
     const sourceBadgeHtml = !deviceIntelHtml && window.CeleronovaCompliance
       ? window.CeleronovaCompliance.renderSourceAttributionBadge(data.source_metadata || (tn && tn.source_metadata))
@@ -991,7 +992,6 @@
         <div class="msg-prose">${fmtText(data.answer_intro)}</div>
         ${deviceIntelHtml}
         ${sourceBadgeHtml}
-        ${tutMetaHtml}
         ${techCardHtml}
         ${viewModeBarHtml}
         <div class="sol-wrap" data-mode="${esc(solutionViewMode)}">
@@ -999,6 +999,7 @@
           ${diagramHtml}
           ${stepsHtml}
         </div>
+        ${tutMetaHtml}
         ${verifyHtml}
         ${stopHtml}
         ${handoffHtml}

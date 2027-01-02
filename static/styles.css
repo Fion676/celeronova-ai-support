@@ -3853,5 +3853,70 @@ html[data-theme="dark"] .safety-escalate-head {
   padding-left: 16px;
 }
 
+.intel-sw-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+}
 
+.intel-sw-icon-wrap {
+  width: 44px;
+  height: 44px;
+  flex-shrink: 0;
+  position: relative;
+}
 
+.intel-sw-icon {
+  width: 44px;
+  height: 44px;
+  border-radius: 10px;
+  object-fit: cover;
+  border: 1px solid var(--border);
+  background: var(--surface-alt);
+  display: block;
+}
+
+.intel-sw-letter {
+  width: 44px;
+  height: 44px;
+  border-radius: 10px;
+  background: linear-gradient(135deg, var(--blue-accent), #4f46e5);
+  color: #ffffff;
+  font-size: 18px;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--border);
+}
+
+.intel-sw-meta {
+  min-width: 0;
+  flex: 1;
+}
+
+.intel-sw-title {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text);
+  line-height: 1.25;
+}
+
+.intel-sw-sub {
+  font-size: 11.2px;
+  color: var(--muted);
+  margin-top: 2px;
+}
+
+.intel-sw-facts .intel-facts-lbl {
+  color: var(--blue-accent);
+}
+
+.tut-meta-below {
+  margin-top: 8px;
+  margin-bottom: 6px;
+}

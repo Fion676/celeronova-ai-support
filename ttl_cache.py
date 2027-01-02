@@ -15,7 +15,9 @@ from typing import Any, Optional
 CACHE_DB_PATH = Path(__file__).resolve().parent / "data" / "spec_cache.json"
 
 TTL_QUERY_S = 24 * 3600           # 24h for normalized diagnostic queries
-TTL_PUBLIC_S = 14 * 24 * 3600     # 14d for Wikimedia, Repair Wiki, EPREL
+TTL_PUBLIC_S = 14 * 24 * 3600     # 14d for Wikimedia, Repair Wiki, EPREL, SoftwareIntel
+SW_INTEL_PREFIX = "sw_intel_v87"
+QUERY_CACHE_VER = "v87"
 
 _LOCK = threading.Lock()
 _MEM: dict[str, tuple[float, Any]] = {}

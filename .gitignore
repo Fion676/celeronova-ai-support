@@ -18,6 +18,7 @@ data/
 # Environment variables & secrets (never commit!)
 .env
 .env.*
+!.env.example
 *.pem
 *.key
 service-account*.json

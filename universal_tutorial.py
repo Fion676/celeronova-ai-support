@@ -26,10 +26,13 @@ def _tailored_steps(
     error_code: Optional[str],
     has_internal_guide: bool,
     app_or_game: str = "",
+    engine: str = "",
 ) -> List[Dict[str, Any]]:
     sym_l = (symptom or "").lower()
     os_l = (os_name or "").lower()
     mod_l = (model_label or "").lower()
+    br_l = (brand or "").lower()
+    eng_l = (engine or "").lower()
     code_u = (error_code or "").upper()
     is_wifi = any(k in sym_l for k in ("wi-fi", "wifi", "internet", "network", "disconnect", "red light", "red internet"))
     is_power = any(k in sym_l for k in ("turn on", "charge", "charging", "boot", "dead", "power"))
@@ -43,18 +46,68 @@ def _tailored_steps(
 
         if is_windows:
             is_lap = category == "laptop" or "laptop" in mod_l
-            pwr_title = f"Plug in {model_label} & switch to Best Performance power mode" if is_lap else f"Set Windows power plan to High / Best Performance on {model_label}"
-            pwr_detail = (
-                "Keep the laptop connected to its original AC adapter during play — battery mode throttles CPU/GPU clocks heavily. In Windows Settings → System → Power & battery, select Best performance."
-                if is_lap
-                else "Open Windows Settings → System → Power & battery (or Control Panel → Power Options) and select Best performance / High performance."
-            )
+            is_asus = "asus" in br_l or "tuf" in mod_l or "rog" in mod_l
+            is_lenovo = "lenovo" in br_l or "legion" in mod_l or "loq" in mod_l
+            is_alien = "alienware" in br_l or "alienware" in mod_l
+
+            if is_asus:
+                oem_step = {
+                    "step": 2,
+                    "title": f"Set ASUS Armoury Crate / G-Helper on {model_label}",
+                    "detail": f"Keep {model_label} plugged into its original AC adapter. Open ASUS Armoury Crate (or G-Helper) → set GPU Mode to Standard or Ultimate (NOT Eco) and Operating Mode to Performance or Turbo.",
+                }
+            elif is_lenovo:
+                oem_step = {
+                    "step": 2,
+                    "title": f"Set Lenovo Vantage GPU & Performance mode on {model_label}",
+                    "detail": f"Keep {model_label} plugged into its AC adapter. Open Lenovo Vantage → switch GPU Working Mode to dGPU or Hybrid Mode and Thermal Mode to Performance.",
+                }
+            elif is_alien:
+                oem_step = {
+                    "step": 2,
+                    "title": f"Set Alienware Command Center Performance profile",
+                    "detail": f"Keep {model_label} plugged in. Open Alienware Command Center → select the Performance thermal/power profile during play.",
+                }
+            else:
+                pwr_detail = (
+                    f"Keep {model_label} connected to its original AC adapter during play (battery mode throttles CPU/GPU clocks). Set Windows Settings → System → Power & battery to Best performance."
+                    if is_lap
+                    else "Open Windows Settings → System → Power & battery (or Control Panel → Power Options) and select Best performance / High performance."
+                )
+                oem_step = {
+                    "step": 2,
+                    "title": f"Plug in {model_label} & switch to Best Performance mode" if is_lap else f"Set Windows power plan to High / Best Performance on {model_label}",
+                    "detail": pwr_detail,
+                }
+
+            if "unreal engine 5" in eng_l or "ue5" in eng_l:
+                eng_step = {
+                    "step": 4,
+                    "title": f"Allow Unreal Engine 5 shader compilation on {app_lbl}",
+                    "detail": f"{app_lbl} uses Unreal Engine 5: stay on the main menu or opening area 2–3 minutes on first launch for shader compilation stutter to settle. Lower Volumetric Clouds/Shadows one tier and enable DLSS/FSR with Render Scale at 80–100%.",
+                }
+            elif "unity" in eng_l:
+                eng_step = {
+                    "step": 4,
+                    "title": f"Check Unity frame-pacing & V-Sync in {app_lbl}",
+                    "detail": f"{app_lbl} uses Unity: toggle between Exclusive Fullscreen and Borderless Windowed, test V-Sync On/Off for frame pacing, and allow shader cache warmup after updates.",
+                }
+            else:
+                eng_step = {
+                    "step": 4,
+                    "title": "Wait out first-launch shader compilation stutter",
+                    "detail": f"If {app_lbl} is newly installed or just updated, let the initial shader compilation finish and stay in-game 5–10 minutes on the first run before judging frame pacing.",
+                }
+
             return [
                 {"step": 1, "title": f"Force {app_lbl} onto the dedicated GPU (dGPU)", "detail": f"Open Windows Settings → System → Display → Graphics → select {app_lbl} → Options → choose High performance (NVIDIA/AMD dGPU) instead of integrated graphics."},
-                {"step": 2, "title": pwr_title, "detail": pwr_detail},
-                {"step": 3, "title": "Clean-update GPU drivers (NVIDIA / AMD / Intel)", "detail": "Install the latest official GPU driver via NVIDIA App, AMD Adrenalin, or Intel Arc Control, then reboot once to rebuild shader caches."},
-                {"step": 4, "title": "Check thermals, vents & background load", "detail": "Close heavy browser tabs/overlays (Discord hardware accel, recorders) in Task Manager, clear dust from intake vents, and check CPU/GPU temps aren't hitting thermal throttling."},
-                {"step": 5, "title": f"Tune in-game FPS cap & render scale in {app_lbl}", "detail": f"Inside {app_lbl} Graphics settings, drop Render Scale (1.0x → 0.8x), Shadows, or Volumetric Fog one tier and lock FPS to match your monitor/panel refresh rate for smooth frame pacing."},
+                oem_step,
+                {"step": 3, "title": "Update to the latest Game Ready GPU driver", "detail": "Install the latest official GPU driver via NVIDIA App, AMD Adrenalin, or Intel Arc Control, then reboot once. New game releases often rely on day-one driver optimizations."},
+                eng_step,
+                {"step": 5, "title": f"Disable overlays & tune upscaling/render scale in {app_lbl}", "detail": f"Turn off Discord, GeForce, Steam, and Xbox Game Bar overlays. Inside {app_lbl} Graphics settings, enable upscaling (DLSS/FSR/XeSS if supported) or lower Render Scale (1.0x → 0.8x), drop Shadows one tier, and cap FPS to your panel refresh rate."},
+                {"step": 6, "title": f"Verify {app_lbl} game files & free SSD space", "detail": f"Run 'Verify integrity of game files' / Repair in your launcher (Steam, Epic, or standalone client) and keep at least 20–30 GB free on your SSD for shader caches and streaming assets."},
+                {"step": 7, "title": "Check Task Manager load, temps & intake vents", "detail": "Close high-CPU/RAM background apps and browsers in Task Manager, ensure cooling vents are clear on a hard flat surface, and check CPU/GPU temps aren't thermal throttling."},
+                {"step": 8, "title": "Reset GPU shader cache & test network ping", "detail": "Clear your GPU driver shader cache (NVIDIA/AMD panel or Windows Disk Cleanup → DirectX Shader Cache) and test Ethernet vs 5 GHz Wi-Fi to separate network ping spikes from local frame drops."},
             ]
 
         if is_ipados_ios:
@@ -65,6 +118,8 @@ def _tailored_steps(
                 {"step": 3, "title": "Cool the device & remove thick cases", "detail": "Playing while fast-charging or inside thick sleeves causes thermal throttling. Unplug briefly, remove the case, and let the device cool for 5 minutes before relaunching."},
                 {"step": 4, "title": f"Lower in-game graphics preset in {app_lbl}", "detail": f"In {app_lbl} Settings → Graphics, step Resolution / Shadow Quality / Frame Rate down one tier (e.g., Medium + 60 FPS) to eliminate stutter during heavy scenes."},
                 {"step": 5, "title": f"Update {app_lbl} & {os_lbl}", "detail": f"Check the App Store for {app_lbl} patches and Settings → General → Software Update for {os_lbl} updates."},
+                {"step": 6, "title": "Check first-launch shader stutter & screen brightness", "detail": f"After a fresh {app_lbl} patch, allow 5–10 minutes for shader warmup and slightly reduce screen brightness (high OLED/mini-LED brightness adds thermal load)."},
+                {"step": 7, "title": "Test network stability & verify save backup", "detail": "Switch between 5 GHz Wi-Fi and another network to isolate ping spikes, ensure your game account is cloud-linked, then restart before considering a clean reinstall."},
             ]
 
         if is_macos:
@@ -73,6 +128,7 @@ def _tailored_steps(
                 {"step": 2, "title": "Disable Low Power Mode & plug in power", "detail": "Open System Settings → Battery and turn Low Power Mode off so macOS lets the chip sustain boost clocks."},
                 {"step": 3, "title": "Check thermals & airflow", "detail": "Place the Mac on a hard flat surface (avoid beds/blankets), unplug unnecessary hubs if hot, and give it a few minutes to cool if throttling."},
                 {"step": 4, "title": f"Check native vs compatibility mode for {app_lbl}", "detail": f"Confirm whether {app_lbl} is running natively on Apple Silicon or via Rosetta/compatibility layer, update both macOS and {app_lbl}, and lower in-game graphics presets/resolution."},
+                {"step": 5, "title": "Disable overlays & verify game files", "detail": "Quit screen recorders/Discord overlays, verify free SSD headroom (20+ GB), and repair/verify game files in your launcher."},
             ]
 
         # Android / One UI phone or tablet
@@ -88,6 +144,8 @@ def _tailored_steps(
             {"step": 3, "title": "Let the device cool & remove thick cases", "detail": "Avoid gaming while fast-charging; remove insulating cases if warm and pause 5 minutes to prevent thermal throttling."},
             {"step": 4, "title": f"Clear {app_lbl} cache & check free storage", "detail": f"Open Settings → Apps → {app_lbl} → Storage → Clear cache (do NOT clear data unless account is linked) and keep 15–20 GB free."},
             {"step": 5, "title": f"Tune graphics in {app_lbl} & update {os_name or 'Android'}", "detail": f"Lower Rendering Quality / Shadow Quality one tier, test 60 FPS, and install pending {app_lbl} and {os_name or 'Android'} updates."},
+            {"step": 6, "title": "Check shader warmup & test network ping", "detail": f"Allow a few minutes after updates for shader compilation, and toggle Wi-Fi vs mobile data to separate ping spikes from frame drops."},
+            {"step": 7, "title": "Back up cloud save & test clean reinstall", "detail": f"Confirm your {app_lbl} account is linked, clear residual resources/reinstall cleanly, and review official game/OEM support notes."},
         ]
 
     if category == "router":
@@ -245,7 +303,11 @@ def build_universal_tutorial(
     error_code = parsed.get("error_code")
     app_or_game = (parsed.get("app_or_game") or "").strip()
 
-    ck = normalize_cache_key("utut_v4", f"{exact_model}|{app_or_game}|{category}|{os_name}|{symptom}|{error_code or ''}|{intel.get('has_verified_internal_guide')}")
+    sw = intel.get("software_intel") if isinstance(intel.get("software_intel"), dict) else {}
+    sw_engine = str(sw.get("engine") or "").strip()
+    sw_genre = str(sw.get("genre") or "").strip()
+
+    ck = normalize_cache_key("utut_v87", f"{exact_model}|{app_or_game}|{sw_engine}|{category}|{os_name}|{symptom}|{error_code or ''}|{intel.get('has_verified_internal_guide')}")
     cached = cache_get(ck)
     if cached is not None:
         return cached
@@ -266,15 +328,22 @@ def build_universal_tutorial(
         error_code=error_code,
         has_internal_guide=bool(intel.get("has_verified_internal_guide")),
         app_or_game=app_or_game,
+        engine=sw_engine,
     )
 
     if app_or_game:
-        os_note = f" ({os_name})" if os_name else ""
-        intro = (
-            f"**{app_or_game}** on **{exact_model}** — {symptom or 'performance issue'}\n\n"
-            f"Platform-tailored safe diagnostic walkthrough{os_note} — no hardware disassembly assumed."
-        )
+        meta_bits = [app_or_game]
+        if sw_engine:
+            meta_bits.append(sw_engine)
+        elif sw_genre:
+            meta_bits.append(sw_genre)
+        intro = f"Tailored for **{exact_model}** — {symptom or 'performance issue'} (**{', '.join(meta_bits)}**):"
         title = f"{app_or_game} on {exact_model}"
+        tutorial_meta = {
+            "tools_needed": "None (settings & drivers only)" if category in ("pc", "laptop") else "None (settings & storage only)",
+            "estimated_time": "5–15 minutes",
+            "data_risk": "None (non-destructive troubleshooting)",
+        }
     else:
         intro = f"**{exact_model}**"
         if error_code:
@@ -288,12 +357,19 @@ def build_universal_tutorial(
             "no internal voltages, pinouts, screw sizes, battery part codes, or unverified service codes are assumed."
         )
         title = f"{exact_model} — {error_code or symptom or 'Diagnostic Walkthrough'}"
+        is_app = category in ("washer", "appliance")
+        tutorial_meta = {
+            "tools_needed": "Dry towel / flashlight (external only)" if is_app else "None (settings & standard cables only)",
+            "estimated_time": "5–15 minutes",
+            "data_risk": "None (external checks only)" if is_app else "None (non-destructive troubleshooting)",
+        }
 
     result = {
         "title": title,
         "intro": intro,
         "verified_facts": verified_facts,
         "steps": steps,
+        "tutorial_meta": tutorial_meta,
         "os_or_platform": os_name,
         "category": category,
     }

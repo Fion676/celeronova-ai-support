@@ -382,6 +382,167 @@ class TestUniversalOpenWorld(unittest.TestCase):
                 self.assertIn("Still lagging?", ho.get("title", ""))
                 self.assertNotIn("Hardware diagnosis / repair quote", ho.get("copy_summary", ""))
 
+    def test_final_five_qa_and_anti_namesake_guardrails(self):
+        import json
+        import re
+        import app as app_mod
+
+        # 1. Generic unlisted game "Silver palace is lagging on my asus tuf a16"
+        q_sp = "Silver palace is lagging on my asus tuf a16"
+        p_sp = parse_device_query(q_sp)
+        self.assertEqual(p_sp.app_or_game, "Silver Palace")
+        self.assertEqual(p_sp.brand, "ASUS")
+        self.assertEqual(p_sp.exact_model, "ASUS TUF Gaming A16")
+        self.assertEqual(p_sp.device_category, "laptop")
+        self.assertEqual(p_sp.os_or_platform, "Windows 11")
+
+        fake_wm = MagicMock()
+        fake_wm.lookup.return_value = None
+        intel_sp = device_resolver.resolve_device_intel(p_sp.exact_model, brand=p_sp.brand, category=p_sp.device_category, parsed=p_sp, adapters=[fake_wm])
+        called_q = fake_wm.lookup.call_args.args[0]
+        self.assertEqual(called_q, "ASUS TUF Gaming A16")
+        self.assertNotIn("silver", called_q.lower())
+        self.assertTrue(intel_sp["is_software_symptom"])
+        self.assertIsNone(intel_sp["internal_notice"])
+
+        with patch.object(app_mod, "resolve_device_intel", return_value=intel_sp):
+            r_sp = app_mod.chat(app_mod.ChatRequest(query=q_sp, audience="user"))
+            fu_sp1 = app_mod.chat(app_mod.ChatRequest(query="Didn't work — next step", session_id=r_sp["session_id"], audience="user"))
+            fu_sp2 = app_mod.chat(app_mod.ChatRequest(query="Didn't work — next step", session_id=r_sp["session_id"], audience="user"))
+
+        self.assertEqual(r_sp["device_name"], "ASUS TUF Gaming A16")
+        self.assertEqual(fu_sp1["device_name"], "ASUS TUF Gaming A16")
+        self.assertEqual(fu_sp2["device_name"], "ASUS TUF Gaming A16")
+        self.assertNotEqual(fu_sp2.get("status"), "escalate")
+        init_txt = json.dumps(r_sp["steps"]).lower()
+        for kw in ("dgpu", "driver", "shader", "overlay"):
+            self.assertIn(kw, init_txt)
+        init_norm = {f"{s['title']}: {s['detail']}" for s in r_sp["steps"]}
+        self.assertFalse(init_norm & set(fu_sp1["steps"]))
+        ho_sp = fu_sp2.get("technician_handoff")
+        self.assertIsNotNone(ho_sp)
+        self.assertEqual(ho_sp["urgency"], "soft")
+
+        # 2. "Wuthering waves lagging on my ipad pro m4": zero GEN-LAP-SLOW, zero repeats, unified tried_count
+        with patch.object(app_mod, "resolve_device_intel", return_value=None):
+            r_ww = app_mod.chat(app_mod.ChatRequest(query="Wuthering waves lagging on my ipad pro m4", audience="user"))
+            fu_ww1 = app_mod.chat(app_mod.ChatRequest(query="Didn't work — next step", session_id=r_ww["session_id"], audience="user"))
+            fu_ww2 = app_mod.chat(app_mod.ChatRequest(query="Didn't work — next step", session_id=r_ww["session_id"], audience="user"))
+
+        self.assertEqual(r_ww["device_name"], "iPad Pro M4")
+        self.assertEqual(r_ww.get("citations"), [])
+        self.assertNotIn("GEN-LAP-SLOW", json.dumps(r_ww.get("citations") or []))
+        self.assertNotIn("air vents", json.dumps(r_ww.get("steps") or []).lower())
+        self.assertNotIn("laptop", (r_ww.get("tip") or "").lower())
+        ww_init = {f"{s['title']}: {s['detail']}" for s in r_ww["steps"]}
+        self.assertFalse(ww_init & set(fu_ww1["steps"]))
+        self.assertFalse(set(fu_ww1["steps"]) & set(fu_ww2["steps"]))
+        ho_ww = fu_ww2.get("technician_handoff")
+        self.assertIsNotNone(ho_ww)
+        m_body = re.search(r"tried (\d+) software check", fu_ww2.get("answer_intro") or "")
+        self.assertIsNotNone(m_body)
+        self.assertEqual(int(m_body.group(1)), ho_ww["steps_tried"])
+
+        # 3. Anti-namesake & model-number lock guardrails
+        self.assertFalse(spec_adapters._is_relevant_wiki_hit("Palace of the Silver Princess", "Dungeons & Dragons adventure module published by TSR", "A tabletop role-playing game adventure module.", "Silver", "Silver Palace"))
+        self.assertFalse(spec_adapters._is_relevant_wiki_hit("Samsung Galaxy S25 Ultra", "2025 Android smartphone", "Flagship Android smartphone by Samsung.", "Samsung", "Samsung Galaxy S26 Ultra"))
+        self.assertFalse(spec_adapters._is_relevant_wiki_hit("iPad Pro (M4)", "Apple tablet computer", "Tablet computer developed by Apple.", "Apple", "iPad Pro M5"))
+        self.assertFalse(spec_adapters._is_relevant_wiki_hit("Apple M4", "System-on-a-chip designed by Apple Inc.", "ARM-based processor.", "Apple", "iPad Pro M4"))
+        self.assertFalse(spec_adapters._is_relevant_wiki_hit("ASUS TUF Gaming A15", "Gaming laptop computer", "Gaming laptop by ASUS.", "ASUS", "ASUS TUF Gaming A16"))
+        self.assertTrue(spec_adapters._is_relevant_wiki_hit("Samsung Galaxy S26 Ultra", "2026 Android smartphone", "Flagship Android smartphone by Samsung.", "Samsung", "Samsung Galaxy S26 Ultra"))
+        self.assertTrue(spec_adapters._is_relevant_wiki_hit("iPad Pro (M5)", "Apple tablet computer", "Tablet computer developed by Apple.", "Apple", "iPad Pro M5"))
+
+    def test_v870_unified_card_itunes_and_oem_engine_steps(self):
+        import json
+        import app as app_mod
+
+        # 1. Spaceless iTunes match ("SilverPalace" matches "Silver Palace") with App Store attribution (never CC BY-SA 4.0)
+        sw_adapter = spec_adapters.SoftwareIntelAdapter()
+        fake_itunes = {
+            "results": [
+                {
+                    "trackName": "SilverPalace",
+                    "artworkUrl100": "https://is1-ssl.mzstatic.com/image/thumb/sp100.jpg",
+                    "primaryGenreName": "Role Playing",
+                    "releaseDate": "2026-12-10T00:00:00Z",
+                    "artistName": "Elementa",
+                    "trackViewUrl": "https://apps.apple.com/us/app/silverpalace/id123456789",
+                }
+            ]
+        }
+        with patch.object(spec_adapters, "_http_get_json", return_value=fake_itunes):
+            it_res = sw_adapter._lookup_itunes("Silver Palace")
+        self.assertIsNotNone(it_res)
+        self.assertEqual(it_res["license"], "Apple App Store Lookup")
+        self.assertNotIn("CC BY-SA", it_res["license"])
+        self.assertIn("apps.apple.com", it_res["store_url"])
+        self.assertTrue(it_res["icon_url"].startswith("https://"))
+
+        # 2. "Silver palace is lagging on my asus tuf a16" -> unified hardware+software intel, Armoury Crate/dGPU, tutorial_meta, zero schematic/D&D hit
+        fake_sw_intel = {
+            "name": "Silver Palace",
+            "icon_url": "https://is1-ssl.mzstatic.com/image/thumb/sp100.jpg",
+            "engine": "Unreal Engine 5",
+            "genre": "Role Playing",
+            "release_date": "2026-12-10",
+            "developer": "Elementa",
+            "official_url": None,
+            "store_url": "https://apps.apple.com/us/app/silverpalace/id123456789",
+            "summary": None,
+            "verified_facts": ["Engine: Unreal Engine 5"],
+            "external_links": [{"label": "View on App Store", "url": "https://apps.apple.com/us/app/silverpalace/id123456789"}],
+            "sources": [{"source_name": "Apple App Store Lookup", "source_url": "https://apps.apple.com/us/app/silverpalace/id123456789", "license": "Apple App Store Lookup", "verified": True, "last_checked": "2027-01-01"}],
+        }
+        fake_hw_intel = {
+            "device_query": "ASUS TUF Gaming A16",
+            "exact_model": "ASUS TUF Gaming A16",
+            "brand": "ASUS",
+            "device_category": "laptop",
+            "os_or_platform": "Windows 11",
+            "app_or_game": "Silver Palace",
+            "is_software_symptom": True,
+            "is_pure_software": False,
+            "has_verified_internal_guide": False,
+            "internal_notice": None,
+            "image_url": None,
+            "specs": {},
+            "guides": [],
+            "external_links": [{"label": "Official ASUS Support", "url": "https://www.asus.com/support/"}],
+            "sources": [{"source_name": "Official OEM Support Portal", "source_url": "https://www.asus.com/support/", "license": "Official OEM", "verified": False, "last_checked": "2027-01-01"}],
+            "software_intel": fake_sw_intel,
+        }
+        with patch.object(app_mod, "resolve_device_intel", return_value=fake_hw_intel):
+            r_sp = app_mod.chat(app_mod.ChatRequest(query="Silver palace is lagging on my asus tuf a16", audience="user"))
+            # Follow-up must NOT call resolve_device_intel (or SoftwareIntelAdapter) and must preserve app_or_game
+            with patch.object(app_mod, "resolve_device_intel") as mock_res:
+                fu_sp = app_mod.chat(app_mod.ChatRequest(query="Didn't work — next step", session_id=r_sp["session_id"], audience="user"))
+                mock_res.assert_not_called()
+
+        self.assertEqual(r_sp["device_intel"]["exact_model"], "ASUS TUF Gaming A16")
+        self.assertEqual(r_sp["software_intel"]["name"], "Silver Palace")
+        self.assertNotIn("palace of the silver princess", json.dumps(r_sp).lower())
+        steps_txt = json.dumps(r_sp["steps"]).lower()
+        self.assertIn("armoury crate", steps_txt)
+        self.assertIn("dgpu", steps_txt)
+        self.assertIn("unreal engine 5", steps_txt)
+        tm = r_sp.get("tutorial_meta")
+        self.assertIsInstance(tm, dict)
+        self.assertTrue(tm.get("tools_needed") and tm.get("estimated_time") and tm.get("data_risk"))
+        self.assertIsNone(r_sp["device_intel"]["internal_notice"])
+        self.assertTrue(fu_sp.get("is_followup"))
+        self.assertEqual(fu_sp.get("app_or_game"), "Silver Palace")
+        self.assertIsNone(fu_sp.get("software_intel"))
+
+        # 3. Non-ASUS device ("Genshin Impact lagging on my iPad Pro M4") never receives ASUS Armoury Crate or Windows driver steps
+        with patch.object(app_mod, "resolve_device_intel", return_value=None):
+            r_gi = app_mod.chat(app_mod.ChatRequest(query="Genshin Impact lagging on my iPad Pro M4", audience="user"))
+        gi_txt = json.dumps(r_gi["steps"]).lower()
+        self.assertNotIn("armoury crate", gi_txt)
+        self.assertNotIn("g-helper", gi_txt)
+        self.assertNotIn("windows", gi_txt)
+        self.assertNotIn("gpu driver", gi_txt)
+        self.assertIsInstance(r_gi.get("tutorial_meta"), dict)
+
 
 if __name__ == "__main__":
     unittest.main()

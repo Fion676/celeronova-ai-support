@@ -34,6 +34,7 @@ TYPO_REPLACEMENTS: List[Tuple[str, str]] = [
     (r"\ballienware\b|\balenware\b", "Alienware"),
     (r"\bblueberry\b", "BlackBerry"),
     (r"\basus\s+tuff\b", "ASUS TUF"),
+    (r"\basus\s+tuf\s+(?!gaming\b)([af]\d{2})\b", r"ASUS TUF Gaming \1"),
     (r"\bwi[\s-]*fi\b", "Wi-Fi"),
     (r"\bzte\s+axon\b", "ZTE Axon"),
     (r"\bcanon\s+pixma\b", "Canon PIXMA"),
@@ -454,11 +455,20 @@ def _canon_app_name(raw_app: str) -> str:
     for key, canon in sorted(APP_GAME_CANON.items(), key=lambda kv: -len(kv[0])):
         if key in low:
             return canon
-    return cleaned
+    # Clean Title Case for unlisted/new-release games & apps (e.g. "Silver palace" -> "Silver Palace")
+    return " ".join(w if (w.isupper() and len(w) >= 2) else w.capitalize() for w in cleaned.split())
 
 
 def is_physical_symptom(symptom: str) -> bool:
     return bool(PHYSICAL_SYMPTOM_RE.search(symptom or ""))
+
+
+_NON_APP_SUBJECTS = {
+    "it", "this", "that", "they", "my phone", "my laptop", "my tablet", "my pc",
+    "phone", "laptop", "tablet", "pc", "computer", "device", "screen", "battery",
+    "wi-fi", "wifi", "internet", "audio", "sound", "camera", "display", "keyboard",
+    "washing machine", "washer", "fridge", "ac", "printer", "router", "tv",
+}
 
 
 def parse_device_query(query: str, custom_device: str = "") -> ParsedDevice:
@@ -482,19 +492,22 @@ def parse_device_query(query: str, custom_device: str = "") -> ParsedDevice:
     norm = normalize_typos(raw)
     err_code = _extract_error_code(norm)
 
-    # Separate "<app/game> ... on/in/with <hardware_device>" BEFORE brand/model extraction
+    # Separate ANY "<app/game> ... on/in/with [my] <hardware_device>" BEFORE brand/model extraction
     app_or_game = ""
     extracted_dev_from_app = ""
     extracted_sym_from_app = ""
     m_app = APP_ON_DEVICE_RE.match(norm)
     if m_app and not (custom_device or "").strip():
         raw_app = m_app.group("app").strip()
+        raw_app_clean = re.sub(r"^(?:my|the|this)\s+", "", raw_app, flags=re.IGNORECASE).strip()
         raw_dev = normalize_typos(m_app.group("dev").strip(" ,.-:?!"))
         raw_dev_low = raw_dev.lower()
-        has_known_app = raw_app.lower().strip() in APP_GAME_CANON or any(k in raw_app.lower() for k in APP_GAME_CANON) or bool(re.search(r"\b(game|app)\b", norm[: m_app.start("dev")], re.IGNORECASE))
-        has_hw_hint = any(k in raw_dev_low for k in BRAND_CANON) or bool(re.search(r"\b(galaxy|iphone|ipad|macbook|pixel|laptop|phone|pc|desktop|workstation|surface|rtx|gtx|tablet|switch|ps\d|xbox)\b", raw_dev_low))
-        if has_known_app and has_hw_hint:
-            app_or_game = _canon_app_name(raw_app)
+        app_is_valid = bool(raw_app_clean) and raw_app_clean.lower() not in _NON_APP_SUBJECTS and not any(
+            raw_app_clean.lower() == b for b in BRAND_CANON
+        )
+        has_hw_hint = any(k in raw_dev_low for k in BRAND_CANON) or bool(re.search(r"\b(galaxy|iphone|ipad|macbook|pixel|laptop|phone|pc|desktop|workstation|surface|rtx|gtx|tablet|switch|ps\d|xbox|tuf|rog)\b", raw_dev_low))
+        if app_is_valid and has_hw_hint:
+            app_or_game = _canon_app_name(raw_app_clean)
             extracted_dev_from_app = clean_device_label(raw_dev)
             mid_txt = norm[: m_app.start("dev")].strip()
             if GAME_LAG_RE.search(mid_txt):
@@ -503,7 +516,7 @@ def parse_device_query(query: str, custom_device: str = "") -> ParsedDevice:
                 extracted_sym_from_app = re.sub(re.escape(raw_app), "", mid_txt, flags=re.IGNORECASE)
                 extracted_sym_from_app = re.sub(r"\b(?:on|in|with|running\s+on|for|game|app)\s*$", "", extracted_sym_from_app, flags=re.IGNORECASE).strip(" ,.-:?!") or "app/game issue"
     elif not (custom_device or "").strip():
-        # Check if a known app/game name appears right before "on <device>" even with slightly different wording
+        # Fallback for "<known app/game> ... on <device>"
         m_simple = re.search(r"\b(honkai(?:\s*:\s*star\s*rail|\s+star\s+rail)?|genshin(?:\s+impact)?|zenless\s+zone\s+zero|wuthering\s+waves|pubg(?:\s+mobile)?|bgmi|free\s+fire|call\s+of\s+duty(?:\s+mobile)?|codm|minecraft|roblox|valorant|fortnite)\b.*?\b(?:on|in|with)\s+(?:my\s+|the\s+)?([a-zA-Z0-9][a-zA-Z0-9 +\-/]{1,55})$", norm, re.IGNORECASE)
         if m_simple:
             app_or_game = _canon_app_name(m_simple.group(1))

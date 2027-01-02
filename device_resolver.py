@@ -17,13 +17,14 @@ from spec_adapters import (
     MS_LEARN_URL,
     OEMLinkRegistryAdapter,
     RepairWikiAdapter,
+    SoftwareIntelAdapter,
     SpecSourceAdapter,
     VerifiedRecord,
     WikimediaAdapter,
     build_oem_deep_links,
     truncate_sentence,
 )
-from ttl_cache import TTL_QUERY_S, cache_get, cache_set, normalize_cache_key
+from ttl_cache import QUERY_CACHE_VER, TTL_QUERY_S, cache_get, cache_set, normalize_cache_key
 
 NO_INTERNAL_NOTICE = (
     "No verified internal schematic on file — open the official OEM manual or external teardown search below."
@@ -59,8 +60,9 @@ def resolve_device_intel(
     category: str = "",
     adapters: Optional[Sequence[SpecSourceAdapter]] = None,
     parsed: Optional[ParsedDevice] = None,
+    software_adapter: Optional[SoftwareIntelAdapter] = None,
 ) -> Optional[Dict[str, Any]]:
-    """Return merged, parallel-fetched, cached device intel with license-tagged sources."""
+    """Return merged, parallel-fetched, cached device intel (+ software_intel when app_or_game present)."""
     # Follow-up guard: NEVER hit live adapters on conversational follow-ups
     if (parsed and parsed.is_followup) or (not parsed and is_followup_query(query) and not brand):
         return None
@@ -105,6 +107,7 @@ def resolve_device_intel(
                     "attribution_required": "Software/OS diagnostic guidance — verify error details in official documentation.",
                 }
             ],
+            "software_intel": None,
             "has_verified_internal_guide": False,
             "internal_notice": None,
         }
@@ -116,7 +119,7 @@ def resolve_device_intel(
     if app_or_game and app_or_game.lower() in lookup_q.lower():
         return None
 
-    ck = normalize_cache_key(f"intel_v3:{eff_cat}", f"{lookup_q}|{eff_family}|{eff_symptom}|{is_sw_symptom}")
+    ck = normalize_cache_key(f"intel_{QUERY_CACHE_VER}:{eff_cat}", f"{lookup_q}|{eff_family}|{eff_symptom}|{app_or_game}|{is_sw_symptom}")
     cached = cache_get(ck)
     if cached is not None:
         return cached
@@ -126,18 +129,27 @@ def resolve_device_intel(
         if adapters is not None
         else [RepairWikiAdapter(), WikimediaAdapter(), EPRELAdapter()]
     )
+    sw_ad = software_adapter or (SoftwareIntelAdapter() if app_or_game else None)
 
     records: List[VerifiedRecord] = []
-    if active_adapters:
-        with ThreadPoolExecutor(max_workers=min(3, len(active_adapters))) as pool:
+    software_intel: Optional[Dict[str, Any]] = None
+    max_w = min(4, len(active_adapters) + (1 if sw_ad and app_or_game else 0))
+    if max_w > 0:
+        with ThreadPoolExecutor(max_workers=max_w) as pool:
             futs = [
                 pool.submit(_run_adapter, ad, lookup_q, eff_brand, eff_cat, eff_family, eff_symptom)
                 for ad in active_adapters
             ]
+            sw_fut = pool.submit(sw_ad.lookup, app_or_game) if (sw_ad and app_or_game) else None
             for fut in as_completed(futs):
                 rec = fut.result()
                 if rec and rec.verified:
                     records.append(rec)
+            if sw_fut is not None:
+                try:
+                    software_intel = sw_fut.result()
+                except Exception:
+                    software_intel = None
 
     sources: List[Dict[str, Any]] = []
     guides: List[Dict[str, Any]] = []
@@ -178,7 +190,7 @@ def resolve_device_intel(
                 }
             )
 
-    for lk in build_oem_deep_links(brand=eff_brand, query=lookup_q, category=eff_cat, is_pure_software=is_sw_symptom):
+    for lk in build_oem_deep_links(brand=eff_brand, query=lookup_q, category=eff_cat, is_pure_software=is_sw_symptom, os_or_platform=p.os_or_platform):
         if is_sw_symptom and "teardown" in lk["label"].lower():
             continue
         _add_link(lk["label"], lk["url"])
@@ -204,6 +216,7 @@ def resolve_device_intel(
         "guides": guides,
         "external_links": external_links,
         "sources": sources,
+        "software_intel": software_intel,
         "has_verified_internal_guide": has_verified_internal_guide,
         "internal_notice": None if (has_verified_internal_guide or is_sw_symptom) else NO_INTERNAL_NOTICE,
     }

@@ -42,8 +42,8 @@ from error_tutorials import ERROR_ALIASES, ERROR_TUTORIALS
 
 app = FastAPI(
     title="Celeronova — Universal Open-World Tech Support AI ($0 Commercial-Safe)",
-    description="SIC 2.0-17 AI Capstone v8.6: Open-world parser, parallel Wikimedia+Repair.wiki+EPREL resolver, grounded tutorials & deterministic safety guardrails.",
-    version="8.6.2",
+    description="SIC 2.0-17 AI Capstone v8.7: Open-world parser, Unified Hardware + Game/App Intel Card, engine/OEM-aware tutorials & deterministic safety guardrails.",
+    version="8.7.0",
 )
 
 
@@ -141,7 +141,7 @@ class FeedbackRequest(BaseModel):
 def health():
     return {
         "status": "ok",
-        "version": "8.6.2",
+        "version": "8.7.0",
         "project": engine.kb["metadata"]["project"],
         "engine_mode": "live_gemini_rag" if engine.live_llm_ready else "offline_hybrid_rag",
         "live_llm_ready": engine.live_llm_ready,
@@ -370,14 +370,18 @@ def _attach_audience(
             or raw_dev
         )
         prior_cat = (session_obj.category_id if session_obj else "") or ""
+        prior_app = (session_obj.app_or_game if session_obj else "") or ""
         if prior_dev:
             resp["device_name"] = prior_dev
             resp["display_device_name"] = prior_dev
+        if prior_app:
+            resp["app_or_game"] = prior_app
         if isinstance(resp.get("answer_intro"), str):
             resp["answer_intro"] = clean_device_label(resp["answer_intro"]) if "(" in resp["answer_intro"] and re.search(r"([A-Za-z0-9 ]+)\s*\(\s*\1\s*\)", resp["answer_intro"], re.I) else resp["answer_intro"]
         resp["is_followup"] = True
         resp["is_software_symptom"] = bool(session_obj.is_software_symptom) if session_obj else True
         resp["device_intel"] = None
+        resp["software_intel"] = None
         resp["technician_notes"] = None
         if prior_cat in ("washer", "appliance") and resp.get("status") != "escalate":
             resp["status"] = "caution"
@@ -387,7 +391,7 @@ def _attach_audience(
             "model_family": "",
             "device_category": prior_cat,
             "os_or_platform": "",
-            "app_or_game": "",
+            "app_or_game": prior_app,
             "symptom": query_text,
             "error_code": None,
             "is_pure_software": False,
@@ -433,6 +437,7 @@ def _attach_audience(
         resp["app_or_game"] = parsed.app_or_game
     if session_obj is not None:
         session_obj.is_software_symptom = is_sw_sym
+        session_obj.app_or_game = parsed.app_or_game or None
         if parsed.device_category:
             session_obj.category_id = parsed.device_category
 
@@ -470,28 +475,43 @@ def _attach_audience(
         else None
     )
     if utut:
+        all_utut_steps = list(utut["steps"] or [])
+        initial_steps = all_utut_steps[:5] if len(all_utut_steps) > 5 else all_utut_steps
         resp["answer_intro"] = utut["intro"]
-        resp["steps"] = utut["steps"]
+        resp["steps"] = initial_steps
         resp["mode"] = "universal_tailored"
+        resp["tutorial_meta"] = utut.get("tutorial_meta")
         if is_home_appliance:
             resp["status"] = "caution"
             resp["escalation_note"] = "CAUTION — EXTERNAL CHECKS ONLY. Escalate any internal electrical, PCB, motor, or sealed-system work to a certified technician."
         elif resp.get("status") in ("clarify", "fallback", "missing_device", None):
             resp["status"] = "ok"
         resp["detected_error_code"] = parsed.error_code or resp.get("detected_error_code")
-        # Suppress irrelevant static RAG footer cards (e.g., GEN-TAB-01 charger advice) on dedicated gaming-lag walkthroughs
-        if parsed.app_or_game or is_sw_sym or is_home_appliance:
+        # Suppress irrelevant/mismatched static RAG footer cards (e.g., GEN-LAP-SLOW or GEN-TAB-01)
+        if parsed.app_or_game or is_sw_sym or is_home_appliance or parsed.device_category in ("tablet", "phone"):
             resp["citations"] = []
             resp["tutorial"] = None
+            resp["category_id"] = parsed.device_category or resp.get("category_id")
+            if is_sw_sym or parsed.app_or_game:
+                resp["tip"] = f"Ask follow-up questions like 'Explain step 1 simply', 'Didn't work — next step', or 'How can I prevent this next time?' for {display_dev}."
+            elif "laptop" in str(resp.get("tip") or "").lower() and parsed.device_category not in ("laptop", "pc"):
+                resp["tip"] = f"If {display_dev} stays unusually hot or stops responding, stop use and contact official {parsed.brand or 'OEM'} support."
         if session_obj is not None:
             session_obj.device_name = display_dev or session_obj.device_name
+            session_obj.category_id = parsed.device_category or cat or session_obj.category_id
+            session_obj.is_software_symptom = is_sw_sym
+            if parsed.app_or_game:
+                session_obj.app_or_game = parsed.app_or_game
+            if parsed.app_or_game or is_sw_sym or is_home_appliance or parsed.device_category in ("tablet", "phone"):
+                session_obj.active_doc_id = None
             session_obj.active_steps = [
                 f"{s['title']}: {s['detail']}" if isinstance(s, dict) and s.get("title") else (s.get("detail", "") if isinstance(s, dict) else str(s))
-                for s in utut["steps"]
+                for s in all_utut_steps
             ]
             session_obj.active_title = f"{parsed.app_or_game or display_dev} — {parsed.symptom or 'Troubleshooting'}"
-            session_obj.step_cursor = 0
-            session_obj.shown_step_indices = [0] if utut["steps"] else []
+            session_obj.step_cursor = max(len(initial_steps) - 1, 0)
+            session_obj.shown_step_indices = list(range(len(initial_steps)))
+            session_obj.failed_attempts = 0
         if intel is not None and "verified_facts" in utut:
             intel["verified_facts"] = utut.get("verified_facts") or []
     elif intel:
@@ -504,8 +524,22 @@ def _attach_audience(
                 vf.append(f"Repair.wiki ({g.get('title')}): {truncate_sentence(str(g['summary']), max_len=220)}")
         intel["verified_facts"] = vf
 
+    if tut and not resp.get("tutorial_meta"):
+        resp["tutorial_meta"] = {
+            "tools_needed": tut.get("tools_needed") or "None",
+            "estimated_time": tut.get("estimated_time") or "5–15 minutes",
+            "data_risk": tut.get("data_risk") or "None (non-destructive troubleshooting)",
+        }
+
+    if parsed.device_category in ("tablet", "phone") and resp.get("citations"):
+        resp["citations"] = [
+            c for c in resp["citations"]
+            if str((c or {}).get("doc_id") or "").upper() != "GEN-LAP-SLOW"
+            and "air vents" not in str((c or {}).get("excerpt") or "").lower()
+        ]
     resp["parsed_device"] = parsed.to_dict()
     resp["device_intel"] = intel
+    resp["software_intel"] = (intel or {}).get("software_intel")
     primary_source = ((intel or {}).get("sources") or [None])[0]
     if aud == "technician" and not parsed.is_pure_software and not is_sw_sym:
         code = parsed.error_code or resp.get("detected_error_code") or (tut or {}).get("code") or ""
